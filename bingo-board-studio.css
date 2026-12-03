@@ -3929,3 +3929,35 @@ body.role-student #studentContent .crew-survey-verbal .crew-survey-speak-cue spa
 #teacher #activityControllerPanel:has(#bingoCallNextBtn) [data-bingo-reveal-claim]::before{content:"";display:inline-block;vertical-align:middle;width:30px;height:30px;flex:0 0 30px;margin-right:4px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2036%2036%22%3E%3Cpath%20d%3D%22M7%201h22l6%206v22l-6%206H7l-6-6V7Z%22%20fill%3D%22%230b233b%22%20stroke%3D%22%23ffe49d%22%2F%3E%3Cpath%20d%3D%22M2%2012s4-7%2010-7%2010%207%2010%207-4%207-10%207S2%2012%202%2012zM12%209a3%203%200%201%200%200%206%203%203%200%200%200%200-6%22%20transform%3D%22translate(6%206)%22%20fill%3D%22none%22%20stroke%3D%22%23ffe49d%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
 #teacher #activityControllerPanel:has(#bingoCallNextBtn) [data-bingo-dismiss-claim]::before{content:"";display:inline-block;vertical-align:middle;width:30px;height:30px;flex:0 0 30px;margin-right:4px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2036%2036%22%3E%3Cpath%20d%3D%22M7%201h22l6%206v22l-6%206H7l-6-6V7Z%22%20fill%3D%22%230b233b%22%20stroke%3D%22%23b8dfff%22%2F%3E%3Cpath%20d%3D%22M6%206l12%2012M18%206L6%2018%22%20transform%3D%22translate(6%206)%22%20fill%3D%22none%22%20stroke%3D%22%23b8dfff%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
 @media(prefers-reduced-motion:reduce){#teacher #activityControllerPanel:has(#bingoCallNextBtn) button{transition:none!important;animation:none!important}}
+
+/* BINGO projector polish: call-first layout, custom framing and legible history.
+   Scope to BINGO; keep existing responsive height limits and winner animations. */
+.bingo-shared-wrap .bingo-call-card{
+ background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20600%20400%22%20preserveAspectRatio%3D%22none%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%2370d8ef%22%20stroke-width%3D%222%22%3E%3Cpath%20d%3D%22M8%2060V20L20%208H100M500%208h80l12%2012v40M8%20340v40l12%2012h80M500%20392h80l12-12v-40%22%2F%3E%3Cpath%20d%3D%22M18%2070V28l10-10h60M512%2018h60l10%2010v42M18%20330v42l10%2010h60M512%20382h60l10-10v-42%22%20opacity%3D%22.35%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"),radial-gradient(ellipse at 50% 35%,#194d79,#091e3c 78%)!important;
+ background-size:100% 100%,cover!important;background-repeat:no-repeat!important;
+ border-color:#75d2eb!important;box-shadow:inset 0 0 30px #5ac5ff17,0 12px 28px #0007!important;
+}
+.bingo-shared-wrap .bingo-call-card .bingo-call-display img{
+ max-width:96%!important;object-fit:contain!important;filter:none!important;
+}
+.bingo-shared-wrap .bingo-call-card .bingo-call-label{
+ color:#f6fdff!important;text-shadow:0 2px 6px #06152a!important;overflow-wrap:anywhere;max-width:100%;
+}
+.bingo-shared-wrap .bingo-history-grid>span{
+ border:1px solid #5186ad!important;border-radius:9px!important;overflow:hidden;
+}
+.bingo-shared-wrap .bingo-history-grid>span:first-child{
+ border:2px solid #a2f4ce!important;box-shadow:inset 0 0 0 1px #57cba7,0 0 10px #57cba733!important;
+}
+.bingo-shared-wrap .bingo-history-grid .bingo-call-mini b{overflow-wrap:anywhere;color:#f1faff!important}
+.bingo-reveal>h3{color:#fff0b2!important;text-shadow:0 3px 0 #78531d,0 0 25px #ffcf7366!important}
+.bingo-reveal>h2{overflow-wrap:anywhere;max-width:100%}
+.bingo-reveal-board>span.win{outline:2px solid #ffe49d;outline-offset:-2px}
+.bingo-reveal-board>span>img{object-fit:contain!important}
+@media(min-width:1000px) and (min-height:680px){
+ .bingo-shared-wrap .bingo-shared-main{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)!important}
+ .bingo-shared-wrap .bingo-call-card .bingo-call-display img{max-width:min(96%,580px)!important;max-height:min(48dvh,480px)!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .bingo-reveal,.bingo-reveal:after,.bingo-reveal>h3,.bingo-reveal-board{animation:none!important;transition:none!important}
+}
