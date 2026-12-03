@@ -3881,3 +3881,112 @@ body.role-student #studentContent .crew-survey-verbal .crew-survey-speak-cue spa
 #teacher .pixel-setup #savePixelBtn.active{outline:2px solid #76dfff;outline-offset:-3px;}
 #teacher .pixel-setup button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #teacher .pixel-setup .pixel-reveal-style,#teacher .pixel-setup .pixel-difficulty{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:10px}
+
+/* BINGO studio: responsive, illustrated authoring controls. */
+#teacher .bbs-studio{container-type:inline-size;container-name:bingo-studio}
+#teacher .bbs-studio .bbs-library-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,120px),1fr))!important;gap:10px!important}
+#teacher .bbs-studio .bbs-library-entry .bbs-library-image{width:100%!important;min-width:0!important}
+#teacher .bbs-studio .bbs-library-entry .bbs-library-image img{height:auto!important;aspect-ratio:1;object-fit:contain!important}
+#teacher .bbs-studio .bbs-library-entry .bbs-library-image span{overflow-wrap:anywhere}
+#teacher .bbs-studio .bbs-saved-info{min-width:0;overflow-wrap:anywhere}
+#teacher .bbs-studio .bbs-saved-actions{flex-wrap:wrap!important}
+#teacher .bbs-studio .bbs-saved-actions button{min-height:44px!important}
+#teacher .bbs-studio button:focus-visible{outline:3px solid #ffe49d!important;outline-offset:2px}
+#teacher .bbs-studio button:is(#bbsNewBoard,#bbsUpload,#bbsCreate,#bbsUncheck,#bbsClearBoard,#bbsSave,#bbsSaveLaunch){min-height:50px!important;white-space:normal!important;overflow-wrap:anywhere;display:flex!important;align-items:center;justify-content:center;gap:8px}
+#teacher .bbs-studio #bbsNewBoard::before{content:""!important;display:block;width:32px;height:32px;flex:0 0 32px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cpath%20d%3D%22M8%201h24l7%207v24l-7%207H8l-7-7V8Z%22%20fill%3D%22%230b233b%22%20stroke%3D%22%239bdfff%22%2F%3E%3Cpath%20d%3D%22M5%203h14v18H5zM12%207v10M7%2012h10%22%20transform%3D%22translate(8%208)%22%20fill%3D%22none%22%20stroke%3D%22%239bdfff%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+#teacher .bbs-studio #bbsUpload::before{content:""!important;display:block;width:32px;height:32px;flex:0 0 32px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cpath%20d%3D%22M8%201h24l7%207v24l-7%207H8l-7-7V8Z%22%20fill%3D%22%230b233b%22%20stroke%3D%22%239bdfff%22%2F%3E%3Cpath%20d%3D%22M12%2016V3M6%209l6-6%206%206M3%2015v6h18v-6%22%20transform%3D%22translate(8%208)%22%20fill%3D%22none%22%20stroke%3D%22%239bdfff%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+#teacher .bbs-studio #bbsCreate::before{content:""!important;display:block;width:32px;height:32px;flex:0 0 32px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cpath%20d%3D%22M8%201h24l7%207v24l-7%207H8l-7-7V8Z%22%20fill%3D%22%230b233b%22%20stroke%3D%22%23a2f4ce%22%2F%3E%3Cpath%20d%3D%22M3%203h18v18H3zM9%203v18M15%203v18M3%209h18M3%2015h18%22%20transform%3D%22translate(8%208)%22%20fill%3D%22none%22%20stroke%3D%22%23a2f4ce%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+#teacher .bbs-studio #bbsUncheck::before{content:""!important;display:block;width:32px;height:32px;flex:0 0 32px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cpath%20d%3D%22M8%201h24l7%207v24l-7%207H8l-7-7V8Z%22%20fill%3D%22%230b233b%22%20stroke%3D%22%23b8dfff%22%2F%3E%3Cpath%20d%3D%22M4%204h16v16H4zM8%2012h8%22%20transform%3D%22translate(8%208)%22%20fill%3D%22none%22%20stroke%3D%22%23b8dfff%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+#teacher .bbs-studio #bbsClearBoard::before{content:""!important;display:block;width:32px;height:32px;flex:0 0 32px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cpath%20d%3D%22M8%201h24l7%207v24l-7%207H8l-7-7V8Z%22%20fill%3D%22%230b233b%22%20stroke%3D%22%23ffd19a%22%2F%3E%3Cpath%20d%3D%22M4%205h16M9%205V3h6v2M6%205l1%2016h10l1-16M10%209v8M14%209v8%22%20transform%3D%22translate(8%208)%22%20fill%3D%22none%22%20stroke%3D%22%23ffd19a%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+#teacher .bbs-studio #bbsSave::before{content:""!important;display:block;width:32px;height:32px;flex:0 0 32px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cpath%20d%3D%22M8%201h24l7%207v24l-7%207H8l-7-7V8Z%22%20fill%3D%22%230b233b%22%20stroke%3D%22%239bdfff%22%2F%3E%3Cpath%20d%3D%22M4%203h13l3%203v15H4zM8%203v7h8V3M8%2021v-7h8v7%22%20transform%3D%22translate(8%208)%22%20fill%3D%22none%22%20stroke%3D%22%239bdfff%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+#teacher .bbs-studio #bbsSaveLaunch::before{content:""!important;display:block;width:32px;height:32px;flex:0 0 32px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cpath%20d%3D%22M8%201h24l7%207v24l-7%207H8l-7-7V8Z%22%20fill%3D%22%230b233b%22%20stroke%3D%22%23a2f4ce%22%2F%3E%3Cpath%20d%3D%22M12%202c5%204%207%208%205%2014H7C5%2010%207%206%2012%202zM7%2012l-4%205h4M17%2012l4%205h-4M10%2018l2%204%202-4%22%20transform%3D%22translate(8%208)%22%20fill%3D%22none%22%20stroke%3D%22%23a2f4ce%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+@container bingo-studio (max-width:850px){#teacher .bbs-studio .bbs-layout,#teacher .bbs-studio .bbs-aside{grid-template-columns:minmax(0,1fr)!important}}
+@container bingo-studio (max-width:480px){#teacher .bbs-studio .bbs-library-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#teacher .bbs-studio .bbs-save,#teacher .bbs-studio .bbs-library-tools{grid-template-columns:minmax(0,1fr)!important}#teacher .bbs-studio .bbs-saved-actions{grid-column:1/-1!important}#teacher .bbs-studio .bbs-saved-actions button{flex:1 1 100px!important}#teacher .bbs-studio .bbs-saved-actions .bbs-remove{flex:0 0 44px!important}}
+@media(prefers-reduced-motion:reduce){#teacher .bbs-studio button{transition:none!important;animation:none!important}}
+
+/* BINGO live caller: keep the call, history and claim controls readable in a narrow dock. */
+#teacher #activityControllerPanel:has(#bingoCallNextBtn){container-type:inline-size;container-name:bingo-caller}
+#teacher #activityControllerPanel .bingo-teacher-grid{align-items:start;gap:12px}
+#teacher #activityControllerPanel .bingo-teacher-card{min-width:0}
+#teacher #activityControllerPanel .bingo-teacher-card .foundation-call{min-width:0;overflow-wrap:anywhere}
+#teacher #activityControllerPanel .bingo-teacher-card .foundation-call img{max-width:100%;max-height:220px;object-fit:contain}
+#teacher #activityControllerPanel .bingo-teacher-actions{display:flex;flex-wrap:wrap;gap:8px}
+#teacher #activityControllerPanel .bingo-teacher-actions>button{flex:1 1 130px;min-height:52px;white-space:normal;display:flex;align-items:center;justify-content:center;gap:7px}
+#teacher #activityControllerPanel #bingoCallNextBtn{flex-basis:100%;min-height:62px;font-size:18px}
+#teacher #activityControllerPanel .bingo-history-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,76px),1fr));gap:6px}
+#teacher #activityControllerPanel .bingo-history-grid>span{min-width:0;overflow-wrap:anywhere}
+#teacher #activityControllerPanel .bingo-history-grid img{width:100%;height:64px;object-fit:contain}
+#teacher #activityControllerPanel .bingo-claim-row{min-width:0;flex-wrap:wrap;gap:8px}
+#teacher #activityControllerPanel .bingo-claim-row-actions{display:flex;flex-wrap:wrap;gap:6px}
+#teacher #activityControllerPanel .bingo-claim-row-actions button{min-height:44px}
+#teacher #activityControllerPanel .si-bingo-call-alerts-control{flex:1 1 100%;min-width:0}
+#teacher #activityControllerPanel .si-bingo-call-alerts-control button{min-height:48px;white-space:normal}
+#teacher #activityControllerPanel:has(#bingoCallNextBtn) button:focus-visible{outline:3px solid #ffe9a1!important;outline-offset:2px}
+@container bingo-caller (max-width:650px){#teacher #activityControllerPanel .bingo-teacher-grid{grid-template-columns:minmax(0,1fr)!important}}
+#teacher #activityControllerPanel:has(#bingoCallNextBtn) #bingoCallNextBtn::before{content:"";display:inline-block;vertical-align:middle;width:30px;height:30px;flex:0 0 30px;margin-right:4px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2036%2036%22%3E%3Cpath%20d%3D%22M7%201h22l6%206v22l-6%206H7l-6-6V7Z%22%20fill%3D%22%230b233b%22%20stroke%3D%22%23a2f4ce%22%2F%3E%3Cpath%20d%3D%22M3%209v6h4l10%205V4L7%209zM7%2015l2%206%22%20transform%3D%22translate(6%206)%22%20fill%3D%22none%22%20stroke%3D%22%23a2f4ce%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+#teacher #activityControllerPanel:has(#bingoCallNextBtn) #bingoRepeatBtn::before{content:"";display:inline-block;vertical-align:middle;width:30px;height:30px;flex:0 0 30px;margin-right:4px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2036%2036%22%3E%3Cpath%20d%3D%22M7%201h22l6%206v22l-6%206H7l-6-6V7Z%22%20fill%3D%22%230b233b%22%20stroke%3D%22%239bdfff%22%2F%3E%3Cpath%20d%3D%22M20%208a8%208%200%201%200%200%208M20%203v5h-5%22%20transform%3D%22translate(6%206)%22%20fill%3D%22none%22%20stroke%3D%22%239bdfff%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+#teacher #activityControllerPanel:has(#bingoCallNextBtn) #bingoClearRevealBtn::before{content:"";display:inline-block;vertical-align:middle;width:30px;height:30px;flex:0 0 30px;margin-right:4px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2036%2036%22%3E%3Cpath%20d%3D%22M7%201h22l6%206v22l-6%206H7l-6-6V7Z%22%20fill%3D%22%230b233b%22%20stroke%3D%22%239bdfff%22%2F%3E%3Cpath%20d%3D%22M9%205l-7%207%207%207M2%2012h20%22%20transform%3D%22translate(6%206)%22%20fill%3D%22none%22%20stroke%3D%22%239bdfff%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+#teacher #activityControllerPanel:has(#bingoCallNextBtn) [data-bingo-reveal-claim]::before{content:"";display:inline-block;vertical-align:middle;width:30px;height:30px;flex:0 0 30px;margin-right:4px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2036%2036%22%3E%3Cpath%20d%3D%22M7%201h22l6%206v22l-6%206H7l-6-6V7Z%22%20fill%3D%22%230b233b%22%20stroke%3D%22%23ffe49d%22%2F%3E%3Cpath%20d%3D%22M2%2012s4-7%2010-7%2010%207%2010%207-4%207-10%207S2%2012%202%2012zM12%209a3%203%200%201%200%200%206%203%203%200%200%200%200-6%22%20transform%3D%22translate(6%206)%22%20fill%3D%22none%22%20stroke%3D%22%23ffe49d%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+#teacher #activityControllerPanel:has(#bingoCallNextBtn) [data-bingo-dismiss-claim]::before{content:"";display:inline-block;vertical-align:middle;width:30px;height:30px;flex:0 0 30px;margin-right:4px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2036%2036%22%3E%3Cpath%20d%3D%22M7%201h22l6%206v22l-6%206H7l-6-6V7Z%22%20fill%3D%22%230b233b%22%20stroke%3D%22%23b8dfff%22%2F%3E%3Cpath%20d%3D%22M6%206l12%2012M18%206L6%2018%22%20transform%3D%22translate(6%206)%22%20fill%3D%22none%22%20stroke%3D%22%23b8dfff%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+@media(prefers-reduced-motion:reduce){#teacher #activityControllerPanel:has(#bingoCallNextBtn) button{transition:none!important;animation:none!important}}
+
+/* BINGO projector polish: call-first layout, custom framing and legible history.
+   Scope to BINGO; keep existing responsive height limits and winner animations. */
+.bingo-shared-wrap .bingo-call-card{
+ background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20600%20400%22%20preserveAspectRatio%3D%22none%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%2370d8ef%22%20stroke-width%3D%222%22%3E%3Cpath%20d%3D%22M8%2060V20L20%208H100M500%208h80l12%2012v40M8%20340v40l12%2012h80M500%20392h80l12-12v-40%22%2F%3E%3Cpath%20d%3D%22M18%2070V28l10-10h60M512%2018h60l10%2010v42M18%20330v42l10%2010h60M512%20382h60l10-10v-42%22%20opacity%3D%22.35%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"),radial-gradient(ellipse at 50% 35%,#194d79,#091e3c 78%)!important;
+ background-size:100% 100%,cover!important;background-repeat:no-repeat!important;
+ border-color:#75d2eb!important;box-shadow:inset 0 0 30px #5ac5ff17,0 12px 28px #0007!important;
+}
+.bingo-shared-wrap .bingo-call-card .bingo-call-display img{
+ max-width:96%!important;object-fit:contain!important;filter:none!important;
+}
+.bingo-shared-wrap .bingo-call-card .bingo-call-label{
+ color:#f6fdff!important;text-shadow:0 2px 6px #06152a!important;overflow-wrap:anywhere;max-width:100%;
+}
+.bingo-shared-wrap .bingo-history-grid>span{
+ border:1px solid #5186ad!important;border-radius:9px!important;overflow:hidden;
+}
+.bingo-shared-wrap .bingo-history-grid>span:first-child{
+ border:2px solid #a2f4ce!important;box-shadow:inset 0 0 0 1px #57cba7,0 0 10px #57cba733!important;
+}
+.bingo-shared-wrap .bingo-history-grid .bingo-call-mini b{overflow-wrap:anywhere;color:#f1faff!important}
+.bingo-reveal>h3{color:#fff0b2!important;text-shadow:0 3px 0 #78531d,0 0 25px #ffcf7366!important}
+.bingo-reveal>h2{overflow-wrap:anywhere;max-width:100%}
+.bingo-reveal-board>span.win{outline:2px solid #ffe49d;outline-offset:-2px}
+.bingo-reveal-board>span>img{object-fit:contain!important}
+@media(min-width:1000px) and (min-height:680px){
+ .bingo-shared-wrap .bingo-shared-main{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)!important}
+ .bingo-shared-wrap .bingo-call-card .bingo-call-display img{max-width:min(96%,580px)!important;max-height:min(48dvh,480px)!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .bingo-reveal,.bingo-reveal:after,.bingo-reveal>h3,.bingo-reveal-board{animation:none!important;transition:none!important}
+}
+
+/* BINGO compact companion: board-first layout, stable tap targets, explicit claim artwork.
+   Never style uncalled/called states here: the existing alert-off rules own those cues. */
+#student .student-game-foundation:has(.bingo-student-board) .student-game-card{box-sizing:border-box!important;min-width:0!important}
+#student .bingo-student-board{grid-auto-rows:auto;min-width:0!important}
+#student .bingo-student-board .bingo-student-cell{justify-content:center!important;align-items:center!important}
+#student .bingo-student-board .bingo-student-cell:not(:disabled):hover{transform:none!important}
+#student .bingo-student-board .bingo-student-cell:focus-visible{outline-offset:-4px!important}
+#student .student-game-foundation:has(.bingo-student-board) #studentBingoClaimBtn{
+ display:flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;
+ color:#fff6d7!important;border-color:#ffdc8b!important;background:linear-gradient(180deg,#805720,#513712)!important;
+ box-shadow:inset 0 2px 0 #ffe3a53b,0 4px 0 #342309,0 0 15px #ffcf6550!important;
+}
+#student .student-game-foundation:has(.bingo-student-board) #studentBingoClaimBtn::before{
+ content:""!important;display:block;width:34px;height:34px;flex:0 0 34px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cpath%20d%3D%22M12%207h16v10c0%207-4%2011-8%2011s-8-4-8-11zM12%2010H5v5c0%205%203%208%208%208M28%2010h7v5c0%205-3%208-8%208M20%2028v5M12%2035h16%22%20fill%3D%22none%22%20stroke%3D%22%23fff0b2%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E");
+}
+#student .student-game-foundation:has(.bingo-student-board) .bingo-claim-status{overflow-wrap:anywhere!important}
+@media(max-width:480px){
+ #student .student-game-foundation:has(.bingo-student-board){padding:3px!important}
+ #student .student-game-foundation:has(.bingo-student-board) .student-game-card{padding:9px!important}
+ #student .student-game-foundation:has(.bingo-student-board) .student-game-card:before{font-size:28px!important;margin-bottom:0!important}
+ #student .student-game-foundation:has(.bingo-student-board) .student-game-card>h2{font-size:18px!important;overflow-wrap:anywhere}
+ #student .student-game-foundation:has(.bingo-student-board) .student-game-card>p{margin:4px 0 7px!important}
+ #student .bingo-student-board{padding:4px!important;gap:4px!important;margin:6px auto 8px!important}
+ #student .bingo-student-board .bingo-student-cell{padding:2px!important;border-radius:6px!important}
+ #student .student-game-foundation:has(.bingo-student-board) .prompt-caption{margin:7px auto!important;padding:5px 10px!important}
+ #student .student-game-foundation:has(.bingo-student-board) #studentBingoClaimBtn{margin:9px auto 5px!important;min-height:54px!important;font-size:23px!important}
+}
+@media(prefers-reduced-motion:reduce){#student .student-game-foundation:has(.bingo-student-board) button{animation:none!important;transition:none!important}}
