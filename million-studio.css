@@ -2383,3 +2383,22 @@ body.role-shared .million-public.big .million-stakes-amount{font-variant-numeric
 body.role-shared .million-public.big .million-complete{border:2px solid #ffe19b!important;color:#fff0c3!important;background:radial-gradient(ellipse at 50% 0%,#745522,#26334e 85%)!important;box-shadow:0 0 25px #ffdf8755!important;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:no-preference){body.role-shared .million-public.big .million-choice.correct{animation:ms-projector-correct-glow .65s ease-out 1 both}@keyframes ms-projector-correct-glow{0%{box-shadow:0 0 32px #a2f4ceaa}100%{box-shadow:0 0 12px #a2f4ce45}}}
 @media(prefers-reduced-motion:reduce){body.role-shared .million-public.big .million-choice,body.role-shared .million-public.big .million-complete{animation:none!important;transition:none!important}}
+
+/* MILLION projector: preserve stage geometry and signature lighting when the
+   shared activity theme is also present. Scoped to the real live stage. */
+body.role-shared .million-public.big.million-4j-stage{
+ background-image:radial-gradient(ellipse at 50% -15%,#496ec63b,transparent 53%),
+ repeating-radial-gradient(ellipse at 50% 50%,transparent 0 86px,#acc1ff1d 87px 89px,transparent 90px 177px),
+ radial-gradient(ellipse at 96% 95%,#4730882d,transparent 42%),
+ linear-gradient(150deg,#0a1c3c,#0b1531 70%,#080f29)!important;
+}
+body.role-shared .million-public.big.million-4j-stage .million-stage h3{
+ border-radius:clamp(26px,5vw,78px)!important;
+}
+body.role-shared .million-public.big.million-4j-stage .million-choice{
+ border-radius:999px!important;
+}
+body.role-shared .million-public.big.million-4j-stage .million-choice b{
+ background:radial-gradient(circle at 30% 22%,#fff1c6,#cb913e 67%,#794d22)!important;
+ border-radius:50%!important;color:#17254d!important;
+}
