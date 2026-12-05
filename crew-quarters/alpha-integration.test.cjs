@@ -1,0 +1,21 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path');
+const {createUniverse}=require('./universe-service.cjs'),{createDispatcher}=require('./api.cjs');
+test('teacher activation, avatar saving, catalog art and student browse',async t=>{
+ const dir=await fs.mkdtemp(path.join(os.tmpdir(),'crew-alpha-'));t.after(()=>fs.rm(dir,{recursive:true,force:true}));
+ const dispatch=createDispatcher(createUniverse(path.join(dir,'state.json')));
+ const teacher={teacher:{role:'teacher',id:'teacher'}};
+ const profile=await dispatch('teacher/create',{name:'Student'},teacher);
+ const token=await dispatch('teacher/activation',{profileId:profile.id},teacher);
+ assert.equal(typeof token,'string');
+ const u=createUniverse(path.join(dir,'state.json'));
+ const device=await u.accounts.activate(token),student={device};
+ const avatar={style:'2',gc:true,skin:'#e8ad78',hc:'#63351d',ec:'#49311f',sc:'#246de0'};
+ await dispatch('student/avatar',{avatar},student);
+ const me=await dispatch('student/me',{},student);
+ assert.deepEqual(me.avatar.appearance,avatar);
+ const assetId='a'.repeat(64);
+ const item=await dispatch('teacher/publish',{metadata:{name:'Lamp',assetId,category:'decor',distribution:'marketplace',price:5,enabled:true},limit:1},teacher);
+ const market=await dispatch('student/market',{},student);
+ assert.equal(market.items.find(x=>x.id===item.id).assetId,assetId);
+});
