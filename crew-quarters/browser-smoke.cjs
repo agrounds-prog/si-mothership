@@ -7,7 +7,7 @@ const {chromium}=require('playwright'),{spawn}=require('node:child_process'),ass
  try{
   for(let i=0;i<100;i++){try{if((await fetch(base)).ok)break}catch{}await new Promise(r=>setTimeout(r,50))}
   browser=await chromium.launch({headless:true});
-  const page=await browser.newPage();
+  const context=await browser.newContext({httpCredentials:{username:'teacher',password:'test-password-long-enough'}});const page=await context.newPage();
   await page.route('**/crew-api/**',async route=>{
    const path=new URL(route.request().url()).pathname;
    const data={
@@ -29,7 +29,7 @@ const {chromium}=require('playwright'),{spawn}=require('node:child_process'),ass
   await page.getByRole('button',{name:/My room/}).click();
   await page.getByRole('heading',{name:'My room'}).waitFor();
   await page.goto(base+'/teacher');
-  await page.getByRole('heading',{name:'Asset Studio/}).waitFor();
+  await page.getByRole('heading',{name:/Asset Studio/}).waitFor();
   assert.ok(await page.getByText('Student Alpha').count());
   console.log('Chromium Alpha smoke passed');
  }finally{await browser?.close();server.kill()}
