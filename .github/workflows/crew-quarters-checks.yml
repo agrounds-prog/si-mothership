@@ -1,0 +1,19 @@
+name: Crew Quarters Checks
+on:
+  push:
+    branches: [crew-quarters]
+  pull_request:
+    paths:
+      - 'crew-quarters/**'
+      - '.github/workflows/crew-quarters-checks.yml'
+permissions:
+  contents: read
+jobs:
+  domain-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test crew-quarters/*.test.cjs
