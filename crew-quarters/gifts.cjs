@@ -1,6 +1,6 @@
 'use strict';
 const {authenticate}=require('./device-auth.cjs');
-const {requireStock}=require('./stock.cjs');
+
 function createGiftService(store){
  return {
  async present({id,profileId,itemId,title='',message=''},actor){
