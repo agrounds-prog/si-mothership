@@ -9,6 +9,7 @@ const handle=createHttpHandler(createUniverse(process.env.CREW_DATA_FILE),{origi
 const assets=require('./assets.cjs').createAssets(process.env.CREW_ASSET_DIR||path.join(path.dirname(process.env.CREW_DATA_FILE),'crew-assets'));
 http.createServer(async(req,res)=>{try{
  const pathname=new URL(req.url,origin).pathname;
+ if(pathname==='/health'&&req.method==='GET'){res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});return res.end(JSON.stringify({ok:true,service:'crew-universe-alpha'}))}
  if(pathname==='/crew-upload'&&req.method==='POST'){
   res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','no-store');
   if(req.headers.origin!==origin||!verifyTeacher(req)){res.writeHead(403);return res.end(JSON.stringify({error:'Forbidden'}))}
