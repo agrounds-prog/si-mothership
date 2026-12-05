@@ -18,3 +18,5 @@ jobs:
           node-version: '22'
       - run: node --check crew-quarters/alpha.js && node --check crew-quarters/alpha-server.cjs && node --check crew-quarters/http.cjs
       - run: node --test crew-quarters/*.test.cjs
+      - run: npm install --no-save playwright@1.58.2 && npx playwright install --with-deps chromium
+      - run: node crew-quarters/browser-smoke.cjs
