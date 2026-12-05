@@ -1,0 +1,11 @@
+'use strict';
+const {authenticate}=require('./device-auth.cjs');
+const {transact}=require('./economy.cjs');
+function createMarketplace(store,catalog){
+ function actor(s,secret){const a=authenticate(s,secret);if(!a)throw Error('Unauthorized');return {...a,id:a.profileId}}
+ return {
+ async browse(secret){const s=await store.read(),a=actor(s,secret),p=s.profiles[a.profileId];return {balance:p.balance,items:Object.entries(catalog).filter(([id,v])=>v.enabled&&Number.isSafeInteger(v.price)&&v.price>=0).map(([id,v])=>({id,name:v.name,category:v.category,price:v.price,owned:p.inventory.includes(id),affordable:p.balance>=v.price}))}},
+ async purchase(secret,itemId,transactionId){let id;const s=await store.update(s=>{const a=actor(s,secret);id=a.profileId;return transact(s,{id:transactionId,type:'purchase',profileId:id,itemId},catalog,a)});return {balance:s.profiles[id].balance,inventory:s.profiles[id].inventory}}
+ };
+}
+module.exports={createMarketplace};
