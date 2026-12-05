@@ -13,9 +13,9 @@ const {chromium}=require('playwright'),{spawn}=require('node:child_process'),fs=
   const activation=await fetch(base+'/crew-api/activate',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({token})});assert.equal(activation.status,200);const session=activation.headers.get('set-cookie').split(';')[0].split('=')[1];
   browser=await chromium.launch({headless:true});const context=await browser.newContext();
 
-  const page=await context.newPage();
-  await page.route('**/crew-api/**',async route=>{const headers={...route.request().headers(),origin,cookie:'__Host-crew_device='+session};await route.continue({headers})});
-  await page.goto(base);
+  const page=await context.newPage();page.on('console',m=>console.log('PAGE:',m.type(),m.text()));page.on('pageerror',e=>console.log('PAGE ERROR:',e.message));
+  await page.route('**/crew-api/**',async route=>{const headers={...route.request().headers(),origin,cookie:'__Host-crew_device='+session};const response=await route.fetch({headers});console.log('API',route.request().url(),response.status(),(await response.text()).slice(0,200));await route.fulfill({response})});
+  await page.goto(base);await page.waitForTimeout(500);console.log('INITIAL PAGE',await page.locator('body').innerText());
   await page.getByRole('heading',{name:'Your Crew Quarters'}).waitFor();
   await page.getByRole('button',{name:/My character/}).click();
   await page.getByRole('button',{name:'Save character'}).click();
