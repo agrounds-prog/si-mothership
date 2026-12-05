@@ -28,3 +28,15 @@ jobs:
       - run: node crew-quarters/browser-real-flow.cjs
         env:
           PLAYWRIGHT_HOST_PLATFORM_OVERRIDE: ubuntu24.04-x64
+
+  live-alpha-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check deployed Alpha HTTPS routes (read-only)
+        env:
+          CREW_LIVE_ORIGIN: https://crew-universe-alpha-production.up.railway.app
+        run: node crew-quarters/live-smoke.cjs
