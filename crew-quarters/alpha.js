@@ -24,8 +24,9 @@ async function teacher(){
 }
 let currentDestination=null;
 async function student(){
- const token=new URLSearchParams(location.hash.slice(1)).get('activate');if(token){history.replaceState(null,'',location.pathname);await api('activate',{token})}
- let me;try{me=await api('student/me')}catch{root.replaceChildren();el('p','Ask your teacher for your private activation link.');return}
+ const token=new URLSearchParams(location.hash.slice(1)).get('activate');let activationError=false;
+ if(token){history.replaceState(null,'',location.pathname);status.textContent='Connecting your Crew Quarters…';try{await api('activate',{token});status.textContent='Your Crew Quarters is ready!'}catch{activationError=true;status.textContent='This activation link could not be used. It may have expired or already been used.'}}
+ let me;try{me=await api('student/me')}catch{root.replaceChildren();el('h2',activationError?'Link needs refreshing':'Welcome to Crew Quarters');el('p',activationError?'Ask your teacher for a new private activation link.':'Ask your teacher for your private activation link to get started.');el('p','Already joined on another device? Your teacher can issue a new link for this device.');return}
  const [market,wardrobe,inbox]=await Promise.all([api('student/market'),api('student/wardrobe'),api('student/inbox')]);root.replaceChildren();el('h2','Welcome, '+me.name);el('p',me.balance+' Star Credits');
  const character=el('section');el('h2','My character',character);const style=select('Hair style',[['0','Short'],['1','Long'],['2','Curly'],['3','Spiky']],character);const colors={};for(const [key,label,value] of [['skin','Skin','#e8ad78'],['hc','Hair','#63351d'],['ec','Eyes','#49311f'],['sc','Uniform','#246de0']])colors[key]=field(label,character,'color',value);const glasses=field('Glasses',character,'checkbox');const saved=me.avatar?.appearance||me.avatar||{};style.value=saved.style||'0';for(const [k,v] of Object.entries(colors))if(saved[k])v.value=saved[k];glasses.checked=!!saved.gc;
  const ns='http://www.w3.org/2000/svg',preview=document.createElementNS(ns,'svg');preview.setAttribute('viewBox','0 0 180 220');preview.setAttribute('width','180');preview.setAttribute('role','img');preview.setAttribute('aria-label','Character preview');character.append(preview);
