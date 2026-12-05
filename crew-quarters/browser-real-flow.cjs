@@ -12,9 +12,9 @@ const {chromium}=require('playwright'),{spawn}=require('node:child_process'),fs=
   const token=await teacherApi('teacher/activation',{profileId:profile.id});
   const activation=await fetch(base+'/crew-api/activate',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({token})});assert.equal(activation.status,200);const session=activation.headers.get('set-cookie').split(';')[0].split('=')[1];
   browser=await chromium.launch({headless:true});const context=await browser.newContext();
-  await context.addCookies([{name:'__Host-crew_device',value:session,url:base,secure:true,httpOnly:true,sameSite:'Strict'}]);
+
   const page=await context.newPage();
-  await page.route('**/crew-api/**',async route=>{const headers={...route.request().headers(),origin};await route.continue({headers})});
+  await page.route('**/crew-api/**',async route=>{const headers={...route.request().headers(),origin,cookie:'__Host-crew_device='+session};await route.continue({headers})});
   await page.goto(base);
   await page.getByRole('heading',{name:'Your Crew Quarters'}).waitFor();
   await page.getByRole('button',{name:/My character/}).click();
