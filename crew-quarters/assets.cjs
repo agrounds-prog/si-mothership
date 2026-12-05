@@ -8,13 +8,17 @@ function createAssets(dir){
  if(!Buffer.isBuffer(data)||data.length<45||data.length>4*1024*1024||!data.subarray(0,8).equals(signature)||data.toString('ascii',12,16)!=='IHDR'||data.readUInt32BE(8)!==13)throw Error('Invalid PNG');
  const w=data.readUInt32BE(16),h=data.readUInt32BE(20);
  if(!w||!h||w>2048||h>2048)throw Error('Invalid dimensions');
- let offset=8,parts=[signature],ended=false,hasData=false;
+ let offset=8,parts=[signature],ended=false,hasData=false,first=true;
  while(offset+12<=data.length){
  const len=data.readUInt32BE(offset),end=offset+12+len;if(end>data.length)throw Error('Truncated PNG');
+ if(crc32(data.subarray(offset+4,end-4))!==data.readUInt32BE(end-4))throw Error('PNG checksum mismatch');
  const type=data.toString('ascii',offset+4,offset+8);
+ if(first&&type!=='IHDR')throw Error('Invalid PNG header');first=false;
+ if(type==='IHDR'&&offset!==8)throw Error('Duplicate header');
  if(['IHDR','PLTE','IDAT','IEND','tRNS'].includes(type))parts.push(data.subarray(offset,end));
  else if(type.charCodeAt(0)<97)throw Error('Unknown critical chunk');
  if(type==='IDAT')hasData=true;
+ if(type==='IHDR'&&(![0,2,3,4,6].includes(data[25])||![1,2,4,8,16].includes(data[24])||data[26]!==0||data[27]!==0||data[28]>1))throw Error('Unsupported PNG format');
  offset=end;if(type==='IEND'){if(len!==0)throw Error('Invalid end');ended=true;break}
  }
  if(!ended||!hasData||offset!==data.length)throw Error('Incomplete PNG');
