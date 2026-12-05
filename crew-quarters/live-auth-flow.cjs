@@ -28,6 +28,9 @@ async function post(route,body,headers={}){
  await post('student/purchase',{itemId:published.id,id:crypto.randomUUID()},student);
  const {result:afterPurchase}=await post('student/me',{},student);assert.equal(afterPurchase.balance,20);
  const {result:wardrobe}=await post('student/wardrobe',{},student);assert.ok(wardrobe.roomItems.some(item=>item.id===published.id||item.itemId===published.id));
+ await post('student/room',{items:[{itemId:published.id,x:0.5,y:0.5}]},student);
+ const {result:afterRoom}=await post('student/me',{},student);
+ assert.ok(afterRoom.room.items.some(item=>item.itemId===published.id&&item.x===0.5&&item.y===0.5),'room placement must persist');
  console.log('Authenticated live Alpha test passed for synthetic profile',profile.id);
  }finally{
   if(profileId){try{await post('teacher/revoke',{profileId},{Authorization:authorization});console.log('Revoked synthetic student devices')}catch(error){console.error('Synthetic device revocation failed:',error.message)}}
