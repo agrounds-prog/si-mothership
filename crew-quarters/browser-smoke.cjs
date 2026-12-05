@@ -1,8 +1,8 @@
 'use strict';
-const {chromium}=require('playwright'),{spawn}=require('node:child_process'),assert=require('node:assert/strict');
+const {chromium}=require('playwright'),{spawn}=require('node:child_process'),assert=require('node:assert/strict'),fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path');
 (async()=>{
- const port=39471,base='http://127.0.0.1:'+port;
- const server=spawn(process.execPath,[require('node:path').join(__dirname,'alpha-server.cjs')],{env:{...process.env,PORT:String(port),CREW_ORIGIN:'https://crew-alpha.example',CREW_TEACHER_PASSWORD:'test-password-long-enough',CREW_DATA_FILE:'/tmp/crew-alpha-browser-'+process.pid+'.json'}});
+ const port=39471,base='http://127.0.0.1:'+port;const dir=await fs.mkdtemp(path.join(os.tmpdir(),'crew-browser-'));
+ const server=spawn(process.execPath,[require('node:path').join(__dirname,'alpha-server.cjs')],{env:{...process.env,PORT:String(port),CREW_ORIGIN:'https://crew-alpha.example',CREW_TEACHER_PASSWORD:'test-password-long-enough',CREW_DATA_FILE:path.join(dir,'state.json')}});
  let browser;
  try{
   for(let i=0;i<100;i++){try{if((await fetch(base)).ok)break}catch{}await new Promise(r=>setTimeout(r,50))}
@@ -32,5 +32,5 @@ const {chromium}=require('playwright'),{spawn}=require('node:child_process'),ass
   await page.getByRole('heading',{name:/Asset Studio/}).waitFor();
   assert.ok(await page.getByText('Student Alpha').count());
   console.log('Chromium Alpha smoke passed');
- }finally{await browser?.close();server.kill()}
+ }finally{await browser?.close();server.kill();await fs.rm(dir,{recursive:true,force:true})}
 })().catch(e=>{console.error(e);process.exitCode=1});
