@@ -10,11 +10,12 @@ const {chromium}=require('playwright'),{spawn}=require('node:child_process'),fs=
   async function teacherApi(route,body){const response=await fetch(base+'/crew-api/'+route,{method:'POST',headers:{Origin:origin,Authorization:auth,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await response.json();assert.ok(response.ok&&j.ok,JSON.stringify(j));return j.result}
   const profile=await teacherApi('teacher/create',{name:'Test Learner'});
   const token=await teacherApi('teacher/activation',{profileId:profile.id});
+  const activation=await fetch(base+'/crew-api/activate',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({token})});assert.equal(activation.status,200);const session=activation.headers.get('set-cookie').split(';')[0].split('=')[1];
   browser=await chromium.launch({headless:true});const context=await browser.newContext();
-  await context.addCookies([{name:'test_marker',value:'1',url:base}]);
+  await context.addCookies([{name:'__Host-crew_device',value:session,url:base,secure:true,httpOnly:true,sameSite:'Strict'}]);
   const page=await context.newPage();
   await page.route('**/crew-api/**',async route=>{const headers={...route.request().headers(),origin};await route.continue({headers})});
-  await page.goto(base+'/#activate='+encodeURIComponent(token));
+  await page.goto(base);
   await page.getByRole('heading',{name:'Your Crew Quarters'}).waitFor();
   await page.getByRole('button',{name:/My character/}).click();
   await page.getByRole('button',{name:'Save character'}).click();
