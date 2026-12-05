@@ -18,5 +18,10 @@ jobs:
           node-version: '22'
       - run: node --check crew-quarters/alpha.js && node --check crew-quarters/alpha-server.cjs && node --check crew-quarters/http.cjs
       - run: node --test crew-quarters/*.test.cjs
-      - run: npm install --no-save playwright@1.58.2 && npx playwright install --with-deps chromium
+      - run: npm install --no-save playwright@1.58.2
+      - run: npx playwright install chromium
+        env:
+          PLAYWRIGHT_HOST_PLATFORM_OVERRIDE: ubuntu24.04-x64
       - run: node crew-quarters/browser-smoke.cjs
+        env:
+          PLAYWRIGHT_HOST_PLATFORM_OVERRIDE: ubuntu24.04-x64
