@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check crew-quarters/alpha.js && node --check crew-quarters/alpha-server.cjs && node --check crew-quarters/http.cjs
+      - run: node --check crew-quarters/alpha.js && node --check crew-quarters/alpha-server.cjs && node --check crew-quarters/http.cjs && node --check crew-quarters/live-auth-flow.cjs
       - run: node --test crew-quarters/*.test.cjs
       - run: npm install --no-save playwright@1.58.2
       - run: npx playwright install chromium
