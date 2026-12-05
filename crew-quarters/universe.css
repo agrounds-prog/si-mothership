@@ -17,3 +17,11 @@
 .crew-universe [hidden]{display:none!important}.crew-universe .alpha-hub nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.crew-universe .alpha-hub nav button{min-height:100px;font-size:1.15rem;font-weight:700;border:2px solid #7db6e5;border-radius:18px;background:linear-gradient(#326ba0,#17395f);color:white}.crew-universe .alpha-hub nav button:focus-visible{outline:4px solid #ffd35b;outline-offset:3px}
 
 .crew-universe .alpha-parcel{padding:24px;margin:12px 0;border:3px solid #e8b54e;border-radius:20px;background:#23456a;text-align:center}.crew-universe .alpha-parcel.opened{background:#31577d;animation:crew-reveal .45s ease-out}@keyframes crew-reveal{0%{transform:scale(.96)}65%{transform:scale(1.02)}100%{transform:scale(1)}}@media(prefers-reduced-motion:reduce){.crew-universe .alpha-parcel.opened{animation:none}}
+
+/* Alpha dorm: illustrated walls, panoramic window and perspective floor */
+.crew-universe .alpha-room{min-height:380px;isolation:isolate;background:radial-gradient(ellipse at 50% 20%,#6fb8ec 0 12%,#234c83 13% 24%,transparent 25%),linear-gradient(90deg,#193a63 0 10%,#2d608b 10% 90%,#193a63 90%),linear-gradient(#234e7e 0 62%,#53658b 62%);box-shadow:inset 0 12px 30px #08162f,0 10px 24px #071629}
+.crew-universe .alpha-room:before{content:'';position:absolute;inset:64% 0 0;background:repeating-linear-gradient(100deg,transparent 0 13%,#ffffff16 13.3% 13.7%,transparent 14% 26%),linear-gradient(#667da0,#293c65);clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+.crew-universe .alpha-room-item{z-index:1;min-width:90px;text-align:center;box-shadow:0 8px 0 #0b214a99;transition:left .2s,top .2s}
+.crew-universe .alpha-room-item img{display:block;max-width:100%;height:88px;object-fit:contain;margin:auto}
+@media(max-width:600px){.crew-universe .alpha-room{min-height:300px}.crew-universe .alpha-room-item{min-width:60px;padding:4px;font-size:.75rem}.crew-universe .alpha-room-item img{height:56px}}
+@media(prefers-reduced-motion:reduce){.crew-universe .alpha-room-item{transition:none}}
