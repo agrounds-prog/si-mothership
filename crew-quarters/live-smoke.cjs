@@ -21,5 +21,11 @@ async function check(path,expected){
  assert.match(script.headers.get('content-type')||'',/javascript/);
  const stylesheet=await check('/universe.css',200);
  assert.match(stylesheet.headers.get('content-type')||'',/css/);
- console.log('Live Alpha HTTPS smoke passed: health, student page, protected teacher page, JS, CSS');
+ const unauthorized=await fetch(origin+'/crew-api/student/me',{method:'POST',headers:{'Content-Type':'application/json','Origin':origin},body:'{}',redirect:'manual'});
+ assert.notEqual(unauthorized.status,200,'unauthenticated student API must reject');
+ const teacherApi=await fetch(origin+'/crew-api/teacher/list',{method:'POST',headers:{'Content-Type':'application/json','Origin':origin},body:'{}',redirect:'manual'});
+ assert.notEqual(teacherApi.status,200,'unauthenticated teacher API must reject');
+ const wrongOrigin=await fetch(origin+'/crew-api/student/me',{method:'POST',headers:{'Content-Type':'application/json','Origin':'https://untrusted.example'},body:'{}',redirect:'manual'});
+ assert.notEqual(wrongOrigin.status,200,'cross-origin API request must reject');
+ console.log('Live Alpha HTTPS smoke passed: health, pages, assets, unauthorized API and origin rejection');
 })().catch(error=>{console.error(error);process.exitCode=1});
