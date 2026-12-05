@@ -31,6 +31,15 @@ const {chromium}=require('playwright'),{spawn}=require('node:child_process'),ass
   await page.goto(base+'/teacher');
   await page.getByRole('heading',{name:/Asset Studio/}).waitFor();
   assert.ok(await page.getByText('Student Alpha').count());
-  console.log('Chromium Alpha smoke passed');
+  const guest=await browser.newContext();const guestPage=await guest.newPage();
+  await guestPage.route('**/crew-api/**',async route=>{await route.fulfill({status:400,contentType:'application/json',body:JSON.stringify({error:'Request could not be completed'})})});
+  await guestPage.goto(base+'/#activate=invalid-token');
+  await guestPage.getByRole('heading',{name:'Link needs refreshing'}).waitFor();
+  assert.ok(await guestPage.getByText('Ask your teacher for a new private activation link.').count());
+  assert.equal(new URL(guestPage.url()).hash,'','activation token must be removed from browser URL');
+  await guestPage.goto(base);
+  await guestPage.getByRole('heading',{name:'Welcome to Crew Quarters'}).waitFor();
+  await guest.close();
+  console.log('Chromium Alpha smoke passed, including expired-link recovery');
  }finally{await browser?.close();server.kill();await fs.rm(dir,{recursive:true,force:true})}
 })().catch(e=>{console.error(e);process.exitCode=1});
