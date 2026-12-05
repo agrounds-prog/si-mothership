@@ -16,6 +16,7 @@ test('Alpha HTTP transport protects teacher operations and serves uploaded art',
  const created=await request('teacher/create',{name:'Alpha learner'});assert.equal(created.status,200);const profile=(await created.json()).result;
  const activation=await request('teacher/activation',{profileId:profile.id});const token=(await activation.json()).result;
  const active=await request('activate',{token},false);assert.equal(active.status,200);const cookie=active.headers.get('set-cookie').split(';')[0];
+ const replay=await request('activate',{token},false);assert.notEqual(replay.status,200,'activation link must be single use');
  const me=await fetch(base+'/crew-api/student/me',{method:'POST',headers:{Origin:origin,Cookie:cookie,'Content-Type':'application/json'},body:'{}'});assert.equal((await me.json()).result.name,'Alpha learner');
  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==','base64');
  const forbidden=await fetch(base+'/crew-upload',{method:'POST',headers:{Origin:origin},body:png});assert.equal(forbidden.status,403);
