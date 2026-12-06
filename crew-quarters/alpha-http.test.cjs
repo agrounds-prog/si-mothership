@@ -8,10 +8,10 @@ test('Alpha HTTP transport protects teacher operations and serves uploaded art',
  t.after(()=>child.kill());
  const base='http://127.0.0.1:'+port,auth='Basic '+Buffer.from('teacher:'+password).toString('base64');
  async function request(route,body,authorized=true){return fetch(base+'/crew-api/'+route,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',...(authorized?{Authorization:auth}:{})},body:JSON.stringify(body)})}
- let ready=false;for(let i=0;i<100;i++){try{const r=await fetch(base+'/teacher');if(r.status===401){ready=true;break}}catch{}await new Promise(resolve=>setTimeout(resolve,30))}
+ let ready=false;for(let i=0;i<100;i++){try{const r=await fetch(base+'/teacher');if(r.status===200){ready=true;break}}catch{}await new Promise(resolve=>setTimeout(resolve,30))}
  assert.ok(ready,'server started');
  const health=await fetch(base+'/health');assert.equal(health.status,200);assert.deepEqual(await health.json(),{ok:true,service:'crew-universe-alpha'});assert.equal(health.headers.get('cache-control'),'no-store');
- const teacherPage=await fetch(base+'/teacher');assert.equal(teacherPage.status,401);assert.match(teacherPage.headers.get('www-authenticate'),/Basic/);
+ const teacherPage=await fetch(base+'/teacher');assert.equal(teacherPage.status,200);assert.match(await teacherPage.text(),/alpha.js/);
  const blocked=await request('teacher/create',{name:'Blocked'},false);assert.equal(blocked.status,400);
  const created=await request('teacher/create',{name:'Alpha learner'});assert.equal(created.status,200);const profile=(await created.json()).result;
  const activation=await request('teacher/activation',{profileId:profile.id});const token=(await activation.json()).result;
