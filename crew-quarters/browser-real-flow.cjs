@@ -29,7 +29,7 @@ const {chromium}=require('playwright'),{spawn}=require('node:child_process'),fs=
   await page.getByRole('button',{name:'Buy item'}).click();
   await page.getByRole('button',{name:/Back to Crew Quarters/}).click();
   await page.getByRole('button',{name:/My room/}).click();
-  await page.getByRole('button',{name:'Place item'}).click();
+  await page.getByRole('button',{name:'Place selected furniture at Middle center'}).click();
   await page.reload();await page.getByRole('button',{name:/My room/}).click();
   assert.ok(await page.locator('.alpha-room-item').count(),'room item persisted');
   const me=await page.evaluate(async()=>{const r=await fetch('/crew-api/student/me',{method:'POST',headers:{'Content-Type':'application/json',Origin:'https://crew-alpha.example'},body:'{}'});return (await r.json()).result});
