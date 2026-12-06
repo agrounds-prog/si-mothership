@@ -103,3 +103,21 @@
 .crew-universe .alpha-pin-keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .crew-universe .alpha-pin-keys button{margin:0;min-height:65px;font-size:1.3rem;font-weight:900;border:2px solid #8bdfff;border-radius:14px;background:linear-gradient(#2778bb,#153b73);color:#fff}
 .crew-universe .alpha-pin-keys button:last-child{background:linear-gradient(#42b477,#167446);border-color:#b5f5c9}
+
+
+/* Visual dorm decorator */
+.crew-universe .alpha-room-studio{max-width:100%}
+.crew-universe .alpha-room{min-height:430px}
+.crew-universe .alpha-room-spot{position:absolute;z-index:1;transform:translate(-50%,-50%);width:14%;height:18%;min-height:45px;margin:0;padding:0;border:2px dashed #c4e9ff77;border-radius:16px;background:#93cfff17;cursor:crosshair;transition:background .15s,border-color .15s}
+.crew-universe .alpha-room-spot:hover,.crew-universe .alpha-room-spot:focus-visible{background:#ffda6970;border-color:#ffe38a;outline:2px solid #fff}
+.crew-universe .alpha-room-spot.is-occupied{border-color:#ffffff33;background:transparent}
+.crew-universe .alpha-room-spot.is-selected{border-color:#ffda58;background:#ffda5833}
+.crew-universe .alpha-room-item{z-index:3;min-height:54px;margin:0;cursor:pointer;border:3px solid #d9edff;box-shadow:0 8px 12px #07132dbb}
+.crew-universe .alpha-room-item.is-selected{border-color:#ffe16a;box-shadow:0 0 0 4px #ffdc5b77,0 8px 12px #07132dbb}
+.crew-universe .alpha-room-editor{padding:16px 0}
+.crew-universe .alpha-room-furniture{display:flex;gap:10px;overflow-x:auto;padding:10px 4px}
+.crew-universe .alpha-furniture-choice{flex:0 0 132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:96px;margin:0;border:2px solid #8fc9e9;border-radius:14px;background:#204b76;color:#fff;font-weight:700}
+.crew-universe .alpha-furniture-choice img{max-width:100%;height:60px;object-fit:contain}
+.crew-universe .alpha-furniture-choice.is-selected{border-color:#ffe16a;background:#32668b;box-shadow:0 0 0 2px #ffe16a77}
+.crew-universe .alpha-room-actions{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:600px){.crew-universe .alpha-room{min-height:340px}.crew-universe .alpha-room-spot{width:20%;height:17%}.crew-universe .alpha-room-item{min-width:52px;font-size:.75rem}}
