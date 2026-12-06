@@ -59,3 +59,16 @@
 .crew-universe .alpha-character-stage p{margin:0;font-size:.8rem;font-weight:900;letter-spacing:.14em;color:#ffde81}
 .crew-universe .alpha-character-stage svg{width:min(100%,270px);height:auto;background:transparent;filter:drop-shadow(0 10px 8px #020c1c99)}
 @media(max-width:650px){.crew-universe .alpha-character-layout{grid-template-columns:1fr}.crew-universe .alpha-character-stage{grid-column:1;grid-row:1;min-height:250px}.crew-universe .alpha-character-controls{grid-row:2}}
+
+
+/* Wardrobe: clear categories, item art, and current equipment */
+.crew-universe .alpha-wardrobe-studio{background:linear-gradient(155deg,#153d70,#091a39)!important}
+.crew-universe .alpha-wardrobe-group{margin:18px 0;padding:16px;border:1px solid #508bb8;border-radius:18px;background:#0a274d}
+.crew-universe .alpha-wardrobe-group h3{margin:0 0 12px;color:#ffe18c}
+.crew-universe .alpha-wardrobe-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.crew-universe .alpha-wardrobe-card{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:165px;padding:14px;border:2px solid #6db9e9;border-radius:16px;background:linear-gradient(#2a6397,#143761);text-align:center}
+.crew-universe .alpha-wardrobe-card.is-equipped{border-color:#ffda72;box-shadow:inset 0 0 0 2px #ffe49b66}
+.crew-universe .alpha-wardrobe-card img{width:100%;max-width:120px;height:95px;object-fit:contain}
+.crew-universe .alpha-wardrobe-card h4{margin:8px 0;overflow-wrap:anywhere}
+.crew-universe .alpha-wardrobe-card button{width:100%;margin:4px 0}
+.crew-universe .alpha-wardrobe-card.is-equipped button{background:linear-gradient(#5a876d,#306146);border-color:#b8efc4}
