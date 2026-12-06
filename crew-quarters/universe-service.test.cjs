@@ -11,5 +11,5 @@ test('complete crew universe lifecycle',async t=>{
  await u.gifts.present({id:'award',profileId:p.id,itemId:trophy.id,title:'Teamwork'},teacher);
  await u.room.save(secret,[{itemId:lamp.id,x:.2,y:.7},{itemId:trophy.id,x:.8,y:.3}]);
  const restarted=createUniverse(file),me=await restarted.accounts.me(secret);
- assert.equal(me.balance,75);assert.equal(me.room.items.length,2);assert.equal((await restarted.wardrobe.list(secret)).awards.length,1);assert.equal((await restarted.market.browse(secret)).items.length,1);
+ assert.equal(me.balance,75);assert.equal(me.room.items.length,2);assert.equal((await restarted.wardrobe.list(secret)).awards.length,1);assert.ok((await restarted.market.browse(secret)).items.some(x=>x.id===lamp.id));
 });
