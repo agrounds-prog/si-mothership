@@ -6,6 +6,16 @@ function field(label,parent,type='text',value=''){const l=el('label',label,paren
 function button(label,fn,parent=root){const n=el('button',label,parent);n.type='button';n.onclick=async()=>{n.disabled=true;try{await fn();status.textContent='Done'}catch(e){status.textContent=e.message}finally{n.disabled=false}};return n}
 function select(label,options,parent){const l=el('label',label,parent),s=el('select',undefined,l);for(const [v,t] of options){const o=el('option',t,s);o.value=v}return s}
 const id=()=>crypto.randomUUID();
+async function teacherLogin(){
+ root.replaceChildren();status.textContent='Enter your teacher PIN to continue.';
+ const panel=el('section',undefined,root);panel.className='alpha-pin-login';el('h2','Teacher Access',panel);
+ const display=el('input',undefined,panel);display.type='password';display.inputMode='numeric';display.autocomplete='off';display.maxLength=8;display.setAttribute('aria-label','Teacher PIN');display.placeholder='Enter PIN';
+ const keys=el('div',undefined,panel);keys.className='alpha-pin-keys';
+ async function submit(){if(!/^\\d{4,8}$/.test(display.value)){status.textContent='Enter your PIN.';return}const response=await fetch('/crew-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:display.value})});display.value='';if(!response.ok){status.textContent='Incorrect PIN or too many attempts. Try again later.';return}status.textContent='Access granted';await teacher()}
+ for(const digit of ['1','2','3','4','5','6','7','8','9','Clear','0','Enter'])button(digit,async()=>{if(digit==='Clear')display.value='';else if(digit==='Enter')await submit();else if(display.value.length<8)display.value+=digit},keys);
+ display.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();submit().catch(e=>status.textContent=e.message)}});
+}
+async function teacherEntry(){try{await api('teacher/list');await teacher()}catch{await teacherLogin()}}
 async function teacher(){
  const [roster,catalog]=await Promise.all([api('teacher/list'),api('teacher/catalog')]);root.replaceChildren();
  const name=field('Student name',root);button('Create student',async()=>{await api('teacher/create',{name:name.value});await teacher()});
@@ -48,4 +58,4 @@ async function student(){
  for(const [label,emoji,panel] of destinations){const destinationButton=button(emoji+' '+label,()=>open(panel),nav);destinationButton.classList.add('alpha-hub-destination');destinationButton.dataset.destination=label.toLowerCase().replace(/[^a-z]+/g,'-');const back=button('← Back to Crew Quarters',()=>{open(null);nav.querySelector('button')?.focus()},panel);panel.prepend(back)}
  open(destinations.find(x=>x[0]===currentDestination)?.[2]||null);
 }
-(document.body.dataset.role==='teacher'?teacher():student()).catch(e=>status.textContent=e.message);
+(document.body.dataset.role==='teacher'?teacherEntry():student()).catch(e=>status.textContent=e.message);
