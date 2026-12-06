@@ -39,13 +39,13 @@ async function student(){
  const w=el('section');el('h2','My wardrobe',w);for(const x of wardrobe.items)button(x.name,async()=>{await api('student/equip',{slot:x.category,itemId:x.id});await student()},w);
  const a=el('section');el('h2','My achievements',a);for(const g of wardrobe.awards){el('h3',g.title||'Gift',a);el('p',g.message,a)}
  const hub=el('section');hub.className='alpha-hub';el('h2','Your Crew Quarters',hub);
- const summary=el('p',inbox.filter(g=>!g.seen).length+' unopened deliveries',hub);const nav=el('nav',undefined,hub);nav.setAttribute('aria-label','Crew Quarters destinations');
+ const summary=el('p',inbox.filter(g=>!g.seen).length+' unopened deliveries',hub);summary.className='alpha-hub-summary';const scene=el('div',undefined,hub);scene.className='alpha-hub-scene';scene.setAttribute('aria-hidden','true');const windowArt=el('div',undefined,scene);windowArt.className='alpha-hub-window';const planet=el('span',undefined,windowArt);planet.className='alpha-hub-planet';const consoleArt=el('div',undefined,scene);consoleArt.className='alpha-hub-console';const rug=el('div',undefined,scene);rug.className='alpha-hub-rug';const nav=el('nav',undefined,hub);nav.setAttribute('aria-label','Crew Quarters destinations');
  const destinations=[['My character','👤',character],['Special deliveries','🎁',gifts],['Marketplace','🛒',shop],['My room','🛋️',room],['Wardrobe','👕',w],['Trophy cabinet','🏆',a]];
  const classroom=el('section');el('h2','Classroom laptop',classroom);el('p','Classroom connection is not available in this Alpha yet.',classroom);
  destinations.push(['Classroom laptop','💻',classroom]);
  const panels=destinations.map(x=>x[2]);root.insertBefore(hub,character);
  function open(panel){currentDestination=destinations.find(x=>x[2]===panel)?.[0]||null;for(const p of panels)p.hidden=p!==panel;hub.hidden=!!panel;if(panel){panel.querySelector('h2')?.setAttribute('tabindex','-1');panel.querySelector('h2')?.focus()}}
- for(const [label,emoji,panel] of destinations){button(emoji+' '+label,()=>open(panel),nav);const back=button('← Back to Crew Quarters',()=>{open(null);nav.querySelector('button')?.focus()},panel);panel.prepend(back)}
+ for(const [label,emoji,panel] of destinations){const destinationButton=button(emoji+' '+label,()=>open(panel),nav);destinationButton.classList.add('alpha-hub-destination');destinationButton.dataset.destination=label.toLowerCase().replace(/[^a-z]+/g,'-');const back=button('← Back to Crew Quarters',()=>{open(null);nav.querySelector('button')?.focus()},panel);panel.prepend(back)}
  open(destinations.find(x=>x[0]===currentDestination)?.[2]||null);
 }
 (document.body.dataset.role==='teacher'?teacher():student()).catch(e=>status.textContent=e.message);
