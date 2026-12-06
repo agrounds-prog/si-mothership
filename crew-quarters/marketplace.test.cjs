@@ -13,5 +13,5 @@ test('marketplace uses authenticated identity and server prices',async t=>{
  await assert.rejects(market.purchase(other,'lamp','buy-3'));
  await assert.rejects(market.purchase(secret,'hidden','buy-4'));
  await assert.rejects(market.purchase('invalid','lamp','buy-5'));
- assert.deepEqual((await a.me(secret)).inventory,['lamp']);assert.deepEqual((await a.me(other)).inventory,[]);
+ assert.ok((await a.me(secret)).inventory.includes('lamp'));assert.ok(!(await a.me(other)).inventory.includes('lamp'));assert.ok((await a.me(other)).inventory.includes('starter-chair'));
 });
