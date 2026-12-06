@@ -12,7 +12,7 @@ function teacherSession(req){
  const value=(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('__Host-crew_teacher='))?.slice('__Host-crew_teacher='.length);
  if(!value)return false;
  const [exp,sig]=value.split('.');
- if(!/^\\d{13}$/.test(exp||'')||Number(exp)<Date.now()||!/^[a-f0-9]{64}$/.test(sig||''))return false;
+ if(!/^\d{13}$/.test(exp||'')||Number(exp)<Date.now()||!/^[a-f0-9]{64}$/.test(sig||''))return false;
  const expected=crypto.createHmac('sha256',pinKey).update(exp).digest('hex');
  return crypto.timingSafeEqual(Buffer.from(sig,'hex'),Buffer.from(expected,'hex'));
 }
@@ -22,7 +22,7 @@ function checkPin(req,value){
  if(!record||record.until<now)record={count:0,until:now+900000};
  record.count++;pinAttempts.set(key,record);
  if(pinAttempts.size>1000)pinAttempts.clear();
- if(record.count>5||!teacherPin||!/^\\d{4,8}$/.test(teacherPin))return false;
+ if(record.count>5||!teacherPin||!/^\d{4,8}$/.test(teacherPin))return false;
  return typeof value==='string'&&crypto.timingSafeEqual(crypto.createHash('sha256').update(value).digest(),crypto.createHash('sha256').update(teacherPin).digest());
 }
 const handle=createHttpHandler(createUniverse(process.env.CREW_DATA_FILE),{origin,verifyTeacher});
