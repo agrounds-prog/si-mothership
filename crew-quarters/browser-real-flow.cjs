@@ -25,7 +25,8 @@ const {chromium}=require('playwright'),{spawn}=require('node:child_process'),fs=
   const item=await teacherApi('teacher/publish',{metadata:{name:'Nebula lamp',assetId:'lamp',category:'decor',distribution:'marketplace',price:5,enabled:true},limit:2});
   await page.reload();await page.getByRole('button',{name:/Marketplace/}).click();
   await page.getByText('Nebula lamp').waitFor();
-  await page.getByRole('button',{name:'Buy'}).click();
+  page.once('dialog',dialog=>dialog.accept());
+  await page.getByRole('button',{name:'Buy item'}).click();
   await page.getByRole('button',{name:/Back to Crew Quarters/}).click();
   await page.getByRole('button',{name:/My room/}).click();
   await page.getByRole('button',{name:'Place item'}).click();
