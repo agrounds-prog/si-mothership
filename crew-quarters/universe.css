@@ -45,3 +45,17 @@
 .crew-universe .alpha-hub nav .alpha-hub-destination:active{transform:translateY(3px);box-shadow:0 2px 0 #06162d}
 @media(max-width:600px){.crew-universe main{padding:10px}.crew-universe .alpha-hub nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.crew-universe .alpha-hub nav .alpha-hub-destination{font-size:.95rem;min-height:90px;padding:8px}.crew-universe .alpha-hub-window{border-width:7px}}
 @media(prefers-reduced-motion:reduce){.crew-universe .alpha-hub nav .alpha-hub-destination{transition:none}}
+
+
+/* Character Studio V2: live stage beside simple controls */
+.crew-universe .alpha-character-studio{background:linear-gradient(150deg,#153f73,#081d3c)!important}
+.crew-universe .alpha-character-layout{display:grid;grid-template-columns:minmax(250px,1fr) minmax(230px,.9fr);gap:20px;align-items:stretch}
+.crew-universe .alpha-character-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+.crew-universe .alpha-character-controls label{display:flex;margin:0;padding:12px;background:#09274c;border:1px solid #5ba6d6;border-radius:14px;min-width:0;font-weight:700}
+.crew-universe .alpha-character-controls input[type="color"]{width:100%;height:48px;padding:3px;background:#fff;border:2px solid #93d9ff;border-radius:10px;cursor:pointer}
+.crew-universe .alpha-character-controls select{width:100%;border-radius:10px}
+.crew-universe .alpha-character-controls button{grid-column:1/-1;background:linear-gradient(#48b976,#167348);border:2px solid #b4f6c9;border-radius:12px;font-weight:800}
+.crew-universe .alpha-character-stage{grid-column:2;grid-row:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:350px;padding:16px;border:3px solid #86dfff;border-radius:22px;background:radial-gradient(circle at 50% 32%,#3777ad,#122d5a 60%,#07162d);box-shadow:inset 0 0 28px #06152b}
+.crew-universe .alpha-character-stage p{margin:0;font-size:.8rem;font-weight:900;letter-spacing:.14em;color:#ffde81}
+.crew-universe .alpha-character-stage svg{width:min(100%,270px);height:auto;background:transparent;filter:drop-shadow(0 10px 8px #020c1c99)}
+@media(max-width:650px){.crew-universe .alpha-character-layout{grid-template-columns:1fr}.crew-universe .alpha-character-stage{grid-column:1;grid-row:1;min-height:250px}.crew-universe .alpha-character-controls{grid-row:2}}
