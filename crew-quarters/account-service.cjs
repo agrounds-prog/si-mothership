@@ -12,7 +12,7 @@ function createAccountService(store){
  issueActivation:(id,teacher)=>mutate(s=>auth.issue(s,id,teacher)),
  activate:secret=>mutate(s=>auth.redeem(s,secret)),
  revoke:(id,teacher)=>mutate(s=>auth.revokeAll(s,id,teacher)),
- async me(secret){const s=await store.read();return view(s.profiles[requireStudent(s,secret).profileId])},
+ async me(secret){return mutate(s=>{const actor=requireStudent(s,secret),p=s.profiles[actor.profileId];s.catalog??={};const starter=[['starter-chair','Basic Chair','furniture','seating'],['starter-table','Simple Table','furniture','tables'],['starter-bed','Cozy Bed','furniture','beds'],['starter-lamp','Desk Lamp','decor','lighting']];for(const [id,name,category,roomType] of starter){s.catalog[id]??={name,category,roomType,assetId:id,price:0,distribution:'starter',enabled:false};if(!p.inventory.includes(id))p.inventory.push(id)}return view(p)})},
  saveAppearance:(secret,avatar)=>mutate(s=>{const actor=requireStudent(s,secret),id=actor.profileId;const next=saveAvatar(s,id,avatar,actor);s.profiles=next.profiles;const p=s.profiles[id];p.character={...character(p),mode:'layered',appearance:p.avatar};return view(p)}),
  chooseMode:(secret,mode)=>mutate(s=>{const actor=requireStudent(s,secret),p=s.profiles[actor.profileId];p.character=characters.changeCharacter(character(p),{mode},actor,p.id);return view(p)})
  };
