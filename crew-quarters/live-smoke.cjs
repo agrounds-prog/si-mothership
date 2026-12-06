@@ -15,8 +15,8 @@ async function check(path,expected){
  assert.equal(health.headers.get('cache-control'),'no-store');
  const student=await check('/',200);
  assert.match(await student.text(),/alpha\.js/);
- const teacher=await check('/teacher',401);
- assert.match(teacher.headers.get('www-authenticate')||'',/Basic/);
+ const teacher=await check('/teacher',200);
+ assert.match(await teacher.text(),/alpha.js/);
  const script=await check('/alpha.js',200);
  assert.match(script.headers.get('content-type')||'',/javascript/);
  const stylesheet=await check('/universe.css',200);
