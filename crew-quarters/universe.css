@@ -123,3 +123,22 @@
 @media(max-width:600px){.crew-universe .alpha-room{min-height:340px}.crew-universe .alpha-room-spot{width:20%;height:17%}.crew-universe .alpha-room-item{min-width:52px;font-size:.75rem}}
 
 .crew-universe .alpha-room-categories{display:flex;gap:8px;overflow-x:auto;padding:12px 2px;scroll-snap-type:x proximity}.crew-universe .alpha-room-categories button{flex:0 0 auto;min-height:44px;margin:0;border:2px solid #7dc2e9;border-radius:999px;background:#173e70;color:#fff;font-weight:700;scroll-snap-align:start}.crew-universe .alpha-room-categories button.is-selected{background:#ffcf57;color:#152444;border-color:#fff0aa}.crew-universe .alpha-starter-icon{display:block;font-size:2.8rem;line-height:1.3}.crew-universe .alpha-room-item .alpha-starter-icon{font-size:3.2rem}.crew-universe .alpha-furniture-choice[hidden]{display:none!important}
+
+/* Illustrated room: a real wall, floor and star-view window instead of a flat grid */
+.crew-universe .alpha-room-illustrated{position:relative;isolation:isolate;overflow:hidden;border:8px solid #254c75;border-radius:22px;background:linear-gradient(180deg,#294d77 0%,#386c96 51%,#527da0 52%,#6e8a9c 52%,#a6a1a0 100%);box-shadow:inset 0 8px 30px #091b3588,0 16px 30px #030f28aa}
+.crew-universe .alpha-room-illustrated:before{content:'';position:absolute;z-index:0;inset:53% 0 0;background:repeating-linear-gradient(92deg,transparent 0 19%,#fff3 19.3% 19.7%,transparent 20%),linear-gradient(170deg,#a6a8ad,#656f86);clip-path:polygon(0 0,100% 0,100% 100%,0 100%);pointer-events:none}
+.crew-universe .alpha-room-illustrated:after{content:'';position:absolute;z-index:0;left:0;right:0;top:51%;height:10px;background:linear-gradient(#e1d9c6,#5e6c80);box-shadow:0 4px 9px #091b3566;pointer-events:none}
+.crew-universe .alpha-room-window{position:absolute;z-index:0;left:35%;top:4%;width:30%;height:35%;border:9px solid #c4e2f1;border-radius:45% 45% 12px 12px;background:radial-gradient(circle at 72% 28%,#e5f5ff 0 8%,transparent 9%),radial-gradient(circle at 20% 15%,#fff 0 1px,transparent 2px),radial-gradient(circle at 80% 68%,#fff 0 2px,transparent 3px),linear-gradient(#081633,#25498b);box-shadow:inset 0 0 18px #09142c,0 8px 0 #183d65}
+.crew-universe .alpha-room-window:after{content:'';position:absolute;left:48%;top:0;bottom:0;width:5px;background:#c4e2f1}
+.crew-universe .alpha-room-scene-caption{position:absolute;z-index:1;left:14px;top:12px;color:#d8f2ff;font-size:.75rem;font-weight:900;letter-spacing:.12em;text-shadow:0 2px 5px #07182f}
+.crew-universe .alpha-room-item-art{display:flex;flex-direction:column-reverse;justify-content:center;align-items:center;gap:0;min-width:88px;max-width:145px;padding:6px 10px!important;border:0!important;border-radius:14px!important;background:linear-gradient(#e9f4ffed,#c1d8e9ed)!important;color:#1b3352!important;font-size:.75rem!important;font-weight:900!important;text-shadow:none!important;box-shadow:0 12px 0 -5px #101e3a77,0 14px 18px #06142c88!important}
+.crew-universe .alpha-room-item-art .alpha-starter-icon{font-size:3.5rem;filter:drop-shadow(0 5px 2px #0a18354d)}
+.crew-universe .alpha-room-item-art[data-kind="beds"],.crew-universe .alpha-room-item-art[data-kind="seating"]{min-width:112px}
+.crew-universe .alpha-room-item-art[data-kind="lighting"]{background:radial-gradient(circle,#fff6b4,#c6e3f3 76%)!important;box-shadow:0 0 35px #ffe89977,0 14px 18px #06142c88!important}
+.crew-universe .alpha-room-item-art.is-selected{outline:4px solid #ffe16a;outline-offset:3px}
+.crew-universe .alpha-furniture-choice[data-kind="lighting"]{background:linear-gradient(#596b9b,#26395f)}
+.crew-universe .alpha-furniture-choice[data-kind="plants"]{background:linear-gradient(#377d6c,#1d4d58)}
+.crew-universe .alpha-furniture-choice[data-kind="beds"]{background:linear-gradient(#6e609d,#343967)}
+.crew-universe .alpha-furniture-choice[data-kind="electronics"]{background:linear-gradient(#59629a,#23355c)}
+.crew-universe .alpha-market-card[hidden]{display:none!important}
+@media(max-width:600px){.crew-universe .alpha-room-item-art{min-width:65px;max-width:100px;padding:4px!important;font-size:.65rem!important}.crew-universe .alpha-room-item-art .alpha-starter-icon{font-size:2.5rem}.crew-universe .alpha-room-window{left:31%;width:38%}}
