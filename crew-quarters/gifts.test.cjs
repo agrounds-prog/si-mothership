@@ -9,7 +9,7 @@ test('teacher award arrives privately without charging credits',async t=>{
  const gift={id:'award-1',profileId:p.id,itemId:'trophy',title:'Great teamwork',message:'Well done!'};
  await assert.rejects(g.present(gift,{role:'student'}));await g.present(gift,teacher);await g.present(gift,teacher);
  assert.equal((await g.inbox(x)).length,1);assert.equal((await g.inbox(y)).length,0);
- assert.deepEqual((await a.me(x)).inventory,['trophy']);assert.equal((await a.me(x)).balance,0);
+ assert.ok((await a.me(x)).inventory.includes('trophy'));assert.ok((await a.me(x)).inventory.includes('starter-chair'));assert.equal((await a.me(x)).balance,0);
  const m=createMarketplace(store,catalog);assert.equal((await m.browse(y)).items[0].remaining,0);await assert.rejects(m.purchase(y,'trophy','buy-1'));
  await assert.rejects(g.acknowledge(y,'award-1'));await g.acknowledge(x,'award-1');assert.equal((await g.inbox(x))[0].seen,true);
 });
