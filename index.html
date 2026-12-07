@@ -14988,6 +14988,9 @@ body.role-student .minefield-cell.simple.revealed.empty::after{
 <script src="/bingo-board-studio.js?v=3"></script>
 <script>
 window.addEventListener('error',function(e){
+  // ResizeObserver delivery warnings are recoverable browser layout notifications.
+  if(e.message==='ResizeObserver loop completed with undelivered notifications.'||e.message==='ResizeObserver loop limit exceeded'){console.warn(e.message);return;}
+
   const box=document.getElementById('bootError'),out=document.getElementById('bootErrorText');
   if(box&&out){box.style.display='block';out.textContent=(e.message||'Unknown error')+'\n'+(e.filename||'')+':'+(e.lineno||'');}
 });
