@@ -18099,7 +18099,7 @@ function studentMarkup(){
     }
   if(a.type==='presentation'){
       const slide=currentSlide();
-      if(slide.type==='instruction')return `<div class="student-prompt"><span class="slide-badge instruction">INSTRUCTION</span><h2>${esc(slide.title)}</h2><p>${esc(slide.text)}</p><div class="prompt-caption">Follow along with the shared screen.</div></div>`;
+      if(slide.type==='instruction')return `<div class="student-prompt"><span class="slide-badge instruction">INSTRUCTION</span><h2>${esc(slide.title)}</h2><p>${esc(slide.text)}</p><div class="prompt-caption">${slide.mp4?'Video is playing on the shared classroom screen.':'Follow along with the shared screen.'}</div></div>`;
       const answer=studentActivityResponse(s.n);
       return `<div class="student-prompt response-device"><span class="slide-badge ${slide.type}">${slide.type.toUpperCase()}</span>${slide.image?`<img class="student-question-image" src="${slide.image}" alt="Question visual">`:''}<h2>${esc(slide.title)}</h2><p>${esc(slide.text||'Choose an answer below.')}</p>${answer?`<div class="submitted-banner">Answer submitted ✓ &nbsp; <b>${answer}</b> <span>Tap another choice to change it.</span></div>`:'<div class="prompt-caption">Choose A, B, C, or D below.</div>'}</div>`;
     }
@@ -19931,7 +19931,7 @@ function reconcileSiPlusNode(live,desired){
     return;
   }
   if(live.nodeType!==1)return;
-  if((live.tagName==='IFRAME'||live.tagName==='IMG')&&
+  if((live.tagName==='IFRAME'||live.tagName==='IMG'||live.tagName==='VIDEO')&&
      live.getAttribute('src')===desired.getAttribute('src'))return;
   for(const attr of [...live.attributes]){
     if(!desired.hasAttribute(attr.name))live.removeAttribute(attr.name);
