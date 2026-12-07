@@ -6569,7 +6569,7 @@ async def websocket_handler(request: web.Request) -> web.WebSocketResponse:
 
 
 def create_app() -> web.Application:
-    app = web.Application(client_max_size=32 * 1024 * 1024)
+    app = web.Application(client_max_size=190 * 1024 * 1024)
     quick_poll = QuickPollService(db, lambda: CURRENT_SESSION_ID, lambda: LATEST_STATE,
                                   teacher_authorized, lambda: CURRENT_JOIN_CODE)
     app["quick_poll"] = quick_poll
