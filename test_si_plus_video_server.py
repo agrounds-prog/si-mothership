@@ -25,7 +25,7 @@ class SiPlusVideoTests(unittest.IsolatedAsyncioTestCase):
     @staticmethod
     def payload(name="comic.mp4", data=None):
         if data is None:
-            data = b"\\x00\\x00\\x00\\x18ftypisom" + b"\\x00" * 32
+            data = b"\x00\x00\x00\x18ftypisom" + b"\x00" * 32
         form = FormData()
         form.add_field("video", io.BytesIO(data), filename=name, content_type="video/mp4")
         return form
@@ -44,7 +44,7 @@ class SiPlusVideoTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(list((Path(self.tmp.name) / "si_plus_videos").glob("*.mp4")))
 
     async def test_upload_stream_and_range(self):
-        data = b"\\x00\\x00\\x00\\x18ftypisom" + b"\\x00" * 32
+        data = b"\x00\x00\x00\x18ftypisom" + b"\x00" * 32
         response = await self.client.post("/api/si-plus/videos", data=self.payload(data=data), headers={"X-Test-Teacher": "yes"})
         self.assertEqual(response.status, 200)
         url = (await response.json())["url"]
