@@ -17902,7 +17902,7 @@ function activitySharedMarkup(big=false){
     if(slide.type==='instruction'){
       // Dedicated YouTube slides use the entire 16:9 presentation canvas.
       // Teacher controls still target the native iframe; saved slide data is unchanged.
-      if(slide.mp4)return siPlusSlideFrame(siPlusNativeVideoMarkup(slide.mp4),'si-plus-video-only-stage');
+      if(slide.mp4)return siPlusSlideFrame('<div class="si-plus-video-only-content">'+siPlusNativeVideoMarkup(slide.mp4)+'</div>','si-plus-video-only-stage');
       if(ytId(slide.youtube))return siPlusSlideFrame(
         `<div class="si-plus-video-only-content">${siPlusVideoMarkup(slide.youtube,true)}</div>`,
         'si-plus-video-only-stage');
@@ -17930,7 +17930,7 @@ function responseSlideMarkup(slide,big=false){
     const placeholder=/^(?:Answer|Option)\s+[A-D]$/i.test(text);
     return !!c?.image || (!!text&&!placeholder);
   });
-  const imageOnly=!!slide.image&&!hasAnswerOptions&&!ytId(slide.youtube);
+  const imageOnly=!!slide.image&&!hasAnswerOptions&&!ytId(slide.youtube)&&!slide.mp4;
   if(imageOnly)return siPlusImageSlideMarkup(slide);
   const image=slide.image?`<img class="question-visual" src="${slide.image}" alt="Question visual">`:'';
   const rows=(slide.choices||[]).map(c=>{
@@ -17938,7 +17938,7 @@ function responseSlideMarkup(slide,big=false){
     const correct=reveal&&c.key===slide.correct, dim=reveal&&c.key!==slide.correct;
     return `<div class="public-answer ${correct?'correct':''} ${dim?'dim':''}"><span class="answer-key key-${c.key}">${c.key}</span><span class="answer-copy">${esc(c.text)}${c.image?`<img class="public-choice-image" src="${c.image}" alt="Answer ${c.key} image">`:''}</span>${show?`<span class="result-count">${counts[c.key]||0} · ${pct}%</span><span class="result-bar"><i style="width:${pct}%"></i></span>`:''}${correct?'<span class="correct-check">✓</span>':''}</div>`
   }).join('');
-  const video=slide.mp4?siPlusNativeVideoMarkup(slide.mp4):ytId(slide.youtube)?`<div class="presentation-media-stack">${siPlusVideoMarkup(slide.youtube)}</div>`:'';const imageFocus=!!slide.image&&!hasAnswerOptions&&!ytId(slide.youtube);return `<div class="presentation-public response-slide ${hasAnswerOptions?'':'no-answer-options'} ${imageFocus?'image-focus-slide':''}"><div class="slide-meta"><span class="slide-badge ${slide.type}">${slide.type.toUpperCase()}</span><span>${count} of ${connected.length} responded</span></div>${image}<h3 style="font-size:${big?42:29}px">${esc(slide.title)}</h3>${video}${slide.text?`<p class="supporting" style="font-size:${big?21:15}px">${esc(slide.text)}</p>`:''}<div class="public-answer-list">${rows}</div></div>`;
+  const video=slide.mp4?siPlusNativeVideoMarkup(slide.mp4):ytId(slide.youtube)?`<div class="presentation-media-stack">${siPlusVideoMarkup(slide.youtube)}</div>`:'';const imageFocus=!!slide.image&&!hasAnswerOptions&&!ytId(slide.youtube)&&!slide.mp4;return `<div class="presentation-public response-slide ${hasAnswerOptions?'':'no-answer-options'} ${imageFocus?'image-focus-slide':''}"><div class="slide-meta"><span class="slide-badge ${slide.type}">${slide.type.toUpperCase()}</span><span>${count} of ${connected.length} responded</span></div>${image}<h3 style="font-size:${big?42:29}px">${esc(slide.title)}</h3>${video}${slide.text?`<p class="supporting" style="font-size:${big?21:15}px">${esc(slide.text)}</p>`:''}<div class="public-answer-list">${rows}</div></div>`;
 }
 
 function sharedMarkup(size='normal'){
