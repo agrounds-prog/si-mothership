@@ -21,6 +21,7 @@ from typing import Optional
 from urllib.parse import urlsplit
 
 from aiohttp import WSMsgType, web
+import si_plus_video_server
 import qrcode
 
 from cosmic_cards_server import apply_cosmic_action, redact_cosmic_state
@@ -6568,7 +6569,7 @@ async def websocket_handler(request: web.Request) -> web.WebSocketResponse:
 
 
 def create_app() -> web.Application:
-    app = web.Application(client_max_size=32 * 1024 * 1024)
+    app = web.Application(client_max_size=190 * 1024 * 1024)
     quick_poll = QuickPollService(db, lambda: CURRENT_SESSION_ID, lambda: LATEST_STATE,
                                   teacher_authorized, lambda: CURRENT_JOIN_CODE)
     app["quick_poll"] = quick_poll
@@ -6890,6 +6891,7 @@ def create_app() -> web.Application:
     app.router.add_get("/ws", websocket_handler)
     aac_plus_server.install(app, DATA_DIR, teacher_authorized, ROOT, PUBLIC_BASE_URL)
     quick_poll.install(app)
+    si_plus_video_server.install(app, DATA_DIR, teacher_authorized)
     return app
 
 

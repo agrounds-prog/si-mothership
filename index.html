@@ -324,6 +324,7 @@ body.role-student .student-control-zone{flex:0 0 auto;margin-top:auto}
 .sketch-scoreboard{display:flex;gap:8px;align-items:stretch;justify-content:center;flex-wrap:wrap;margin:0 auto 10px;max-width:1100px}.sketch-score-card{min-width:120px;border:1px solid #345677;border-radius:11px;background:#09182c;padding:8px 12px;text-align:center}.sketch-score-card b{display:block;color:#f3fbff;font-size:12px}.sketch-score-card strong{display:block;color:#65efff;font-size:24px;line-height:1.05;margin-top:3px}.sketch-score-card.team-1{border-color:#4db7ff}.sketch-score-card.team-2{border-color:#e0b94f}.sketch-score-card.team-3{border-color:#a778ff}.sketch-score-card.team-2 strong{color:#ffd86a}.sketch-score-card.team-3 strong{color:#c5a6ff}.sketch-score-card small{display:block;color:#8298b4;font-size:8px;margin-top:2px}
 .sketch-score-controls{display:grid;gap:5px;margin-top:9px;max-height:220px;overflow:auto}.sketch-score-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:5px;align-items:center;border-top:1px solid #1c324c;padding-top:6px}.sketch-score-row:first-child{border-top:0}.sketch-score-row b{font-size:10px}.sketch-score-row strong{min-width:28px;text-align:center;color:#65efff;font-size:15px}.sketch-score-row button{width:30px;height:28px;padding:0;border:1px solid #385776;border-radius:7px;background:#10243d;color:#eaf5ff;font-weight:950}.sketch-score-row button.minus{color:#ff9db0;border-color:#653348}.sketch-score-row button.plus{color:#73f0b2;border-color:#347456}.sketch-score-mode{border:1px solid #2d4d6c;border-radius:11px;background:#09192c;padding:10px;margin:10px 0}.sketch-score-mode>span{display:block;color:#8198b3;font-size:9px;margin-top:5px}
 @media(max-width:800px){.sketch-options{grid-template-columns:1fr}.sketch-head{grid-template-columns:1fr 1fr}.sketch-artist{grid-column:1/-1}.sketch-teacher-grid{grid-template-columns:1fr}.sketch-public .board-viewport{width:96vw;height:min(42vh,420px)}.sketch-score-card{min-width:95px;padding:7px 9px}}
+.si-plus-native-video-wrap{display:flex;width:100%;height:100%;align-items:center;justify-content:center;background:#050a16}.si-plus-native-video-wrap video{display:block;width:100%;height:100%;object-fit:contain}
 </style>
 
 <style>
@@ -17130,6 +17131,10 @@ function siPlusVideoPreview(value){
   '<b>Video ready</b><span>Plays in the classroom presentation. Some videos restrict embedding.</span>'+
   '<a href="'+ytWatch(id)+'" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a></div></div>';
 }
+function siPlusNativeVideoMarkup(value){
+ if(!/^\/api\/si-plus\/videos\/[a-f0-9]{32}\.mp4$/.test(value||''))return '';
+ return '<div class="si-plus-native-video-wrap"><video src="'+value+'" controls playsinline preload="metadata" aria-label="SI+ MP4 video"></video></div>';
+}
 function siPlusVideoMarkup(value,playerOnly=false){
  const id=ytId(value);if(!id)return '';
  return '<div class="si-plus-video-unit"><div class="si-plus-video-frame"><iframe src="'+ytEmbed(id,false)+'&enablejsapi=1&origin='+encodeURIComponent(location.origin)+
@@ -17898,12 +17903,13 @@ function activitySharedMarkup(big=false){
     if(slide.type==='instruction'){
       // Dedicated YouTube slides use the entire 16:9 presentation canvas.
       // Teacher controls still target the native iframe; saved slide data is unchanged.
+      if(slide.mp4)return siPlusSlideFrame('<div class="si-plus-video-only-content">'+siPlusNativeVideoMarkup(slide.mp4)+'</div>','si-plus-video-only-stage');
       if(ytId(slide.youtube))return siPlusSlideFrame(
         `<div class="si-plus-video-only-content">${siPlusVideoMarkup(slide.youtube,true)}</div>`,
         'si-plus-video-only-stage');
-      const imageOnly=!!slide.image&&!ytId(slide.youtube);
+      const imageOnly=!!slide.image&&!ytId(slide.youtube)&&!slide.mp4;
       if(imageOnly)return siPlusSlideFrame(siPlusImageSlideMarkup(slide));
-      const media=`<div class="presentation-media-stack">${slide.image?`<img src="${slide.image}" alt="Slide image">`:''}${siPlusVideoMarkup(slide.youtube)}</div>`;
+      const media=`<div class="presentation-media-stack">${slide.image?`<img src="${slide.image}" alt="Slide image">`:''}${siPlusVideoMarkup(slide.youtube)}${siPlusNativeVideoMarkup(slide.mp4)}</div>`;
       return siPlusSlideFrame(`<div class="presentation-public"><div class="slide-count">Slide ${run.slideIndex+1} of ${a.slides.length}</div><h3 style="font-size:${big?54:34}px">${esc(slide.title)}</h3>${media}<p style="font-size:${big?27:18}px">${esc(slide.text)}</p></div>`);
     }
     return siPlusSlideFrame(responseSlideMarkup(slide,big));
@@ -17925,7 +17931,7 @@ function responseSlideMarkup(slide,big=false){
     const placeholder=/^(?:Answer|Option)\s+[A-D]$/i.test(text);
     return !!c?.image || (!!text&&!placeholder);
   });
-  const imageOnly=!!slide.image&&!hasAnswerOptions&&!ytId(slide.youtube);
+  const imageOnly=!!slide.image&&!hasAnswerOptions&&!ytId(slide.youtube)&&!slide.mp4;
   if(imageOnly)return siPlusImageSlideMarkup(slide);
   const image=slide.image?`<img class="question-visual" src="${slide.image}" alt="Question visual">`:'';
   const rows=(slide.choices||[]).map(c=>{
@@ -17933,7 +17939,7 @@ function responseSlideMarkup(slide,big=false){
     const correct=reveal&&c.key===slide.correct, dim=reveal&&c.key!==slide.correct;
     return `<div class="public-answer ${correct?'correct':''} ${dim?'dim':''}"><span class="answer-key key-${c.key}">${c.key}</span><span class="answer-copy">${esc(c.text)}${c.image?`<img class="public-choice-image" src="${c.image}" alt="Answer ${c.key} image">`:''}</span>${show?`<span class="result-count">${counts[c.key]||0} · ${pct}%</span><span class="result-bar"><i style="width:${pct}%"></i></span>`:''}${correct?'<span class="correct-check">✓</span>':''}</div>`
   }).join('');
-  const video=ytId(slide.youtube)?`<div class="presentation-media-stack">${siPlusVideoMarkup(slide.youtube)}</div>`:'';const imageFocus=!!slide.image&&!hasAnswerOptions&&!ytId(slide.youtube);return `<div class="presentation-public response-slide ${hasAnswerOptions?'':'no-answer-options'} ${imageFocus?'image-focus-slide':''}"><div class="slide-meta"><span class="slide-badge ${slide.type}">${slide.type.toUpperCase()}</span><span>${count} of ${connected.length} responded</span></div>${image}<h3 style="font-size:${big?42:29}px">${esc(slide.title)}</h3>${video}${slide.text?`<p class="supporting" style="font-size:${big?21:15}px">${esc(slide.text)}</p>`:''}<div class="public-answer-list">${rows}</div></div>`;
+  const video=slide.mp4?siPlusNativeVideoMarkup(slide.mp4):ytId(slide.youtube)?`<div class="presentation-media-stack">${siPlusVideoMarkup(slide.youtube)}</div>`:'';const imageFocus=!!slide.image&&!hasAnswerOptions&&!ytId(slide.youtube)&&!slide.mp4;return `<div class="presentation-public response-slide ${hasAnswerOptions?'':'no-answer-options'} ${imageFocus?'image-focus-slide':''}"><div class="slide-meta"><span class="slide-badge ${slide.type}">${slide.type.toUpperCase()}</span><span>${count} of ${connected.length} responded</span></div>${image}<h3 style="font-size:${big?42:29}px">${esc(slide.title)}</h3>${video}${slide.text?`<p class="supporting" style="font-size:${big?21:15}px">${esc(slide.text)}</p>`:''}<div class="public-answer-list">${rows}</div></div>`;
 }
 
 function sharedMarkup(size='normal'){
@@ -18094,7 +18100,7 @@ function studentMarkup(){
     }
   if(a.type==='presentation'){
       const slide=currentSlide();
-      if(slide.type==='instruction')return `<div class="student-prompt"><span class="slide-badge instruction">INSTRUCTION</span><h2>${esc(slide.title)}</h2><p>${esc(slide.text)}</p><div class="prompt-caption">Follow along with the shared screen.</div></div>`;
+      if(slide.type==='instruction')return `<div class="student-prompt"><span class="slide-badge instruction">INSTRUCTION</span><h2>${esc(slide.title)}</h2><p>${esc(slide.text)}</p><div class="prompt-caption">${slide.mp4?'Video is playing on the shared classroom screen.':'Follow along with the shared screen.'}</div></div>`;
       const answer=studentActivityResponse(s.n);
       return `<div class="student-prompt response-device"><span class="slide-badge ${slide.type}">${slide.type.toUpperCase()}</span>${slide.image?`<img class="student-question-image" src="${slide.image}" alt="Question visual">`:''}<h2>${esc(slide.title)}</h2><p>${esc(slide.text||'Choose an answer below.')}</p>${answer?`<div class="submitted-banner">Answer submitted ✓ &nbsp; <b>${answer}</b> <span>Tap another choice to change it.</span></div>`:'<div class="prompt-caption">Choose A, B, C, or D below.</div>'}</div>`;
     }
@@ -19400,7 +19406,7 @@ function renderPresentationBuilder(){
   ${siPlusOrganizerOpen?siPlusOrganizerHTML(d):''}
   <div class="builder-layout"><div class="builder-box"><h3>Slides (${d.slides.length})</h3><div class="slide-nav">${d.slides.map((s,i)=>`<button class="slide-nav-item ${i===state.editorSlide?'active':''}" data-editor-slide="${i}"><b>${i+1}. ${esc(s.listTitle||s.title||'Slide')}</b><small class="slide-badge ${s.type}">${/^data:image\/gif;base64,/i.test(s.image||'')?'GIF':s.type==='instruction'&&s.image&&!s.title&&!s.text?'IMAGE':s.type.toUpperCase()}</small></button>`).join('')}</div></div>
   <div class="builder-box"><div class="editor-form"><div class="si-plus-type-row"><span class="slide-badge ${slide.type}">${slide.type.toUpperCase()}</span><label>Slide Type<select id="siPlusSlideType" aria-label="Change this slide to instruction, question, or poll"><option value="instruction" ${slide.type==='instruction'?'selected':''}>Instruction</option><option value="question" ${slide.type==='question'?'selected':''}>Question</option><option value="poll" ${slide.type==='poll'?'selected':''}>Poll</option></select></label><small>Keep this slide’s images and text when switching.</small></div><label>Slide List Title<input id="slideListTitle" type="text" value="${esc(slide.listTitle||'')}" placeholder="Example: Warm-Up Question"></label><label>${slide.type==='instruction'?'Slide Title':'Question / Prompt'}<input id="slideTitle" type="text" value="${esc(slide.title||'')}"></label><label>${slide.type==='instruction'?'Text / Prompt':'Supporting text'}<textarea id="slideText">${esc(slide.text||'')}</textarea></label>
-  <div class="editor-row"><div class="editor-media"><b style="font-size:10px">Slide Image / Animated GIF</b><div style="margin-top:7px"><label class="file-label">＋ Attach Image / GIF<input id="slideImageInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp"></label>${slide.image?' <button class="remove-media" id="removeSlideImage">Remove</button>':''}</div><div class="editor-media-preview">${slide.image?`<img src="${slide.image}" alt="Slide preview"><span>${/^data:image\/gif;base64,/i.test(slide.image)?'GIF · Animates while presenting':'Image attached'}</span>`:'No image attached'}</div></div><div class="editor-media si-plus-video-editor"><div class="si-plus-video-label"><b>YouTube Video</b><span>Optional · 16:9 widescreen</span></div><input id="slideYoutube" type="url" value="${esc(slide.youtube||'')}" placeholder="Paste a YouTube watch or share link"><div class="si-plus-video-preview" id="siPlusVideoPreview">${siPlusVideoPreview(slide.youtube)}</div></div></div>
+  <div class="editor-row"><div class="editor-media"><b style="font-size:10px">Slide Image / Animated GIF</b><div style="margin-top:7px"><label class="file-label">＋ Attach Image / GIF<input id="slideImageInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp"></label>${slide.image?' <button class="remove-media" id="removeSlideImage">Remove</button>':''}</div><div class="editor-media-preview">${slide.image?`<img src="${slide.image}" alt="Slide preview"><span>${/^data:image\/gif;base64,/i.test(slide.image)?'GIF · Animates while presenting':'Image attached'}</span>`:'No image attached'}</div></div><div class="editor-media si-plus-video-editor"><div class="si-plus-video-label"><b>MP4 Video</b><span>Scenario Builder export · 180 MB max</span></div><label class="file-label">＋ Upload MP4<input id="slideMp4Input" type="file" accept="video/mp4,.mp4"></label><div id="siPlusMp4Status">${slide.mp4?`<video src="${esc(slide.mp4)}" controls preload="metadata" style="width:100%;max-height:140px"></video><button id="removeSlideMp4" type="button">Remove MP4</button>`:"No MP4 attached"}</div></div><div class="editor-media si-plus-video-editor"><div class="si-plus-video-label"><b>YouTube Video</b><span>Optional · 16:9 widescreen</span></div><input id="slideYoutube" type="url" value="${esc(slide.youtube||'')}" placeholder="Paste a YouTube watch or share link"><div class="si-plus-video-preview" id="siPlusVideoPreview">${siPlusVideoPreview(slide.youtube)}</div></div></div>
   ${['question','poll'].includes(slide.type)?`<div><label style="display:block;margin-bottom:5px">Answer Choices${slide.type==='question'?' · click A/B/C/D circle to mark correct':''}</label>${answerHTML}</div>`:''}
   <div class="slide-tools"><button id="moveSlideUp">↑ Move Up</button><button id="moveSlideDown">↓ Move Down</button><button class="delete" id="deleteSlideBtn">Delete Slide</button></div></div></div>
   <div class="builder-box"><h3>Add a New Slide</h3>
@@ -19424,6 +19430,18 @@ function renderPresentationBuilder(){
     const preview=$('#siPlusVideoPreview');
     if(preview)preview.innerHTML=siPlusVideoPreview(slide.youtube);
   };
+  const mp4Input=$('#slideMp4Input');if(mp4Input)mp4Input.onchange=async e=>{
+    const file=e.target.files?.[0];if(!file)return;
+    const note=$('#siPlusMp4Status');
+    if(file.size>180*1024*1024){toast('MP4 exceeds 180 MB');return}
+    if(note)note.textContent='Uploading video…';
+    try{const body=new FormData();body.append('video',file,file.name);
+      const response=await fetch('/api/si-plus/videos',{method:'POST',body,credentials:'same-origin'});
+      if(!response.ok)throw Error(await response.text());
+      const result=await response.json();slide.mp4=result.url;slide.youtube='';renderPresentationBuilder();toast('MP4 uploaded to Mothership');
+    }catch(err){if(note)note.textContent='Upload failed: '+err.message;toast('MP4 upload failed')}
+  };
+  const removeMp4=$('#removeSlideMp4');if(removeMp4)removeMp4.onclick=()=>{slide.mp4='';renderPresentationBuilder()};
   $('#slideImageInput').onchange=e=>readEditorImage(e.target.files?.[0],data=>{slide.image=data;renderPresentationBuilder()});const rem=$('#removeSlideImage');if(rem)rem.onclick=()=>{slide.image='';renderPresentationBuilder()};
   $$('[data-editor-slide]').forEach(b=>b.onclick=()=>{state.editorSlide=Number(b.dataset.editorSlide);renderPresentationBuilder()});$$('[data-add-slide]').forEach(b=>b.onclick=()=>addPresentationSlide(b.dataset.addSlide));
   $('#moveSlideUp').onclick=()=>moveEditorSlide(-1);$('#moveSlideDown').onclick=()=>moveEditorSlide(1);$('#deleteSlideBtn').onclick=deleteEditorSlide;$('#cancelPresentationEdit').onclick=closePresentationEditor;$('#savePresentationBtn').onclick=savePresentation;$('#loadSavedFromBuilder').onclick=()=>{state.presentationEditor=null;state.activeApp='si-plus';state.presentationLibraryOpen=true;render()};
@@ -19914,7 +19932,7 @@ function reconcileSiPlusNode(live,desired){
     return;
   }
   if(live.nodeType!==1)return;
-  if((live.tagName==='IFRAME'||live.tagName==='IMG')&&
+  if((live.tagName==='IFRAME'||live.tagName==='IMG'||live.tagName==='VIDEO')&&
      live.getAttribute('src')===desired.getAttribute('src'))return;
   for(const attr of [...live.attributes]){
     if(!desired.hasAttribute(attr.name))live.removeAttribute(attr.name);
