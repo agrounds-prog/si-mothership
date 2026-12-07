@@ -15654,7 +15654,7 @@ const APP_REGISTRY=[
  {id:'crew-survey',name:'CREW SURVEY',icon:'▥',subtitle:'Face-Off · Survey Board · Strikes · Steal',status:'GAME SHOW',description:'Two-crew survey-board game with teacher-controlled answer reveals, a dedicated server-authoritative buzzer, rotating turns, strikes, steals, and AAC/type support.'},
  {id:'million',name:'MILLION',icon:'◆',subtitle:'Command Seat · Four Choices · Mission Ladder',status:'GAME SHOW',description:'Multiple-choice ladder game with a rotating Command Seat, whole-class play-along, configurable lifelines, and teacher-controlled reveals.'},
  {id:'match',name:'MATCH',icon:'▦',subtitle:'Flip · Remember · Match',status:'REWARDS ARCADE',description:'Zoom-friendly visual memory game with reusable pairs, randomized boards, and private student controllers.'},
- {id:'scenario-builder',name:'SCENARIO BUILDER',icon:'🎬',subtitle:'Comic · Record · Export',status:'PRESENTATION TOOL',description:'Create voiced comic scenarios, preview dialogue, and export MP4 videos for SI+.'},
+ {id:'scenario-builder',name:'SCENARIO BUILDER',icon:'🎬',subtitle:'Comic · Record · Export',status:'CREATION STUDIO',description:'Create voiced comic scenarios, preview dialogue, and export MP4 videos for SI+.'},
  {id:'spotlight',name:'SPOTLIGHT',icon:'◉',subtitle:'Highlight · Dim · Discover',status:'VISUAL LEARNING',description:'Upload pictures, draw glowing focus regions, and present interactive highlights to your class.'},
  {id:'bingo',name:'BINGO',icon:'▦',subtitle:'Generate · Call · Mark · Verify',status:'REWARDS ARCADE',description:'Custom Bingo with reusable call/card content and private randomized student cards.'},
  {id:'scientific-calculator',name:'SCIENTIFIC CALCULATOR',icon:'ƒx',subtitle:'Four-Line Scientific Calculator · Share · Launch for Class',status:'CLASSROOM TOOL',description:'Familiar multi-line scientific calculator with exact fractions, DEG/RAD, trig, logs, powers, history, and independent student sessions.'}
@@ -18603,9 +18603,30 @@ function openSpotlightWorkspace(){
   }
   overlay.querySelector('[data-spotlight-close]').focus();
 }
+function openScenarioBuilderWorkspace(){
+  let panel=document.getElementById('scenarioBuilderWorkspace');
+  if(panel){panel.style.display='flex';panel.querySelector('[data-sb-close]').focus();return;}
+  const style=document.createElement('style');
+  style.textContent='#scenarioBuilderWorkspace{position:fixed;z-index:2147483000;display:flex;flex-direction:column;left:5vw;top:5vh;width:90vw;height:90vh;min-width:min(340px,96vw);min-height:min(280px,90vh);max-width:100vw;max-height:100vh;resize:both;overflow:hidden;background:#0a1228;border:1px solid #8b83ed;border-radius:14px;box-shadow:0 20px 70px #000b}#scenarioBuilderWorkspace .sb-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:linear-gradient(90deg,#28385e,#171b37);color:#fff;cursor:move;touch-action:none;user-select:none}#scenarioBuilderWorkspace .sb-actions{display:flex;gap:8px}#scenarioBuilderWorkspace button{color:#fff;background:#293c61;border:1px solid #8394c4;border-radius:7px;padding:7px 10px;cursor:pointer}#scenarioBuilderWorkspace iframe{flex:1;width:100%;min-height:0;border:0;background:#080d26}#scenarioBuilderWorkspace.sb-max{left:0!important;top:0!important;width:100vw!important;height:100vh!important;resize:none;border-radius:0}';
+  document.head.appendChild(style);
+  panel=document.createElement('section');panel.id='scenarioBuilderWorkspace';panel.setAttribute('role','region');panel.setAttribute('aria-label','Scenario Builder workspace');
+  panel.innerHTML='<div class="sb-bar"><strong>🎬 SCENARIO BUILDER</strong><div class="sb-actions"><button type="button" data-sb-max aria-label="Maximize workspace">Maximize</button><button type="button" data-sb-close aria-label="Close workspace">Close</button></div></div><iframe title="Scenario Builder creation studio" allow="microphone; autoplay; fullscreen" src="https://scenario-builder-web-production.up.railway.app/"></iframe>';
+  document.body.appendChild(panel);
+  const bar=panel.querySelector('.sb-bar'), frame=panel.querySelector('iframe'), max=panel.querySelector('[data-sb-max]'), close=panel.querySelector('[data-sb-close]');
+  let drag=null;
+  function constrain(){if(panel.classList.contains('sb-max')||panel.style.display==='none')return;const r=panel.getBoundingClientRect();panel.style.width=Math.min(r.width,innerWidth)+'px';panel.style.height=Math.min(r.height,innerHeight)+'px';panel.style.left=Math.max(0,Math.min(r.left,innerWidth-Math.min(r.width,innerWidth)))+'px';panel.style.top=Math.max(0,Math.min(r.top,innerHeight-Math.min(r.height,innerHeight)))+'px';}
+  function finish(){drag=null;frame.style.pointerEvents='';}
+  bar.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('button')||panel.classList.contains('sb-max'))return;const r=panel.getBoundingClientRect();drag={x:e.clientX-r.left,y:e.clientY-r.top};bar.setPointerCapture(e.pointerId);frame.style.pointerEvents='none';e.preventDefault()});
+  bar.addEventListener('pointermove',e=>{if(!drag)return;panel.style.left=Math.max(0,Math.min(e.clientX-drag.x,innerWidth-panel.offsetWidth))+'px';panel.style.top=Math.max(0,Math.min(e.clientY-drag.y,innerHeight-panel.offsetHeight))+'px'});
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])bar.addEventListener(event,finish);
+  max.onclick=()=>{const active=panel.classList.toggle('sb-max');max.textContent=active?'Restore':'Maximize';max.setAttribute('aria-label',active?'Restore workspace':'Maximize workspace');if(!active)constrain()};
+  close.onclick=()=>{finish();panel.style.display='none'};
+  window.addEventListener('resize',constrain);
+  close.focus();
+}
 function openApp(appId){
   const app=appById(appId);if(!app)return;
-  if(appId==='scenario-builder'){window.open('https://scenario-builder-web-production.up.railway.app/','_blank','noopener,noreferrer');return;}
+  if(appId==='scenario-builder'){openScenarioBuilderWorkspace();return;}
   if(appId==='spotlight'){openSpotlightWorkspace();return;}
   activityPresetEditingId='';
   state.activeApp=app.id;state.assigningSlot=null;state.presentationLibraryOpen=false;state.presentationEditor=null;state.screen='activities';render();toast(`${app.name} opened`);
