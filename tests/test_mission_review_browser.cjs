@@ -27,12 +27,25 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
   assert.equal(await panel.locator('[data-toggle]').count(),4);
   assert.equal(await panel.locator('[data-control="ready"]').count(),1);
   assert.equal(await panel.locator('[data-send]').count(),2);
+  assert.equal(await teacher.evaluate(()=>document.activeElement?.getAttribute('aria-label')),'Close student controls');
+  const drawerRows=await panel.locator('.control').evaluateAll(nodes=>nodes.map(node=>{
+   const r=node.getBoundingClientRect(),icon=node.querySelector('.ico')?.getBoundingClientRect(),label=node.querySelector('.copy b')?.getBoundingClientRect();
+   return {label:node.querySelector('.copy b')?.textContent,ok:r.height>=48&&!!icon&&!!label&&label.width>0&&label.left>=r.left&&label.right<=r.right+1&&icon.left>=r.left&&icon.right<=r.right};
+  }));
+  assert.equal(drawerRows.length,7);
+  assert.ok(drawerRows.every(row=>row.ok),'Drawer controls are aligned and labels fit: '+JSON.stringify(drawerRows));
+  await teacher.screenshot({path:shots+'/student-controls-drawer.png',fullPage:true});
   const alert=teacher.locator('.review-alert-trigger[aria-controls="buzzPanel"]');
   await alert.click();
   await teacher.locator('#buzzPanel').waitFor();
   assert.equal(await panel.isVisible(),false);
   await teacher.keyboard.press('Escape');
   assert.equal(await teacher.locator('#buzzPanel').isVisible(),false);
+  await alert.click();
+  await teacher.locator('#buzzPanel').waitFor();
+  await trigger.click();
+  assert.equal(await teacher.locator('#buzzPanel').isVisible(),false);
+  await teacher.keyboard.press('Escape');
   // Do not accept a screenshot where old theme rules push text outside the real buttons.
   const layout=await teacher.evaluate(()=>{
    const boxes=[...document.querySelectorAll('#teacherControlBar .single-mission-controls .control')].filter(b=>b.getClientRects().length);
