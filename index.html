@@ -17196,12 +17196,14 @@ function connectNetworkSync(){
     networkSocket.onopen=()=>{
       networkReconnectAttempts=0;
       updateNetworkStatus('online');
+      refreshReviewAvatarRecords();
       const ident=currentStudentIdentity();
       try{networkSocket.send(JSON.stringify({type:'hello',role:SESSION_ROLE,code:STUDENT_JOIN_CODE,session_id:STUDENT_SESSION_ID,student_token:ident?.student_token||'',student_name:ident?.student_name||''}))}catch(e){}
     };
     networkSocket.onmessage=e=>{
       try{
         const msg=JSON.parse(e.data);
+        if(msg&&msg.type==='avatar_library_changed')refreshReviewAvatarRecords();
         if(msg&&msg.type==='state'&&msg.state){networkHydrated=true;acceptSyncedState(msg.state)}
         if(msg&&msg.type==='state_absent'){networkHydrated=true;if(SESSION_ROLE==='teacher'){try{networkSocket.send(JSON.stringify({type:'state',state:sharedStateSnapshot(),role:SESSION_ROLE}))}catch(e){}}}
         if(msg&&msg.type==='join_code'&&msg.code){applyJoinCode(msg.code,msg.student_url||null,msg.qr_data||null,msg.session_id||null,msg.shared_url||null);try{renderPublic()}catch(_){}}
@@ -18425,15 +18427,21 @@ async function saveReviewAvatarRecords(records){
   }else localStorage.setItem(CUSTOM_AVATAR_STORE,value);
   customAvatarAssets=records;
 }
+let reviewAvatarRefreshSequence=0;
 async function refreshReviewAvatarRecords(){
   if(!NETWORK_SYNC||SESSION_ROLE==='teacher')return;
+  const sequence=++reviewAvatarRefreshSequence;
   try{
-    const response=await fetch('/api/storage',{cache:'no-store',credentials:'same-origin'});
+    const response=await fetch('/api/avatar-library',{cache:'no-store',credentials:'same-origin'});
     if(!response.ok)return;
-    const items=(await response.json()).items||{};
-    if(typeof items[CUSTOM_AVATAR_STORE]!=='string')return;
-    const next=JSON.parse(items[CUSTOM_AVATAR_STORE]);
-    if(Array.isArray(next)&&JSON.stringify(next)!==JSON.stringify(customAvatarAssets)){customAvatarAssets=next;renderPublic()}
+    const {value}=await response.json();
+    if(sequence!==reviewAvatarRefreshSequence||typeof value!=='string')return;
+    const next=JSON.parse(value);
+    if(Array.isArray(next)&&JSON.stringify(next)!==JSON.stringify(customAvatarAssets)){
+      customAvatarAssets=next;
+      if(window.__SI_STORAGE_SNAPSHOT__)window.__SI_STORAGE_SNAPSHOT__[CUSTOM_AVATAR_STORE]=value;
+      renderPublic()
+    }
   }catch(e){}
 }
 function renderCustomRoster(){
