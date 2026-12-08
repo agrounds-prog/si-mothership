@@ -23,6 +23,8 @@ function setIcon(button,name){
  if(!button)return;
  const surface=button.querySelector('.ico');
  if(!surface)return;
+ // The review console owns its original illustrated control surfaces.
+ if(document.body.classList.contains('mission-review-console')&&surface.classList.contains('v562-art'))return;
  surface.className='ico si-v80-icon si-v80-'+name;
  surface.innerHTML=svg(name);
  button.dataset.siV80Action=name;
@@ -275,7 +277,11 @@ function installAlertStack(){
    if(dock)rail.insertBefore(stack,dock);
    else rail.appendChild(stack);
  }
- panels.forEach(panel=>stack.appendChild(panel));
+ panels.forEach(panel=>{
+   const trigger=rail.querySelector('.review-alert-trigger[aria-controls="'+panel.id+'"]');
+   if(trigger)stack.appendChild(trigger);
+   stack.appendChild(panel);
+ });
 }
 
 function tunePanels(){
