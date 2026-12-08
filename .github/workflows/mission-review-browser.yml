@@ -4,6 +4,7 @@ on:
     branches: [mission-control-overhaul-review]
     paths:
       - index.html
+      - server.py
       - dashboard-polish.js
       - student-companion.js
       - scripts/release_gate.py
@@ -24,6 +25,22 @@ jobs:
       - run: pip install -r requirements.txt
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
+      - name: Verify configurable teacher PIN on isolated server
+        run: |
+          export PORT=8886
+          export MOTHERSHIP_DATA_DIR="$(mktemp -d)"
+          export MOTHERSHIP_TEACHER_KEY=7284
+          export MOTHERSHIP_NO_BROWSER=1
+          python server.py > /tmp/mission-pin-server.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8886/api/health >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8886/api/health >/dev/null
+          test "$(curl -sS -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d '{"key":"5030"}' http://127.0.0.1:8886/api/teacher/login)" = 401
+          test "$(curl -sS -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d '{"key":"7284"}' http://127.0.0.1:8886/api/teacher/login)" = 200
+          ! grep -F '7284' /tmp/mission-pin-server.log
       - name: Start isolated classroom and verify review UI
         run: |
           export PORT=8885
