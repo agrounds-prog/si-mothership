@@ -73,11 +73,12 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
   await student.screenshot({path:shots+'/student-440.png',fullPage:true});
   await library.locator('#reviewAvatarHide').click();
   await teacher.waitForFunction(()=>document.querySelector('#reviewAvatarMessage')?.textContent==='Avatar library saved');
+  await student.waitForFunction(()=>document.querySelectorAll('.join-avatar-grid [data-join-avatar]:not([hidden])').length===60,null,{timeout:15000});
   await library.locator('#reviewAvatarName').fill(original);
   await library.locator('#reviewAvatarRename').click();
   await teacher.waitForFunction(()=>document.querySelector('#reviewAvatarMessage')?.textContent==='Avatar library saved');
   await teacher.screenshot({path:shots+'/avatar-library.png',fullPage:true});
   assert.deepEqual(errors,[]);
   console.log('PASS Mission Control review: controls, alerts, avatar persistence and full student grid');
- }finally{await browser.close()}
+ }catch(e){await teacher.screenshot({path:shots+'/teacher-failure.png',fullPage:true}).catch(()=>{});await student.screenshot({path:shots+'/student-failure.png',fullPage:true}).catch(()=>{});throw e}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
