@@ -327,7 +327,9 @@ function installApprovedArtwork(){
  }
  function render(){
   for(const [action,file] of Object.entries(nav)){
-   apply(document.querySelector('#teacher [data-si-v80-action="'+action+'"] .ico.si-v80-icon'),'navigation_icons',file);
+   const nativeSelector=icons.find(item=>item[1]===action)?.[0];
+   const button=document.querySelector('#teacher [data-si-v80-action="'+action+'"]')||(nativeSelector?document.querySelector('#teacher '+nativeSelector):null);
+   apply(button?.querySelector('.ico'),'navigation_icons',file);
   }
   for(const tile of document.querySelectorAll('#teacher #homeAppGrid .app-shortcut:not(.empty)')){
    const label=tile.querySelector('.app-shortcut-label')?.textContent?.trim().toUpperCase();
