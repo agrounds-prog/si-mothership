@@ -17135,6 +17135,42 @@ function siPlusVideoPreview(value){
   '<b>Video ready</b><span>Plays in the classroom presentation. Some videos restrict embedding.</span>'+
   '<a href="'+ytWatch(id)+'" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a></div></div>';
 }
+function siPlusMp4ControlsMarkup(){
+ return '<div class="teacher-live-results" aria-label="MP4 playback controls"><b>MP4 PLAYBACK</b><div class="controller-grid presentation-controls" style="margin-top:8px"><button id="siMp4Play">▶ Play</button><button id="siMp4Pause">Ⅱ Pause</button><button id="siMp4Restart">↻ Restart</button><button id="siMp4Mute">Mute / Unmute</button><button id="siMp4Back">−10 sec</button><button id="siMp4Forward">+10 sec</button></div><label style="display:block;margin-top:8px">Timeline <input id="siMp4Seek" type="range" min="0" max="100" value="0" step="0.1" style="width:100%"></label><label>Volume <input id="siMp4Volume" type="range" min="0" max="1" value="1" step="0.05" style="width:100%"></label></div>';
+}
+function siPlusMp4Players(){
+ const videos=[...document.querySelectorAll('#mirrorContent video, #sharedContent video')];
+ try{if(secondScreenWindow&&!secondScreenWindow.closed)videos.unshift(...secondScreenWindow.document.querySelectorAll('#secondContent video'))}catch(e){}
+ return videos.filter(v=>v.closest('.si-plus-native-video-wrap'));
+}
+function siPlusMp4Play(v){try{const p=v.play();if(p)p.catch(()=>{});}catch(e){}}
+function siPlusMp4Wire(){
+ const buttons={siMp4Play:v=>siPlusMp4Play(v),siMp4Pause:v=>v.pause(),siMp4Restart:v=>{v.currentTime=0;siPlusMp4Play(v)},siMp4Mute:v=>{v.muted=!v.muted},siMp4Back:v=>{v.currentTime=Math.max(0,v.currentTime-10)},siMp4Forward:v=>{v.currentTime=Math.min(Number.isFinite(v.duration)?v.duration:Infinity,v.currentTime+10)}};
+ for(const [id,fn] of Object.entries(buttons)){const el=document.getElementById(id);if(el)el.onclick=()=>{const vs=siPlusMp4Players();vs.forEach(fn);siPlusMp4AudioOwner(vs)}}
+ const seek=document.getElementById('siMp4Seek'),volume=document.getElementById('siMp4Volume');
+ if(seek)seek.oninput=()=>siPlusMp4Players().forEach(v=>{if(Number.isFinite(v.duration))v.currentTime=v.duration*Number(seek.value)/100});
+ if(volume)volume.oninput=()=>siPlusMp4Players().forEach(v=>{v.volume=Number(volume.value)});
+}
+function siPlusMp4AudioOwner(vs){
+ const primary=vs.find(v=>v.ownerDocument!==document)||vs.find(v=>v.closest('#sharedContent')&&v.getClientRects().length)||vs.find(v=>v.closest('#mirrorContent'))||vs[0];
+ vs.forEach(v=>{if(v!==primary)v.muted=true});
+}
+function siPlusMp4Refresh(){
+ if(SESSION_ROLE!=='teacher')return;
+ const vs=siPlusMp4Players();if(!vs.length)return;
+ const primary=vs.find(v=>v.ownerDocument!==document)||vs.find(v=>v.closest('#sharedContent')&&v.getClientRects().length)||vs[0];
+ if(!primary)return;
+ const fresh=vs.filter(v=>!v.__siMp4Ready);
+ if(fresh.length){
+ const source=vs.find(v=>v.__siMp4Ready);
+ for(const v of fresh){v.__siMp4Ready=true;v.muted=v!==primary;const start=()=>{if(!v.isConnected)return;if(source){try{v.currentTime=source.currentTime;v.volume=source.volume}catch(e){}if(!source.paused)siPlusMp4Play(v)}else siPlusMp4Play(v)};if(v.readyState>=1)start();else v.addEventListener('loadedmetadata',start,{once:true});}
+ if(fresh.includes(primary))primary.muted=false;
+ }
+ siPlusMp4AudioOwner(vs);
+ const update=()=>{const seek=document.getElementById('siMp4Seek'),vol=document.getElementById('siMp4Volume');if(seek&&document.activeElement!==seek&&Number.isFinite(primary.duration)&&primary.duration>0)seek.value=100*primary.currentTime/primary.duration;if(vol&&document.activeElement!==vol)vol.value=primary.volume};
+ if(!primary.__siMp4Timeline){primary.__siMp4Timeline=true;primary.addEventListener('timeupdate',update);primary.addEventListener('volumechange',update)}
+ update();
+}
 function siPlusNativeVideoMarkup(value){
  if(!/^\/api\/si-plus\/videos\/[a-f0-9]{32}\.mp4$/.test(value||''))return '';
  return '<div class="si-plus-native-video-wrap"><video src="'+value+'" controls playsinline preload="metadata" aria-label="SI+ MP4 video"></video></div>';
@@ -18453,6 +18489,7 @@ function renderActivityController(){
     const type=slide.type.toUpperCase();
     box.innerHTML=`<div class="activity-controller-head"><div><span class="slide-badge ${slide.type}">${type}</span><h2>${esc(a.deckTitle||a.name)}</h2><p>Slide ${run.slideIndex+1} of ${a.slides.length} · ${esc(slide.listTitle||slide.title)}</p></div><div class="controller-stats"><b>${connected.length}</b> students · <b>${['question','poll'].includes(slide.type)?done:0}</b> responses</div></div>
       <div class="controller-grid presentation-controls"><button id="prevSlideBtn">← Previous</button><button class="next-action" id="nextSlideBtn">Next →</button>${['question','poll'].includes(slide.type)?`<button class="results-action" id="toggleResultsBtn">${run.showResults?'Hide':'Show'} Live Results</button>`:''}${slide.type==='question'?`<button id="revealAnswerBtn">${run.revealAnswer?'Hide':'✓ Reveal'} Answer</button>`:''}</div>
+      ${slide.mp4?siPlusMp4ControlsMarkup():''}
       ${['question','poll'].includes(slide.type)?teacherResultsMarkup(slide):''}
       <div class="controller-safety"><button id="returnClassBtn">✓ Finish & Return</button><button class="minefield-send-lobby" id="sendActivityLobbyBtn">Ⅱ Pause & Keep Progress</button><button class="danger-action" id="emergencyActivityBtn">⚠ Emergency Return</button></div>`;
   } else {
@@ -18469,6 +18506,7 @@ function teacherResultsMarkup(slide){
 }
 
 function wireActivityController(){
+  siPlusMp4Wire();
   cosmicWireTeacher();matchArcadeWireTeacher();
   const start=$('#startActivityBtn');if(start)start.onclick=startOrResumeActivityRun;
   const prev=$('#prevSlideBtn');if(prev)prev.onclick=()=>changeSlide(-1);
@@ -19983,7 +20021,7 @@ function renderSiPlusStable(target,markup){
     if(existing.length===updated.length){
       for(let i=0;i<existing.length;i++)reconcileSiPlusNode(existing[i],updated[i]);
     }else target.replaceChildren(template.content);
-  }else target.innerHTML=markup;
+  }else {target.querySelectorAll('video').forEach(v=>v.pause());target.innerHTML=markup;}
   target.__siPlusSignature=signature;
   target.__siPlusMarkup=markup;
 }
@@ -19993,7 +20031,7 @@ function renderPublic(){
   renderSiPlusStable($('#studentContent'),studentMarkup());wireStudentJoin();wireStudentCalculator();wireStudentResponses();wireMinefieldStudent();wireVectorStudent();wireBoardStudent();wireSketchStudent();wireOrbitStudent();wireStarwheelStudent();wireCrewSurveyStudent();wireMillionStudent();wireMatchStudent();wireBingoStudent();cosmicWireStudent();
   if(window.Dominoes)window.Dominoes.studentWire();renderStudentControls();animateStarwheelWheels();scheduleMatchResolution();matchArcadeRefreshAtExpiry();requestAnimationFrame(paintPixelFocusCanvases);
   const conn=$('#studentConnectionLabel');if(conn)conn.innerHTML=studentNeedsJoin()?'<span style="width:9px;height:9px;border-radius:50%;display:inline-block;background:#ffc35d;box-shadow:0 0 12px #ffc35d88"></span>&nbsp; Join Class':'<span class="pulse"></span>&nbsp; Connected';
-  const label=state.ended?'ENDED':state.activityRun?(activeActivity()?.type==='board'?'BOARD LIVE':state.activityRun.phase==='lobby'?'ACTIVITY LOBBY':'ACTIVITY LIVE'):state.screen==='brb'?'WE’LL BE RIGHT BACK':state.screen.toUpperCase();$('#mirrorLabel').textContent=label;$('#sharedLabel').textContent=label;updateSecondScreen();
+  const label=state.ended?'ENDED':state.activityRun?(activeActivity()?.type==='board'?'BOARD LIVE':state.activityRun.phase==='lobby'?'ACTIVITY LOBBY':'ACTIVITY LIVE'):state.screen==='brb'?'WE’LL BE RIGHT BACK':state.screen.toUpperCase();$('#mirrorLabel').textContent=label;$('#sharedLabel').textContent=label;updateSecondScreen();siPlusMp4Refresh();
 }
 function render(){
   // A restored bridge game can hydrate before its controller is installed.
