@@ -34,6 +34,14 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
   }));
   assert.equal(drawerRows.length,7);
   assert.ok(drawerRows.every(row=>row.ok),'Drawer controls are aligned and labels fit: '+JSON.stringify(drawerRows));
+  const handSwitch=panel.locator('[data-toggle="hand"]');
+  const wasPressed=await handSwitch.getAttribute('aria-pressed');
+  assert.ok(['true','false'].includes(wasPressed),'Toggle exposes actual state');
+  await handSwitch.click();
+  await teacher.waitForFunction(previous=>document.querySelector('#reviewStudentControlsPanel [data-toggle="hand"]')?.getAttribute('aria-pressed')!==previous,wasPressed);
+  await handSwitch.click();
+  await teacher.waitForFunction(previous=>document.querySelector('#reviewStudentControlsPanel [data-toggle="hand"]')?.getAttribute('aria-pressed')===previous,wasPressed);
+  assert.ok(await handSwitch.locator('small').evaluate(el=>getComputedStyle(el,'::after').width==='35px'),'Switch graphic is rendered');
   await teacher.screenshot({path:shots+'/student-controls-drawer.png',fullPage:true});
   const alert=teacher.locator('.review-alert-trigger[aria-controls="buzzPanel"]');
   await alert.click();
@@ -73,6 +81,13 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
   const welcomeFit=await welcome.evaluate(el=>{const r=el.getBoundingClientRect(),q=el.querySelector('.concept-join-panel').getBoundingClientRect();return r.width>250&&r.height>100&&q.top>=r.top-1&&q.bottom<=r.bottom+1});
   assert.ok(welcomeFit,'Join panel fits illustrated display');
   await teacher.screenshot({path:shots+'/cinematic-welcome.png',fullPage:true});
+  await teacher.waitForFunction(()=>document.querySelectorAll('#homeAppGrid .si-approved-art-loaded img.si-approved-dashboard-art').length>0);
+  const dockTiles=await teacher.locator('#homeAppGrid .app-shortcut:not(.empty)').evaluateAll(nodes=>nodes.map(n=>{
+   const icon=n.querySelector('.app-shortcut-icon'),label=n.querySelector('.app-shortcut-label'),img=icon?.querySelector('.si-approved-dashboard-art');
+   return {name:label?.textContent,visible:!!icon&&!!label&&getComputedStyle(icon).opacity==='1'&&getComputedStyle(label).opacity==='1'&&label.getBoundingClientRect().height>0,raster:!img||img.complete&&img.naturalWidth>0,background:getComputedStyle(n).backgroundImage};
+  }));
+  assert.ok(dockTiles.length>0&&dockTiles.every(t=>t.visible&&t.raster&&t.background==='none'),'All dock labels and standalone artwork are visible: '+JSON.stringify(dockTiles));
+  await teacher.screenshot({path:shots+'/illustrated-activity-dock.png',fullPage:true});
   await teacher.screenshot({path:shots+'/teacher-1440.png',fullPage:true});
   await teacher.setViewportSize({width:760,height:820});
   await trigger.click();await panel.waitFor();
