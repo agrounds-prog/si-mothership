@@ -5433,7 +5433,21 @@ async def storage_write(request: web.Request) -> web.Response:
     if len(value.encode("utf-8")) > 24 * 1024 * 1024:
         raise web.HTTPRequestEntityTooLarge(max_size=24 * 1024 * 1024, actual_size=len(value.encode("utf-8")))
     save_teacher_storage(key, value)
+    # A portrait update is independent of classroom/game state. Notify clients only
+    # after the database write succeeds; they fetch the public avatar catalog.
+    if key == "siMothership.customAvatars.v1":
+        await broadcast({"type": "avatar_library_changed"})
     return web.json_response({"ok": True, "key": key})
+
+
+async def avatar_library_snapshot(request: web.Request) -> web.Response:
+    # This same catalog is already included in the public storage snapshot.
+    # Do not return any unrelated teacher records, even to signed-in browsers.
+    key = "siMothership.customAvatars.v1"
+    with db() as con:
+        row = con.execute("SELECT value FROM teacher_kv WHERE key=?", (key,)).fetchone()
+    return web.json_response({"value": row["value"] if row else "[]"},
+                             headers={"Cache-Control": "no-store"})
 
 
 async def storage_snapshot(request: web.Request) -> web.Response:
@@ -6886,6 +6900,7 @@ def create_app() -> web.Application:
     app.router.add_get("/api/teacher/status", teacher_status)
     app.router.add_post("/api/teacher/logout", teacher_logout)
     app.router.add_get("/api/storage", storage_snapshot)
+    app.router.add_get("/api/avatar-library", avatar_library_snapshot)
     app.router.add_post("/api/storage", storage_write)
     app.router.add_post("/api/session/new", new_session_handler)
     app.router.add_get("/ws", websocket_handler)
