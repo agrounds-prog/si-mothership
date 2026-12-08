@@ -268,7 +268,7 @@ def main() -> int:
     remove_shortcut_segment = segment(html, "function removeAppShortcut(")
     check("classroom QA: roster derives help, hand, and buzz independently", all(x in roster_segment for x in ("help=(state.helpMessages", "hand=state.alerts.some", "buzzIndex=state.buzz.indexOf")))
     check("classroom QA: first-buzzer ordering remains visible", "buzzIndex===0?'buzz-first'" in roster_segment and "BUZZ ${buzzIndex+1}" in roster_segment)
-    check("classroom QA: sparse roster uses integrated signal dock", "crew-signal-dock" in roster_segment and "sparseSignals=state.students.length<=4" in roster_segment)
+    check("classroom QA: every roster card uses integrated signal dock", 'crew-signal-dock ${signalMarkup?\'active\':\'quiet\'}' in roster_segment and "${signalMarkup}</div>" in roster_segment and "sparseSignals?" not in roster_segment)
     check("classroom QA: shortcut removal only clears the shortcut slot", "state.favoriteSlots[i]=null" in remove_shortcut_segment and "persistAppShortcuts()" in remove_shortcut_segment and "state.activities" not in remove_shortcut_segment)
     check("classroom QA: shortcut replacement keeps duplicate-slot cleanup", "previous>=0&&previous!==slot" in html and "state.favoriteSlots[previous]=null" in html and "state.favoriteSlots[slot]=id" in html)
     check("classroom polish: release style remains", '<style id="v55-4-classroom-workflow-polish">' in html)
