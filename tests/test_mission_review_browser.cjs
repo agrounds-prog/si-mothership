@@ -56,6 +56,15 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
   });
   assert.ok(layout.length>=4&&layout.every(x=>x.inside),'Control labels fit inside native buttons: '+JSON.stringify(layout));
   assert.equal(await teacher.locator('#siV85AlertStack .review-alert-content:visible').count(),0,'All alert cards are collapsed');
+  const chassis=await teacher.evaluate(()=>{
+   const bounds=selector=>{const e=document.querySelector(selector),r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,width:r.width,height:r.height,frame:getComputedStyle(e).borderImageSource!=='none'}};
+   return {roster:bounds('#lobbyPanel'),screen:bounds('.screen-dock'),alerts:bounds('#siV85AlertStack'),dock:bounds('#appShortcutsPanel')};
+  });
+  assert.ok(chassis.roster.frame&&chassis.screen.frame&&chassis.alerts.frame&&chassis.dock.frame,'Illustrated chassis active');
+  assert.ok(Math.abs(chassis.roster.top-chassis.screen.top)<3&&Math.abs(chassis.screen.top-chassis.alerts.top)<3,'Concept three-panel row aligned');
+  assert.ok(chassis.screen.width>chassis.roster.width*1.9&&chassis.screen.width>chassis.alerts.width*1.9,'Central display dominates side panels');
+  assert.ok(chassis.roster.right<=chassis.screen.left+1&&chassis.screen.right<=chassis.alerts.left+1,'Main panels do not overlap');
+  assert.ok(chassis.dock.top>=chassis.screen.top+chassis.screen.height-1,'Activity dock below main display');
   await teacher.screenshot({path:shots+'/teacher-1440.png',fullPage:true});
   await teacher.setViewportSize({width:760,height:820});
   await trigger.click();await panel.waitFor();
