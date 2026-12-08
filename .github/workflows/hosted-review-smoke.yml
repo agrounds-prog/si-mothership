@@ -1,0 +1,26 @@
+name: Hosted graphical review smoke
+on:
+  push:
+    branches: [mission-control-overhaul-review]
+    paths:
+      - .github/workflows/hosted-review-smoke.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  hosted-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      REVIEW_URL: https://mothership-graphic-review-review.up.railway.app
+    steps:
+      - name: Verify public health and review shell
+        run: |
+          set -euo pipefail
+          curl --retry 6 --retry-all-errors --retry-delay 5 --connect-timeout 10 --max-time 20 -fsS "$REVIEW_URL/api/health" -o /tmp/review-health.json
+          python -c 'import json; d=json.load(open("/tmp/review-health.json")); assert d["ok"] is True; print("Hosted health passed")'
+          curl --retry 3 --retry-all-errors --connect-timeout 10 --max-time 30 -fsS "$REVIEW_URL/" -o /tmp/review-shell.html
+          grep -q 'mission-review-shell-script' /tmp/review-shell.html
+          grep -q 'teacherLoginOverlay' /tmp/review-shell.html
+          echo "Hosted review shell passed"
+          curl -fsS "$REVIEW_URL/api/teacher/status" | python -c 'import sys,json; assert json.load(sys.stdin)["authenticated"] is False; print("Anonymous teacher access remains locked")'
