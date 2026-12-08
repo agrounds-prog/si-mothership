@@ -364,6 +364,22 @@
     if(!grid){activeGrid=null;return;}
     if(grid===activeGrid&&grid.dataset.siAvatarEnhanced==="1")return;
     activeGrid=grid;
+    if(grid.hasAttribute("data-review-unified-library")){
+      // Portrait-only directory: no name search or paging. Keep keyboard navigation.
+      grid.dataset.siAvatarEnhanced="1";
+      grid.addEventListener("keydown",event=>{
+        if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+        const current=event.target.closest?.("[data-join-avatar]");
+        const options=[...grid.querySelectorAll("[data-join-avatar]:not([disabled])")];
+        const i=options.indexOf(current);if(i<0)return;
+        const columns=getComputedStyle(grid).gridTemplateColumns.split(" ").length||1;
+        const moves={ArrowLeft:-1,ArrowRight:1,ArrowUp:-columns,ArrowDown:columns,PageUp:-columns*3,PageDown:columns*3};
+        const next=event.key==="Home"?0:event.key==="End"?options.length-1:Object.prototype.hasOwnProperty.call(moves,event.key)?Math.max(0,Math.min(options.length-1,i+moves[event.key])):null;
+        if(next===null)return;
+        event.preventDefault();options[next]?.focus({preventScroll:true});options[next]?.scrollIntoView({block:"nearest",inline:"nearest"});
+      });
+      return;
+    }
     const nav=document.createElement("div");
     nav.className="si-avatar-navigator";
     if(grid.hasAttribute("data-review-unified-library"))nav.classList.add("review-unified-avatar-search");
