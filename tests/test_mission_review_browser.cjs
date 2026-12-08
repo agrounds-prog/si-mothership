@@ -1,0 +1,83 @@
+/* Isolated browser acceptance coverage for the Mission Control review. */
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const fs=require('node:fs');
+const BASE=process.env.LOCAL_URL||'http://127.0.0.1:8885';
+if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use an isolated local server');
+(async()=>{
+ const browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+ const tc=await browser.newContext({viewport:{width:1440,height:900}});
+ const sc=await browser.newContext({viewport:{width:440,height:780}});
+ const teacher=await tc.newPage(),student=await sc.newPage();
+ const errors=[];
+ for(const [name,p] of [['teacher',teacher],['student',student]])p.on('pageerror',e=>errors.push(name+': '+e.message));
+ const shots=process.env.MISSION_REVIEW_SHOTS||'/tmp/mission-review-shots';
+ fs.mkdirSync(shots,{recursive:true});
+ try{
+  assert.equal((await tc.request.post(BASE+'/api/teacher/login',{data:{key:'5030'}})).status(),200);
+  await teacher.goto(BASE+'/?role=teacher',{waitUntil:'domcontentloaded'});
+  await teacher.locator('#reviewStudentControls').waitFor();
+  await teacher.waitForFunction(()=>document.querySelectorAll('.review-alert-trigger').length===4);
+  const agenda=teacher.locator('#teacherControlBar [data-control="agenda"]');
+  assert.equal(await agenda.isVisible(),false);
+  const trigger=teacher.locator('#reviewStudentControls');
+  await trigger.click();
+  const panel=teacher.locator('#reviewStudentControlsPanel');
+  await panel.waitFor();
+  assert.equal(await panel.locator('[data-toggle]').count(),4);
+  assert.equal(await panel.locator('[data-control="ready"]').count(),1);
+  assert.equal(await panel.locator('[data-send]').count(),2);
+  const alert=teacher.locator('.review-alert-trigger[aria-controls="buzzPanel"]');
+  await alert.click();
+  await teacher.locator('#buzzPanel').waitFor();
+  assert.equal(await panel.isVisible(),false);
+  await teacher.keyboard.press('Escape');
+  assert.equal(await teacher.locator('#buzzPanel').isVisible(),false);
+  await teacher.screenshot({path:shots+'/teacher-1440.png',fullPage:true});
+  await teacher.setViewportSize({width:760,height:820});
+  await trigger.click();await panel.waitFor();
+  const bounds=await panel.boundingBox();
+  assert.ok(bounds&&bounds.x>=0&&bounds.y>=0&&bounds.x+bounds.width<=761&&bounds.y+bounds.height<=821,'Floating menu fits narrow viewport');
+  await teacher.keyboard.press('Escape');
+  await teacher.setViewportSize({width:1440,height:900});
+  await teacher.locator('#openCustomRoster').click();
+  const library=teacher.locator('#customRosterPanel');
+  await library.waitFor();
+  assert.equal(await library.locator('[data-review-avatar]').count(),60);
+  const first=library.locator('[data-review-avatar]').first();
+  const key=await first.getAttribute('data-review-avatar');
+  const original=await library.locator('#reviewAvatarName').inputValue();
+  await library.locator('#reviewAvatarName').fill('Review Fixture');
+  await library.locator('#reviewAvatarRename').click();
+  await teacher.waitForFunction(()=>document.querySelector('#reviewAvatarMessage')?.textContent==='Avatar library saved');
+  const saved=await (await tc.request.get(BASE+'/api/storage')).json();
+  const records=JSON.parse(saved.items['siMothership.customAvatars.v1']);
+  assert.equal(records.find(a=>a.key===key).name,'Review Fixture');
+  await library.locator('#reviewAvatarHide').click();
+  await teacher.waitForFunction(()=>document.querySelector('#reviewAvatarMessage')?.textContent==='Avatar library saved');
+  const code=await teacher.evaluate(()=>STUDENT_JOIN_CODE);
+  await student.goto(BASE+'/?role=student&compact=1&code='+encodeURIComponent(code),{waitUntil:'domcontentloaded'});
+  await student.waitForFunction(()=>typeof studentJoinMarkup==='function');
+  // Enter the avatar stage using the validated session code if the QR link did not already do so.
+  if(await student.locator('#joinCodeInput').isVisible()){
+   await student.locator('#joinCodeInput').fill(code);
+   await student.locator('#joinCodeBtn').click();
+  }
+  const grid=student.locator('.join-avatar-grid[data-review-unified-library]');
+  await grid.waitFor();
+  await student.waitForFunction(()=>document.querySelector('.join-avatar-grid')?.dataset.siAvatarEnhanced==='1');
+  assert.equal(await grid.locator('[data-join-avatar]').count(),59);
+  assert.equal(await grid.locator('[data-join-avatar]:not([hidden])').count(),59,'Full library is scrollable, not paginated');
+  assert.equal(await student.locator('.si-avatar-page-buttons').isVisible(),false);
+  assert.equal(await grid.locator('[data-join-avatar="'+key+'"]').count(),0);
+  await student.screenshot({path:shots+'/student-440.png',fullPage:true});
+  await library.locator('#reviewAvatarHide').click();
+  await teacher.waitForFunction(()=>document.querySelector('#reviewAvatarMessage')?.textContent==='Avatar library saved');
+  await library.locator('#reviewAvatarName').fill(original);
+  await library.locator('#reviewAvatarRename').click();
+  await teacher.waitForFunction(()=>document.querySelector('#reviewAvatarMessage')?.textContent==='Avatar library saved');
+  await teacher.screenshot({path:shots+'/avatar-library.png',fullPage:true});
+  assert.deepEqual(errors,[]);
+  console.log('PASS Mission Control review: controls, alerts, avatar persistence and full student grid');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
