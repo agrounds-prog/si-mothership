@@ -65,6 +65,14 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
   assert.ok(chassis.screen.width>chassis.roster.width*1.9&&chassis.screen.width>chassis.alerts.width*1.9,'Central display dominates side panels');
   assert.ok(chassis.roster.right<=chassis.screen.left+1&&chassis.screen.right<=chassis.alerts.left+1,'Main panels do not overlap');
   assert.ok(chassis.dock.top>=chassis.screen.top+chassis.screen.height-1,'Activity dock below main display');
+  const welcome=teacher.locator('#mirrorContent > .concept-welcome-stage');
+  await welcome.waitFor();
+  assert.equal(await welcome.locator('.concept-welcome-title').textContent(),'Welcome aboard');
+  assert.ok(await welcome.evaluate(el=>getComputedStyle(el).backgroundImage.includes('data:image/svg+xml')));
+  assert.equal(await welcome.locator('.concept-join-panel .join-qr').count(),1);
+  const welcomeFit=await welcome.evaluate(el=>{const r=el.getBoundingClientRect(),q=el.querySelector('.concept-join-panel').getBoundingClientRect();return r.width>250&&r.height>100&&q.top>=r.top-1&&q.bottom<=r.bottom+1});
+  assert.ok(welcomeFit,'Join panel fits illustrated display');
+  await teacher.screenshot({path:shots+'/cinematic-welcome.png',fullPage:true});
   await teacher.screenshot({path:shots+'/teacher-1440.png',fullPage:true});
   await teacher.setViewportSize({width:760,height:820});
   await trigger.click();await panel.waitFor();
