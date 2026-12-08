@@ -309,7 +309,7 @@ function tunePanels(){
 function installApprovedArtwork(){
  const root='/dashboard-art/';
  const nav={lobby:'lobby',activities:'activities',agenda:'agenda',ready:'ready_check',hand:'raise_hand',buzz:'buzz',help:'ask_for_help',picture:'picture_prompt',poll:'quick_poll'};
- const activity={'SI+':'si_plus','STARWHEEL':'star_wheel','BINGO':'bingo','BOARD':'board','CREW SURVEY':'crew_survey','COSMIC CARDS':'cosmic_cards','SKETCH SIGNAL':'signal','MATCH':'match','PIXEL REVEAL':'pixel_reveal'};
+ const activity={'SI+':'si_plus','STARWHEEL':'star_wheel','BINGO':'bingo','CREW SURVEY':'crew_survey','COSMIC CARDS':'cosmic_cards','MATCH':'match','PIXEL REVEAL':'pixel_reveal'}; // Board and Sketch Signal retain their function-specific artwork.
  function apply(surface,folder,filename){
   if(!surface||surface.dataset.siApprovedArt===filename)return;
   if(surface.dataset.siApprovedArtPending===filename)return;
@@ -327,7 +327,7 @@ function installApprovedArtwork(){
  }
  function render(){
   for(const [action,file] of Object.entries(nav)){
-   apply(document.querySelector('#teacher #teacherControlBar [data-si-v80-action="'+action+'"] .ico.si-v80-icon'),'navigation_icons',file);
+   apply(document.querySelector('#teacher [data-si-v80-action="'+action+'"] .ico.si-v80-icon'),'navigation_icons',file);
   }
   for(const tile of document.querySelectorAll('#teacher #homeAppGrid .app-shortcut:not(.empty)')){
    const label=tile.querySelector('.app-shortcut-label')?.textContent?.trim().toUpperCase();
