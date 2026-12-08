@@ -14939,6 +14939,31 @@ body.role-student #student .join-primary{min-height:44px!important;background:li
 body.role-student #student .join-confirm-hero{background:linear-gradient(140deg,#2a4555,#101e29)!important;border:1px solid #668696!important}
 </style>
 <style id="mission-review-docking-art">body.role-student{--review-docking-emblem:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22m%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%238caaba%22%2F%3E%3Cstop%20offset%3D%22.3%22%20stop-color%3D%22%23365061%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2314232e%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M18%203h64l15%2015v64L82%2097H18L3%2082V18Z%22%20fill%3D%22url(%23m)%22%20stroke%3D%22%23a3c4d1%22%20stroke-width%3D%222%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2238%22%20fill%3D%22%23102c3c%22%20stroke%3D%22%2381cddd%22%20stroke-width%3D%222%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2231%22%20fill%3D%22%230a1c28%22%20stroke%3D%22%23356579%22%20stroke-dasharray%3D%223%205%22%2F%3E%3Cpath%20d%3D%22M50%2019%2064%2040v19L50%2072%2036%2059V40Z%22%20fill%3D%22%235e9bad%22%20stroke%3D%22%23d1f5ff%22%20stroke-width%3D%222%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2245%22%20r%3D%227%22%20fill%3D%22%2312384b%22%20stroke%3D%22%23a8e8ef%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M36%2048%2025%2063v10l14-9M64%2048l11%2015v10l-14-9M45%2073l5%2014%205-14%22%20fill%3D%22%2366d6df%22%20stroke%3D%22%23a7f7ff%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}</style>
+<style id="mission-review-avatar-library">
+#teacher #customRosterPanel:not(.hidden){position:fixed!important;z-index:10070!important;inset:50% auto auto 50%!important;transform:translate(-50%,-50%)!important;width:min(980px,calc(100vw - 24px))!important;max-width:980px!important;max-height:calc(100dvh - 24px)!important;overflow:auto!important;box-sizing:border-box!important;padding:16px!important;background:linear-gradient(145deg,#293d4b,#0b1924)!important;border:1px solid #7093a4!important;border-radius:12px!important;box-shadow:0 0 0 100vmax #020914b8,0 14px 50px #000b!important}
+#teacher .review-library-summary{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0;color:#bce5eb}
+#teacher .review-library-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,220px);gap:12px}
+#teacher .review-library-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;max-height:55dvh;overflow:auto;align-content:start;padding:4px;min-width:0}
+#teacher .review-library-tile{display:grid;justify-items:center;gap:2px;padding:5px;min-width:0;border:1px solid #536e7b;border-radius:8px;background:#152935;color:#e8f5f7}
+#teacher .review-library-tile[aria-pressed="true"]{border:2px solid #87e0e8;background:#274e5c}
+#teacher .review-library-tile.is-hidden{opacity:.55}
+#teacher .review-library-tile strong{font-size:11px;overflow-wrap:anywhere}
+#teacher .review-library-tile small{font-size:9px;color:#afd2dc}
+#teacher .review-library-tile .avatar-art{height:50px!important;width:50px!important;padding:0!important}
+#teacher .review-library-tile .avatar-art img,#teacher .review-avatar-preview .avatar-art img{width:100%;height:100%;object-fit:contain}
+#teacher .review-avatar-editor{display:grid;gap:7px;align-content:start;min-width:0;padding:10px;background:#0c1c28;border:1px solid #4f7180;border-radius:8px}
+#teacher .review-avatar-editor label,#teacher .review-avatar-editor small{font-size:12px;color:#bad3de}
+#teacher .review-avatar-preview{display:grid;place-items:center}
+#teacher .review-avatar-preview .avatar-art{width:100px!important;height:100px!important}
+#teacher .review-avatar-editor button,#teacher .review-library-summary button{min-height:34px;padding:6px 9px;border:1px solid #638696;border-radius:6px;background:linear-gradient(#304f60,#172b3b);color:#e9faff;font-weight:700}
+#teacher .review-avatar-editor input:not([hidden]){min-width:0;width:100%;box-sizing:border-box;padding:7px;background:#0b1520;color:#fff;border:1px solid #557080;border-radius:5px}
+#teacher .review-avatar-editor [hidden],#teacher .review-library-summary [hidden]{display:none!important}
+#teacher .review-library-move{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#teacher .review-avatar-editor button:disabled{opacity:.45}
+#teacher #reviewAvatarMessage{font-size:11px;color:#b9f1d6;margin:0}
+@media(max-width:650px){#teacher .review-library-layout{grid-template-columns:1fr}#teacher .review-library-grid{max-height:34dvh}}
+</style>
+
 
 
 </head>
@@ -14993,7 +15018,7 @@ body.role-student #student .join-confirm-hero{background:linear-gradient(140deg,
 </div>
 <div class="top-picture-prompt hidden" id="picturePromptBox"><input id="picturePromptText" value="Take a picture of your completed work." /><button id="sendPicturePrompt">Send picture prompt</button></div>
 
-<section class="main-card roster-card" id="lobbyPanel"><div class="roster-inner"><div class="roster-head"><div class="left"><span class="v564-panel-art v562-art v562-app-crew-survey" aria-hidden="true"></span><span class="eyebrow">LIVE ROSTER</span><strong id="rosterRange">1–8 of 24</strong></div><div class="roster-head-actions"><button class="custom-roster-btn" id="openCustomRoster">◉ Custom Roster</button><div class="carousel-controls"><button id="prevRoster">‹</button><span id="rosterPageLabel">1 / 3</span><button id="nextRoster">›</button></div></div></div><div class="review-crew-telemetry"><span>CREW LINK · <b id="reviewCrewOnline">0 online</b></span><span class="review-offline-count" id="reviewCrewOffline">0 reconnecting</span></div><div class="roster-alert hidden" id="rosterAlert"></div><div class="roster-stage"><div class="roster-crew-pane"><div class="avatar-line" id="avatarLine"></div><div class="page-dots" id="pageDots"></div></div></div></div></section>
+<section class="main-card roster-card" id="lobbyPanel"><div class="roster-inner"><div class="roster-head"><div class="left"><span class="v564-panel-art v562-art v562-app-crew-survey" aria-hidden="true"></span><span class="eyebrow">LIVE ROSTER</span><strong id="rosterRange">1–8 of 24</strong></div><div class="roster-head-actions"><button class="custom-roster-btn" id="openCustomRoster">◉ Avatar Library</button><div class="carousel-controls"><button id="prevRoster">‹</button><span id="rosterPageLabel">1 / 3</span><button id="nextRoster">›</button></div></div></div><div class="review-crew-telemetry"><span>CREW LINK · <b id="reviewCrewOnline">0 online</b></span><span class="review-offline-count" id="reviewCrewOffline">0 reconnecting</span></div><div class="roster-alert hidden" id="rosterAlert"></div><div class="roster-stage"><div class="roster-crew-pane"><div class="avatar-line" id="avatarLine"></div><div class="page-dots" id="pageDots"></div></div></div></div></section>
 <section class="main-card custom-roster-panel hidden" id="customRosterPanel"></section>
 <section class="main-card activity-controller hidden" id="activityControllerPanel"></section>
 <div class="board-calculator-overlay hidden" id="boardCalculatorOverlay" aria-hidden="true">
@@ -15168,7 +15193,7 @@ const BUILTIN_AVATARS=[
 // Stable keys keep existing student identities and saved rosters compatible.
 BUILTIN_AVATARS.push(...[{"key":"builtin_crew_25","name":"Atlas","glyph":"🤖","color":"#e69aac"},{"key":"builtin_crew_26","name":"Astra","glyph":"🤖","color":"#88a9db"},{"key":"builtin_crew_27","name":"Blaze","glyph":"🤖","color":"#c4cf82"},{"key":"builtin_crew_28","name":"Breeze","glyph":"🤖","color":"#bca2d3"},{"key":"builtin_crew_29","name":"Chip","glyph":"🤖","color":"#e0b9a2"},{"key":"builtin_crew_30","name":"Cobalt","glyph":"🤖","color":"#7cc7c2"},{"key":"builtin_crew_31","name":"Dash","glyph":"🤖","color":"#82cddd"},{"key":"builtin_crew_32","name":"Dawn","glyph":"🤖","color":"#a99ae7"},{"key":"builtin_crew_33","name":"Doodle","glyph":"🤖","color":"#e9af70"},{"key":"builtin_crew_34","name":"Ember","glyph":"🤖","color":"#88c8a3"},{"key":"builtin_crew_35","name":"Flint","glyph":"🤖","color":"#e69aac"},{"key":"builtin_crew_36","name":"Flux","glyph":"🤖","color":"#88a9db"},{"key":"builtin_crew_37","name":"Glitch","glyph":"🤖","color":"#c4cf82"},{"key":"builtin_crew_38","name":"Halo","glyph":"🤖","color":"#bca2d3"},{"key":"builtin_crew_39","name":"Juno","glyph":"🤖","color":"#e0b9a2"},{"key":"builtin_crew_40","name":"Kai","glyph":"🤖","color":"#7cc7c2"},{"key":"builtin_crew_41","name":"Kite","glyph":"🤖","color":"#82cddd"},{"key":"builtin_crew_42","name":"Laser","glyph":"🤖","color":"#a99ae7"},{"key":"builtin_crew_43","name":"Milo","glyph":"🤖","color":"#e9af70"},{"key":"builtin_crew_44","name":"Nimbus","glyph":"🤖","color":"#88c8a3"},{"key":"builtin_crew_45","name":"Onyx","glyph":"🤖","color":"#e69aac"},{"key":"builtin_crew_46","name":"Orion","glyph":"🤖","color":"#88a9db"},{"key":"builtin_crew_47","name":"Pip","glyph":"🤖","color":"#c4cf82"},{"key":"builtin_crew_48","name":"Poppy","glyph":"🤖","color":"#bca2d3"},{"key":"builtin_crew_49","name":"Quartz","glyph":"🤖","color":"#e0b9a2"},{"key":"builtin_crew_50","name":"Rex","glyph":"🤖","color":"#7cc7c2"},{"key":"builtin_crew_51","name":"Rio","glyph":"🤖","color":"#82cddd"},{"key":"builtin_crew_52","name":"Sage","glyph":"🤖","color":"#a99ae7"},{"key":"builtin_crew_53","name":"Sol","glyph":"🤖","color":"#e9af70"},{"key":"builtin_crew_54","name":"Stella","glyph":"🤖","color":"#88c8a3"},{"key":"builtin_crew_55","name":"Storm","glyph":"🤖","color":"#e69aac"},{"key":"builtin_crew_56","name":"Sunny","glyph":"🤖","color":"#88a9db"},{"key":"builtin_crew_57","name":"Terra","glyph":"🤖","color":"#c4cf82"},{"key":"builtin_crew_58","name":"Vega","glyph":"🤖","color":"#bca2d3"},{"key":"builtin_crew_59","name":"Wisp","glyph":"🤖","color":"#e0b9a2"},{"key":"builtin_crew_60","name":"Zen","glyph":"🤖","color":"#7cc7c2"}]);
 function crewPortrait(a){
-  const i=Math.max(0,BUILTIN_AVATARS.indexOf(a)),variant=i%6,group=Math.floor(i/6),color=a.color||'#82cddd';
+  const i=Math.max(0,BUILTIN_AVATARS.findIndex(x=>x.key===a.key)),variant=i%6,group=Math.floor(i/6),color=a.color||'#82cddd';
   const heads=['<rect x="16" y="18" width="48" height="43" rx="13"/>','<rect x="14" y="19" width="52" height="41" rx="8"/>','<ellipse cx="40" cy="40" rx="25" ry="23"/>','<path d="M19 22 40 15 61 22 65 47 54 62H26L15 47Z"/>','<rect x="18" y="15" width="44" height="48" rx="20"/>','<path d="M15 31Q15 17 40 17T65 31V49Q65 62 40 62T15 49Z"/>'];
   const extras=['<path d="M40 18V10"/><circle cx="40" cy="8" r="3"/>','<path d="M20 20 13 10M60 20 67 10"/><circle cx="13" cy="10" r="3"/><circle cx="67" cy="10" r="3"/>','<path d="M24 17V10H56V17"/>','<path d="M33 17V9H47V17"/>','<path d="M16 29H9V47H16M64 29H71V47H64"/>','<path d="M26 18 40 7 54 18"/>'];
   const eyes=['<circle cx="30" cy="37" r="4"/><circle cx="50" cy="37" r="4"/>','<rect x="25" y="33" width="11" height="7" rx="3"/><rect x="44" y="33" width="11" height="7" rx="3"/>','<path d="M26 39 31 34 36 39M44 39 49 34 54 39" fill="none" stroke="#eaffff" stroke-width="3"/>','<rect x="25" y="34" width="30" height="6" rx="3"/>','<circle cx="40" cy="37" r="7"/>'];
@@ -15198,10 +15223,18 @@ function loadActiveRosterSetId(){try{return localStorage.getItem(ACTIVE_ROSTER_S
 function rosterSetById(id){return rosterSets.find(x=>x.id===id)||rosterSets[0]||defaultRosterSet()}
 function activeRosterSet(){const id=(typeof state!=='undefined'&&state.activeRosterSetId)||loadActiveRosterSetId();return rosterSetById(id)}
 function persistActiveRosterSet(id){try{localStorage.setItem(ACTIVE_ROSTER_SET_STORE,id)}catch(e){}}
-function allAvatarAssets(){return [...BUILTIN_AVATARS,...customAvatarAssets]}
+function reviewAvatarRecords(records=customAvatarAssets){
+  const byKey=new Map(records.filter(a=>a&&typeof a.key==='string').map(a=>[a.key,a]));
+  const validImage=x=>typeof x==='string'&&/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(x);
+  const assets=BUILTIN_AVATARS.map(base=>{const edit=byKey.get(base.key)||{};return {...base,name:typeof edit.name==='string'&&edit.name.trim()?edit.name.slice(0,60):base.name,hidden:edit.hidden===true,order:Number.isFinite(edit.order)?edit.order:null,...(validImage(edit.image)?{image:edit.image,source:'custom'}:{})}});
+  const keys=new Set(assets.map(a=>a.key));
+  for(const a of records){if(a&&typeof a.key==='string'&&/^custom_[a-z0-9_]+$/i.test(a.key)&&!keys.has(a.key)&&validImage(a.image)){keys.add(a.key);assets.push({key:a.key,name:String(a.name||'Custom Avatar').slice(0,60),image:a.image,source:'custom',color:'#5be8ff',hidden:a.hidden===true,order:Number.isFinite(a.order)?a.order:null})}}
+  return assets.map((a,i)=>({...a,sortIndex:i})).sort((a,b)=>(a.order??(10000+a.sortIndex))-(b.order??(10000+b.sortIndex))||a.sortIndex-b.sortIndex);
+}
+function allAvatarAssets(){return reviewAvatarRecords()}
 function avatarUsedInRosterSets(key){return rosterSets.filter(set=>set.avatarKeys.includes(key)).map(set=>set.name)}
 function newRosterSetId(){return 'roster_'+Date.now().toString(36)}
-function avatarAsset(key){if(!key)return BUILTIN_AVATARS[0];if(String(key).startsWith('custom_'))return customAvatarAssets.find(a=>a.key===key)||BUILTIN_AVATARS[0];return BUILTIN_AVATARS.find(a=>a.key===key)||BUILTIN_AVATARS[0]}
+function avatarAsset(key){return reviewAvatarRecords().find(a=>a.key===key)||BUILTIN_AVATARS[0]}
 function avatarRosterMarkup(student){const a=avatarAsset(student.avatarKey);if(a.source==='custom'||String(a.key).startsWith('custom_'))return `<img src="${a.image}" alt="${esc(a.name||'Custom avatar')}">`;return `<span class="builtin-avatar-glyph">${crewPortrait(a)}</span>`}
 function studentAvatarBadgeMarkup(student){const a=avatarAsset(student?.avatarKey);const art=(a.source==='custom'||String(a.key).startsWith('custom_'))?`<img src="${a.image}" alt="${esc(a.name||'Custom avatar')}">`:crewPortrait(a);return `<span class="student-avatar-mini" style="--avatar-color:${a.color||'#5be8ff'}">${art}</span><span>${esc(student?.n||'Student')}</span>`}
 function inboxAvatarMarkup(student){
@@ -18167,8 +18200,7 @@ function clearStudentIdentity(){try{localStorage.removeItem(STUDENT_IDENTITY_STO
 function restoreStudentIdentity(){if(SESSION_ROLE!=='student')return false;const id=readStudentIdentity();if(!id)return false;const found=state.students.find(st=>(id.studentToken&&st.studentToken===id.studentToken)||(!id.studentToken&&st.n===id.name));if(!found)return false;state.selectedStudent=found.n;joinNameDraft='';joinAvatarDraft=found.avatarKey||'';joinStep='done';return true}
 function studentNeedsJoin(){return !studentByName(state.selectedStudent)}
 function studentJoinChoices(){
-  const set=normalizeRosterSet(activeRosterSet());
-  return BUILTIN_AVATARS.map((a,index)=>({key:a.key,index,defaultName:a.name}));
+  return reviewAvatarRecords().filter(a=>!a.hidden).map((a,index)=>({key:a.key,index,defaultName:a.name}));
 }
 function joinProgressMarkup(step){const ix={code:0,avatar:1,confirm:2}[step]??0;return `<div class="join-progress" aria-label="Join progress"><span class="${ix===0?'on':''}"></span><span class="${ix===1?'on':''}"></span><span class="${ix===2?'on':''}"></span></div>`}
 async function validateJoinCode(code){
@@ -18189,7 +18221,7 @@ function studentJoinMarkup(){
 function wireStudentJoin(){
   if(!studentNeedsJoin())return;
   const code=$('#joinCodeInput');if(code){code.oninput=e=>{joinCodeDraft=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);e.target.value=joinCodeDraft};code.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#joinCodeBtn')?.click()}}}
-  const codeBtn=$('#joinCodeBtn');if(codeBtn)codeBtn.onclick=async()=>{const err=$('#joinCodeError'),field=$('#joinCodeInput');joinCodeDraft=((field?.value||joinCodeDraft||'')+'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);if(field)field.value=joinCodeDraft;if(!joinCodeDraft){if(err)err.textContent='Enter the class code shown by your teacher.';return}codeBtn.disabled=true;codeBtn.textContent='Checking…';const ok=await validateJoinCode(joinCodeDraft);codeBtn.disabled=false;codeBtn.textContent='Join';if(!ok){if(err)err.textContent='That class code was not found. Check the screen and try again.';return}if(err)err.textContent='';joinStep='avatar';renderPublic()};
+  const codeBtn=$('#joinCodeBtn');if(codeBtn)codeBtn.onclick=async()=>{const err=$('#joinCodeError'),field=$('#joinCodeInput');joinCodeDraft=((field?.value||joinCodeDraft||'')+'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);if(field)field.value=joinCodeDraft;if(!joinCodeDraft){if(err)err.textContent='Enter the class code shown by your teacher.';return}codeBtn.disabled=true;codeBtn.textContent='Checking…';const ok=await validateJoinCode(joinCodeDraft);codeBtn.disabled=false;codeBtn.textContent='Join';if(!ok){if(err)err.textContent='That class code was not found. Check the screen and try again.';return}if(err)err.textContent='';await refreshReviewAvatarRecords();joinStep='avatar';renderPublic()};
   const goBackCode=()=>{joinStep='code';renderPublic()};const back1=$('#backToJoinCode');if(back1)back1.onclick=goBackCode;
   $$('[data-join-avatar]').forEach(b=>b.onclick=()=>{joinAvatarDraft=b.dataset.joinAvatar;joinNameDraft='';joinStep='confirm';renderPublic()});
   const backAvatar=$('#backToAvatarBtn');if(backAvatar)backAvatar.onclick=()=>{joinStep='avatar';renderPublic()};
@@ -18350,7 +18382,70 @@ function renderStudentSelect(){
 }
 
 
+
+let reviewAvatarSaving=false,reviewAvatarSelected='',reviewAvatarSignature='';
+async function saveReviewAvatarRecords(records){
+  const value=JSON.stringify(records);
+  if(NETWORK_SYNC){
+    const response=await fetch('/api/storage',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:CUSTOM_AVATAR_STORE,value})});
+    if(!response.ok)throw Error(response.status===401?'Sign in again to save avatars.':'Server could not save avatars. Try again.');
+    if(window.__SI_STORAGE_SNAPSHOT__)window.__SI_STORAGE_SNAPSHOT__[CUSTOM_AVATAR_STORE]=value;
+  }else localStorage.setItem(CUSTOM_AVATAR_STORE,value);
+  customAvatarAssets=records;
+}
+async function refreshReviewAvatarRecords(){
+  if(!NETWORK_SYNC||SESSION_ROLE==='teacher')return;
+  try{
+    const response=await fetch('/api/storage',{cache:'no-store',credentials:'same-origin'});
+    if(!response.ok)return;
+    const items=(await response.json()).items||{};
+    if(typeof items[CUSTOM_AVATAR_STORE]!=='string')return;
+    const next=JSON.parse(items[CUSTOM_AVATAR_STORE]);
+    if(Array.isArray(next)&&JSON.stringify(next)!==JSON.stringify(customAvatarAssets)){customAvatarAssets=next;renderPublic()}
+  }catch(e){}
+}
 function renderCustomRoster(){
+  const panel=$('#customRosterPanel');if(!panel)return;
+  const show=SESSION_ROLE==='teacher'&&state.customRosterOpen&&!state.ended;
+  panel.classList.toggle('hidden',!show);$('#openCustomRoster')?.classList.toggle('active',!!show);
+  if(!show){reviewAvatarSignature='';return}
+  const assets=reviewAvatarRecords(),visible=assets.filter(a=>!a.hidden).length;
+  if(!assets.some(a=>a.key===reviewAvatarSelected))reviewAvatarSelected=assets[0]?.key||'';
+  const selected=assets.find(a=>a.key===reviewAvatarSelected);
+  const signature=JSON.stringify([customAvatarAssets,reviewAvatarSelected,reviewAvatarSaving]);
+  if(signature===reviewAvatarSignature&&panel.querySelector('#reviewAvatarGrid'))return;
+  reviewAvatarSignature=signature;
+  const oldScroll=panel.querySelector('#reviewAvatarGrid')?.scrollTop||0;
+  panel.innerHTML=`
+    <div class="custom-roster-top"><div><span class="eyebrow">CREW MANAGEMENT</span><h2>Avatar Library</h2><p>One library for every class. Select a portrait to replace, rename, hide or move it.</p></div><button id="closeCustomRoster" class="custom-roster-close">Close</button></div>
+    <div class="review-library-summary"><b>${visible} available · ${assets.length-visible} hidden</b><button id="reviewAvatarAdd" ${reviewAvatarSaving?'disabled':''}>＋ Add avatar</button><input hidden id="reviewAvatarAddFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
+    <div class="review-library-layout"><div id="reviewAvatarGrid" class="review-library-grid">${assets.map(a=>`<button class="review-library-tile ${a.hidden?'is-hidden':''}" type="button" data-review-avatar="${esc(a.key)}" aria-pressed="${a.key===reviewAvatarSelected}">${avatarTileArt(a)}<strong>${esc(a.name)}</strong><small>${a.hidden?'Hidden':'Available'}</small></button>`).join('')}</div>
+    <section class="review-avatar-editor">${selected?`<div class="review-avatar-preview">${avatarTileArt(selected)}</div><label for="reviewAvatarName">Avatar name</label><input id="reviewAvatarName" maxlength="60" value="${esc(selected.name)}"><button id="reviewAvatarRename">Save name</button><button id="reviewAvatarReplace">Replace picture</button><input hidden id="reviewAvatarReplaceFile" type="file" accept="image/png,image/jpeg,image/webp"><button id="reviewAvatarHide">${selected.hidden?'Show in student library':'Hide from student library'}</button><div class="review-library-move"><button id="reviewAvatarEarlier" ${assets[0].key===selected.key?'disabled':''}>← Earlier</button><button id="reviewAvatarLater" ${assets[assets.length-1].key===selected.key?'disabled':''}>Later →</button></div>${BUILTIN_AVATARS.some(a=>a.key===selected.key)&&selected.image?'<button id="reviewAvatarRestore">Restore original picture</button>':''}<small>Existing student names and avatar IDs are preserved. Hidden portraits stay available to existing students.</small>`:''}<p id="reviewAvatarMessage" role="status">${reviewAvatarSaving?'Saving avatar library…':''}</p></section></div>`;
+  panel.querySelector('#reviewAvatarGrid').scrollTop=oldScroll;
+  $('#closeCustomRoster').onclick=()=>{state.customRosterOpen=false;render()};
+  panel.querySelectorAll('[data-review-avatar]').forEach(b=>b.onclick=()=>{if(reviewAvatarSaving)return;reviewAvatarSelected=b.dataset.reviewAvatar;renderCustomRoster()});
+  const run=async action=>{
+    if(reviewAvatarSaving)return;
+    reviewAvatarSaving=true;panel.querySelectorAll('button,input').forEach(el=>{if(el.id!=='closeCustomRoster')el.disabled=true});$('#reviewAvatarMessage').textContent='Saving avatar library…';
+    let message='Avatar library saved';
+    try{const records=await action();await saveReviewAvatarRecords(records)}catch(e){message=String(e.message||e);toast(message)}
+    finally{reviewAvatarSaving=false;reviewAvatarSignature='';render();const status=$('#reviewAvatarMessage');if(status)status.textContent=message}
+  };
+  const edit=(key,changes)=>{const records=customAvatarAssets.filter(a=>a&&a.key!==key);const previous=customAvatarAssets.find(a=>a?.key===key)||{key};return [...records,{...previous,...changes,key}]};
+  const imageFor=async file=>{if(!file||!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>12*1024*1024)throw Error('Choose a PNG, JPEG or WebP image under 12 MB.');return normalizeAvatarImage(file)};
+  $('#reviewAvatarAdd').onclick=()=>$('#reviewAvatarAddFile').click();
+  $('#reviewAvatarAddFile').onchange=e=>{const file=e.target.files[0];if(!file)return;run(async()=>{const image=await imageFor(file),name=avatarNameFromFile(file),key=newCustomAvatarKey(name);reviewAvatarSelected=key;return edit(key,{name,image,source:'custom'})})};
+  if(!selected)return;
+  $('#reviewAvatarRename').onclick=()=>{const name=$('#reviewAvatarName').value.trim();if(!name)return toast('Enter an avatar name');run(()=>edit(selected.key,{name}))};
+  $('#reviewAvatarReplace').onclick=()=>$('#reviewAvatarReplaceFile').click();
+  $('#reviewAvatarReplaceFile').onchange=e=>{const file=e.target.files[0];if(file)run(async()=>edit(selected.key,{image:await imageFor(file)}))};
+  $('#reviewAvatarHide').onclick=()=>{if(!selected.hidden&&visible<=1)return toast('Keep at least one avatar available');run(()=>edit(selected.key,{hidden:!selected.hidden}))};
+  const move=dir=>{const keys=assets.map(a=>a.key),i=keys.indexOf(selected.key),j=i+dir;if(j<0||j>=keys.length)return;[keys[i],keys[j]]=[keys[j],keys[i]];run(()=>{const map=new Map(customAvatarAssets.filter(a=>a&&a.key).map(a=>[a.key,a]));keys.forEach((key,order)=>map.set(key,{...map.get(key),key,order}));return [...map.values()]})};
+  $('#reviewAvatarEarlier').onclick=()=>move(-1);$('#reviewAvatarLater').onclick=()=>move(1);
+  const restore=$('#reviewAvatarRestore');if(restore)restore.onclick=()=>run(()=>edit(selected.key,{image:null,source:null}));
+}
+
+function renderLegacyRosterSets(){
   const panel=$('#customRosterPanel');if(!panel)return;
   panel.classList.toggle('hidden',!state.customRosterOpen||state.ended);
   const openBtn=$('#openCustomRoster');if(openBtn)openBtn.classList.toggle('active',!!state.customRosterOpen);
@@ -18545,7 +18640,7 @@ function setMissionPanel(){
   if(state.ended){$('#missionTitle').textContent='Session complete';$('#genericEyebrow').textContent='SESSION ENDED';$('#genericTitle').textContent='Mission complete';$('#genericCopy').textContent='The classroom session has ended.';$('#genericActions').innerHTML='<div class="v564-session-complete-art"><span class="v562-art v562-control-end" aria-hidden="true"></span></div><button id="genericAction">Start new session</button>'}
   else if(state.activityRun){$('#missionTitle').textContent=`${activeActivity()?.name||'Activity'} · ${activityPhaseLabel()}`;renderActivityController()}
   else {
-    $('#missionTitle').textContent=state.customRosterOpen?'Custom Roster · Roster Sets':state.screen==='activities'?(state.presentationEditor?'Presentation builder':state.presentationLibraryOpen?'Saved presentations':'Apps in progress'):state.screen==='agenda'?'Agenda sender':state.screen==='brb'?'We’ll Be Right Back':state.screen==='lobby'?'Crew in the lobby':'Crew live';
+    $('#missionTitle').textContent=state.customRosterOpen?'Crew Avatar Library':state.screen==='activities'?(state.presentationEditor?'Presentation builder':state.presentationLibraryOpen?'Saved presentations':'Apps in progress'):state.screen==='agenda'?'Agenda sender':state.screen==='brb'?'We’ll Be Right Back':state.screen==='lobby'?'Crew in the lobby':'Crew live';
     if(['ready','emotion','understanding','picture'].includes(state.screen)&&!state.promptActive){
       const config={ready:['READY CHECK','Are you ready?','Send a ready check to every student device.','Send Ready Check'],emotion:['EMOTION CHECK','How is everyone feeling?','Send a private emotion check to every student.','Send Emotion Check'],understanding:['UNDERSTANDING CHECK','Check understanding','Send a private understanding check to every student.','Send Understanding Check'],picture:['PICTURE PROMPT','Show your work',state.picturePrompt,'Send Picture Prompt']};
       const c=config[state.screen];$('#genericEyebrow').textContent=c[0];$('#genericTitle').textContent=c[1];$('#genericCopy').textContent=c[2];$('#genericActions').innerHTML=`<button id="genericAction">${c[3]}</button>`;
