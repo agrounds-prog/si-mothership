@@ -33,6 +33,16 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
   assert.equal(await panel.isVisible(),false);
   await teacher.keyboard.press('Escape');
   assert.equal(await teacher.locator('#buzzPanel').isVisible(),false);
+  // Do not accept a screenshot where old theme rules push text outside the real buttons.
+  const layout=await teacher.evaluate(()=>{
+   const boxes=[...document.querySelectorAll('#teacherControlBar .single-mission-controls .control')].filter(b=>b.getClientRects().length);
+   return boxes.map(b=>{const label=b.querySelector('.copy b');if(!label)return null;
+     const br=b.getBoundingClientRect(),lr=label.getBoundingClientRect();
+     return {label:label.textContent,inside:lr.width>0&&lr.height>0&&lr.left>=br.left-1&&lr.right<=br.right+1&&lr.top>=br.top-1&&lr.bottom<=br.bottom+1};
+   }).filter(Boolean);
+  });
+  assert.ok(layout.length>=4&&layout.every(x=>x.inside),'Control labels fit inside native buttons: '+JSON.stringify(layout));
+  assert.equal(await teacher.locator('#siV85AlertStack .review-alert-content:visible').count(),0,'All alert cards are collapsed');
   await teacher.screenshot({path:shots+'/teacher-1440.png',fullPage:true});
   await teacher.setViewportSize({width:760,height:820});
   await trigger.click();await panel.waitFor();
@@ -53,6 +63,13 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
   const saved=await (await tc.request.get(BASE+'/api/storage')).json();
   const records=JSON.parse(saved.items['siMothership.customAvatars.v1']);
   assert.equal(records.find(a=>a.key===key).name,'Review Fixture');
+  const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jN1sAAAAASUVORK5CYII=','base64');
+  await library.locator('#reviewAvatarReplaceFile').setInputFiles({name:'review-fixture.png',mimeType:'image/png',buffer:pixel});
+  await teacher.waitForFunction(()=>document.querySelector('#reviewAvatarMessage')?.textContent==='Avatar library saved');
+  const replaced=await (await tc.request.get(BASE+'/api/avatar-library')).json();
+  assert.match(JSON.parse(replaced.value).find(a=>a.key===key).image,/^data:image\//);
+  await library.locator('#reviewAvatarRestore').click();
+  await teacher.waitForFunction(()=>document.querySelector('#reviewAvatarMessage')?.textContent==='Avatar library saved');
   await library.locator('#reviewAvatarHide').click();
   await teacher.waitForFunction(()=>document.querySelector('#reviewAvatarMessage')?.textContent==='Avatar library saved');
   const code=await teacher.evaluate(()=>STUDENT_JOIN_CODE);
