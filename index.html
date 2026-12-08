@@ -14977,7 +14977,10 @@ body.mission-review-console #teacher #siV85AlertStack{display:flex!important;fle
 body.mission-review-console #teacher #siV85AlertStack .review-alert-trigger{width:100%!important;max-width:none!important;min-height:48px!important}
 body.mission-review-console #teacher #siV85AlertStack .review-alert-content:not(.review-open){display:none!important}
 body.mission-review-console #teacher #siV85AlertStack .review-alert-content.review-open{display:block!important;position:fixed!important;inset:clamp(12px,12vh,105px) 16px auto auto!important;width:min(440px,calc(100vw - 32px))!important;max-height:calc(100dvh - clamp(12px,12vh,105px) - 16px)!important;z-index:10060!important;overflow:auto!important;margin:0!important}
-body.mission-review-console #teacher .review-student-menu:not(.hidden){z-index:10060!important}
+body.mission-review-console #teacher .review-student-menu:not(.hidden){z-index:10060!important;box-sizing:border-box!important;left:16px!important;right:auto!important;width:min(340px,calc(100vw - 32px))!important;overflow-y:auto!important}
+body.mission-review-console #teacher .review-alert-content.review-open{box-sizing:border-box!important}
+body.mission-review-console #teacher .review-student-menu .control{box-sizing:border-box!important;min-width:0!important}
+@media(max-width:600px){body.mission-review-console #teacher .review-student-menu:not(.hidden){left:8px!important;width:min(340px,calc(100vw - 16px))!important}}
 body.mission-review-console .topbar #endBtn{border-color:#b16d78!important}
 body.mission-review-console #teacher #lobbyPanel #avatarLine .crew-signal-dock.active{display:flex!important}
 body.mission-review-console.role-student #studentContent .review-unified-avatar-search .si-avatar-page-buttons{display:none!important}
@@ -20640,6 +20643,7 @@ for(const node of [...bar.querySelectorAll('[data-control="ready"],[data-toggle]
 function show(on){menu.classList.toggle('hidden',!on);trigger.setAttribute('aria-expanded',String(on))}
 closeStudentControls=()=>show(false);
 trigger.onclick=()=>{const opening=menu.classList.contains('hidden');closeAll();show(opening)};menu.querySelector('.review-menu-close').onclick=()=>{show(false);trigger.focus()};
+document.addEventListener('pointerdown',e=>{if(!menu.classList.contains('hidden')&&!menu.contains(e.target)&&!trigger.contains(e.target))show(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.classList.contains('hidden')){show(false);trigger.focus()}});
 }
 const panels=[['attentionSummary','Class Alerts',['attentionHelpCount','attentionBuzzCount','attentionPhotoCount']],['buzzPanel','Buzz Queue',['buzzCount']],['photoInboxPanel','Photo Inbox',['photoCount']],['helpInboxPanel','Ask for Help',['helpCount']]];
