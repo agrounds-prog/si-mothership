@@ -61,7 +61,7 @@ DATA_DIR.mkdir(parents=True, exist_ok=True)
 DB_PATH = DATA_DIR / "mothership_data.sqlite3"
 HOST = os.getenv("HOST", "0.0.0.0")
 PORT = int(os.getenv("PORT", "8877"))
-TEACHER_KEY = "5030"  # Pilot teacher login key; intentionally fixed for this build.
+TEACHER_KEY = os.getenv("MOTHERSHIP_TEACHER_KEY", "5030").strip() or "5030"  # Configurable for isolated review deployments.
 _EXPLICIT_PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "").strip().rstrip("/")
 _RAILWAY_PUBLIC_DOMAIN = os.getenv("RAILWAY_PUBLIC_DOMAIN", "").strip().strip("/")
 PUBLIC_BASE_URL = _EXPLICIT_PUBLIC_BASE_URL or (f"https://{_RAILWAY_PUBLIC_DOMAIN}" if _RAILWAY_PUBLIC_DOMAIN else "")
@@ -6935,7 +6935,7 @@ async def main() -> None:
     print(f" Teacher:       {PUBLIC_ORIGIN}/")
     print(f" Student:       {urls['student_url']}")
     print(f" 2nd Screen:    {urls['shared_url']}")
-    print(f" Teacher key:   {TEACHER_KEY}")
+    print(" Teacher key:   configured (not displayed)")
     print(f" Student code:  {CURRENT_JOIN_CODE}")
     print(f" Data file:     {DB_PATH.name}")
     print("\nHosted-ready session server. Use PUBLIC_BASE_URL behind HTTPS if your host does not forward headers.")
