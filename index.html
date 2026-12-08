@@ -14992,6 +14992,66 @@ body.mission-review-console.role-student #studentContent .join-avatar-grid[data-
 @media(max-width:350px){body.mission-review-console.role-student #studentContent .join-avatar-grid[data-review-unified-library]{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 @media(min-width:1220px){body.mission-review-console #teacher .right-rail>#siV85AlertStack{grid-column:3!important;grid-row:3 / span 4!important;align-self:start!important}}
 </style>
+<style id="mission-review-visual-acceptance">
+/* Browser screenshot corrections: one horizontal control row, real labels,
+   original action nodes, subdued console surfaces and truly collapsed alerts. */
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .single-mission-controls .control:not([data-control="agenda"]){
+  display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;
+  position:relative!important;min-width:0!important;width:auto!important;min-height:48px!important;height:48px!important;
+  padding:6px 11px!important;gap:8px!important;overflow:hidden!important;
+  background:linear-gradient(180deg,#3b505e,#1e2e39 50%,#12212b)!important;
+  border:1px solid #718997!important;box-shadow:inset 0 1px #d8edf340,0 2px 3px #0008!important;
+}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .single-mission-controls .control:not([data-control="agenda"]) .ico{
+  display:block!important;position:static!important;flex:0 0 34px!important;
+  width:34px!important;min-width:34px!important;max-width:34px!important;height:34px!important;min-height:34px!important;max-height:34px!important;
+  padding:0!important;margin:0!important;transform:none!important;border:0!important;box-shadow:none!important;
+}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .single-mission-controls .control:not([data-control="agenda"]) .copy{
+  display:flex!important;position:static!important;flex:0 0 auto!important;align-self:center!important;justify-content:center!important;
+  margin:0!important;padding:0!important;min-height:0!important;max-height:none!important;min-width:0!important;width:auto!important;
+  clip-path:none!important;transform:none!important;visibility:visible!important;opacity:1!important;
+}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .single-mission-controls .control:not([data-control="agenda"]) .copy b{
+  display:block!important;position:static!important;line-height:1.2!important;margin:0!important;transform:none!important;color:#f2fbff!important;
+}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .single-mission-controls #siQuickPollHomeBtn .ico{background:#132d3b!important;border-radius:6px!important}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .single-mission-controls #siQuickPollHomeBtn .ico svg{width:28px!important;height:28px!important;display:block!important}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .single-mission-controls #siQuickPollHomeBtn .ico img{display:none!important}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .single-mission-controls .control.active{border-color:#83c8d3!important;box-shadow:inset 0 0 13px #60cbd62a,0 0 7px #60cbd633!important}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #siV85AlertStack > .review-alert-content:not(.review-open){display:none!important}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #siV85AlertStack > .review-alert-content.review-open{
+ position:fixed!important;display:block!important;inset:clamp(12px,12vh,105px) 16px auto auto!important;width:min(440px,calc(100vw - 32px))!important;
+ min-height:0!important;height:auto!important;max-height:calc(100dvh - clamp(12px,12vh,105px) - 16px)!important;overflow:auto!important;
+ background:linear-gradient(155deg,#263d4a,#101d28)!important;border:1px solid #82a4b3!important;z-index:10060!important;
+}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #siV85AlertStack{
+ background:linear-gradient(150deg,#243541,#101e29)!important;border:1px solid #526d7b!important;
+ min-height:0!important;padding:8px!important;box-shadow:inset 0 1px #c5dbe426,0 3px 8px #0007!important;
+}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher :is(#teacherControlBar,#lobbyPanel,#appShortcutsPanel,.screen-dock){
+ background:linear-gradient(150deg,#273943,#111e29 68%)!important;border:1px solid #597482!important;
+ box-shadow:inset 0 1px #c5dbe426,0 3px 8px #0007!important;
+}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher :is(#lobbyPanel,#appShortcutsPanel,.screen-dock) :is(.roster-head,.app-shortcuts-head,.screen-dock-head){
+ background:linear-gradient(90deg,#263f4c,#13232e)!important;border-color:#496571!important;
+}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #appShortcutsPanel{padding-bottom:12px!important}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) .topbar.si-v80-topbar{background:linear-gradient(180deg,#263b48,#111f2b)!important;border-bottom:1px solid #6a8592!important;box-shadow:0 3px 10px #0007!important}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) .topbar.si-v80-topbar .top-actions{background:#142530!important;border-color:#5a7482!important}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) .topbar.si-v80-topbar .top-actions :is(#endBtn,#resetBtn){
+ display:inline-flex!important;flex-direction:row!important;justify-content:center!important;align-items:center!important;gap:7px!important;
+ width:auto!important;min-width:0!important;height:48px!important;min-height:48px!important;padding:6px 10px!important;
+ background:linear-gradient(180deg,#364951,#17262f)!important;border:1px solid #6e8590!important;border-radius:7px!important;overflow:hidden!important;
+}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) .topbar.si-v80-topbar .top-actions #endBtn{background:linear-gradient(180deg,#54323b,#281d25)!important;border-color:#b06d77!important}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) .topbar.si-v80-topbar .top-actions :is(#endBtn,#resetBtn) .ico{display:block!important;position:static!important;width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;max-width:30px!important;max-height:30px!important;flex:0 0 30px!important;margin:0!important;padding:0!important;transform:none!important}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) .topbar.si-v80-topbar .top-actions :is(#endBtn,#resetBtn) .copy{display:flex!important;position:static!important;visibility:visible!important;opacity:1!important;width:auto!important;height:auto!important;clip-path:none!important;transform:none!important;margin:0!important}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) .topbar.si-v80-topbar .top-actions :is(#endBtn,#resetBtn) b{position:static!important;display:block!important;font-size:11px!important;line-height:1.2!important;margin:0!important;transform:none!important;white-space:nowrap!important}
+body.mission-review-console.role-student #studentContent .review-unified-avatar-search .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+body.mission-review-console.role-student #studentContent .review-unified-avatar-search{border:0!important;background:none!important;padding:0!important}
+</style>
+
 
 
 
