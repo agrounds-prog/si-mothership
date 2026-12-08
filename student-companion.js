@@ -332,7 +332,7 @@
     // Phone-width classrooms have room for three rows of three avatars.
     // Short viewports scroll within the device instead of hiding row three.
     // Very narrow screens use the existing two-column fallback (three rows).
-    return window.innerWidth<360?6:9;
+    return document.querySelector(".join-avatar-grid[data-review-unified-library]")?Math.max(1,document.querySelectorAll(".join-avatar-grid [data-join-avatar]").length):window.innerWidth<360?6:9;
   }
   function paint(){
     if(!activeGrid||!activeGrid.isConnected)return;
@@ -366,6 +366,7 @@
     activeGrid=grid;
     const nav=document.createElement("div");
     nav.className="si-avatar-navigator";
+    if(grid.hasAttribute("data-review-unified-library"))nav.classList.add("review-unified-avatar-search");
     nav.setAttribute("aria-label","Find or browse classroom avatars");
     nav.innerHTML='<label class="si-avatar-search"><span class="sr-only">Find avatar by name</span><input type="search" autocomplete="off" placeholder="Find an avatar…" aria-label="Find avatar by name"></label>'
       +'<div class="si-avatar-page-buttons"><button type="button" data-si-avatar-prev aria-label="Previous avatars">‹</button><output class="si-avatar-page-count" aria-live="polite" aria-label="Avatar page">1 / 1</output><button type="button" data-si-avatar-next aria-label="Next avatars">›</button></div>';
@@ -410,7 +411,7 @@
         !query||(el.textContent+" "+(el.dataset.joinAvatar||"")).toLocaleLowerCase().includes(query));
       const index=options.indexOf(current);
       if(index<0)return;
-      const columns=window.innerWidth<360?2:3,step=pageSize();
+      const columns=grid.hasAttribute("data-review-unified-library")?getComputedStyle(grid).gridTemplateColumns.split(" ").length:window.innerWidth<360?2:3,step=pageSize();
       const moves={ArrowRight:1,ArrowLeft:-1,ArrowDown:columns,ArrowUp:-columns,
         PageDown:step,PageUp:-step};
       let next;
