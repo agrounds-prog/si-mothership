@@ -15293,13 +15293,81 @@ const BUILTIN_AVATARS=[
 ];
 // Stable keys keep existing student identities and saved rosters compatible.
 BUILTIN_AVATARS.push(...[{"key":"builtin_crew_25","name":"Atlas","glyph":"🤖","color":"#e69aac"},{"key":"builtin_crew_26","name":"Astra","glyph":"🤖","color":"#88a9db"},{"key":"builtin_crew_27","name":"Blaze","glyph":"🤖","color":"#c4cf82"},{"key":"builtin_crew_28","name":"Breeze","glyph":"🤖","color":"#bca2d3"},{"key":"builtin_crew_29","name":"Chip","glyph":"🤖","color":"#e0b9a2"},{"key":"builtin_crew_30","name":"Cobalt","glyph":"🤖","color":"#7cc7c2"},{"key":"builtin_crew_31","name":"Dash","glyph":"🤖","color":"#82cddd"},{"key":"builtin_crew_32","name":"Dawn","glyph":"🤖","color":"#a99ae7"},{"key":"builtin_crew_33","name":"Doodle","glyph":"🤖","color":"#e9af70"},{"key":"builtin_crew_34","name":"Ember","glyph":"🤖","color":"#88c8a3"},{"key":"builtin_crew_35","name":"Flint","glyph":"🤖","color":"#e69aac"},{"key":"builtin_crew_36","name":"Flux","glyph":"🤖","color":"#88a9db"},{"key":"builtin_crew_37","name":"Glitch","glyph":"🤖","color":"#c4cf82"},{"key":"builtin_crew_38","name":"Halo","glyph":"🤖","color":"#bca2d3"},{"key":"builtin_crew_39","name":"Juno","glyph":"🤖","color":"#e0b9a2"},{"key":"builtin_crew_40","name":"Kai","glyph":"🤖","color":"#7cc7c2"},{"key":"builtin_crew_41","name":"Kite","glyph":"🤖","color":"#82cddd"},{"key":"builtin_crew_42","name":"Laser","glyph":"🤖","color":"#a99ae7"},{"key":"builtin_crew_43","name":"Milo","glyph":"🤖","color":"#e9af70"},{"key":"builtin_crew_44","name":"Nimbus","glyph":"🤖","color":"#88c8a3"},{"key":"builtin_crew_45","name":"Onyx","glyph":"🤖","color":"#e69aac"},{"key":"builtin_crew_46","name":"Orion","glyph":"🤖","color":"#88a9db"},{"key":"builtin_crew_47","name":"Pip","glyph":"🤖","color":"#c4cf82"},{"key":"builtin_crew_48","name":"Poppy","glyph":"🤖","color":"#bca2d3"},{"key":"builtin_crew_49","name":"Quartz","glyph":"🤖","color":"#e0b9a2"},{"key":"builtin_crew_50","name":"Rex","glyph":"🤖","color":"#7cc7c2"},{"key":"builtin_crew_51","name":"Rio","glyph":"🤖","color":"#82cddd"},{"key":"builtin_crew_52","name":"Sage","glyph":"🤖","color":"#a99ae7"},{"key":"builtin_crew_53","name":"Sol","glyph":"🤖","color":"#e9af70"},{"key":"builtin_crew_54","name":"Stella","glyph":"🤖","color":"#88c8a3"},{"key":"builtin_crew_55","name":"Storm","glyph":"🤖","color":"#e69aac"},{"key":"builtin_crew_56","name":"Sunny","glyph":"🤖","color":"#88a9db"},{"key":"builtin_crew_57","name":"Terra","glyph":"🤖","color":"#c4cf82"},{"key":"builtin_crew_58","name":"Vega","glyph":"🤖","color":"#bca2d3"},{"key":"builtin_crew_59","name":"Wisp","glyph":"🤖","color":"#e0b9a2"},{"key":"builtin_crew_60","name":"Zen","glyph":"🤖","color":"#7cc7c2"}]);
+/* Sixty visual-only crew portraits. All previous keys and custom overrides remain intact. */
 function crewPortrait(a){
-  const i=Math.max(0,BUILTIN_AVATARS.findIndex(x=>x.key===a.key)),variant=i%6,group=Math.floor(i/6),color=a.color||'#82cddd';
-  const heads=['<rect x="16" y="18" width="48" height="43" rx="13"/>','<rect x="14" y="19" width="52" height="41" rx="8"/>','<ellipse cx="40" cy="40" rx="25" ry="23"/>','<path d="M19 22 40 15 61 22 65 47 54 62H26L15 47Z"/>','<rect x="18" y="15" width="44" height="48" rx="20"/>','<path d="M15 31Q15 17 40 17T65 31V49Q65 62 40 62T15 49Z"/>'];
-  const extras=['<path d="M40 18V10"/><circle cx="40" cy="8" r="3"/>','<path d="M20 20 13 10M60 20 67 10"/><circle cx="13" cy="10" r="3"/><circle cx="67" cy="10" r="3"/>','<path d="M24 17V10H56V17"/>','<path d="M33 17V9H47V17"/>','<path d="M16 29H9V47H16M64 29H71V47H64"/>','<path d="M26 18 40 7 54 18"/>'];
-  const eyes=['<circle cx="30" cy="37" r="4"/><circle cx="50" cy="37" r="4"/>','<rect x="25" y="33" width="11" height="7" rx="3"/><rect x="44" y="33" width="11" height="7" rx="3"/>','<path d="M26 39 31 34 36 39M44 39 49 34 54 39" fill="none" stroke="#eaffff" stroke-width="3"/>','<rect x="25" y="34" width="30" height="6" rx="3"/>','<circle cx="40" cy="37" r="7"/>'];
-  const mouth=group%3===0?'M33 49Q40 54 47 49':group%3===1?'M34 50H46':'M35 49Q40 46 45 49';
-  return '<svg class="crew-portrait" viewBox="0 0 80 80" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="37" fill="#101f2b" stroke="'+color+'" stroke-opacity=".55"/><path d="M18 77Q20 58 40 58T62 77" fill="'+color+'" opacity=".8"/><g fill="'+color+'" stroke="#dcebf1" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">'+extras[group%6]+heads[variant]+'</g><rect x="22" y="28" width="36" height="18" rx="7" fill="#152833"/><g fill="#eaffff">'+eyes[group%5]+'</g><path d="'+mouth+'" stroke="#263946" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M23 23Q33 19 43 20" stroke="#fff" opacity=".35" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+  const i=Math.max(0,BUILTIN_AVATARS.findIndex(x=>x.key===a.key)),portraitFamily=i%6,v=Math.floor(i/6);
+  const palettes=['#79d8e0','#b6a0ef','#f0b86c','#82d5ac','#ee9eae','#80aef0','#d2df8a','#e7a277','#a9c4ed','#d6a6dc'];
+  const accent=palettes[(v+portraitFamily*2)%palettes.length],ink='#1b2939',white='#eaf7f7';
+  const skin=['#f1bd91','#a96d4d','#d79667','#754e3d','#f4d2b7','#bf8661','#8f5d48','#e6ad91','#c59b77','#f0c7a2'][v];
+  const hair=['#3c2c2a','#261f28','#83523b','#242833','#e0b25d','#63433b','#29272b','#7b3b2b','#bd996e','#363849'][v];
+  const path=(d,fill,stroke=ink,w=2.2)=>'<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>';
+  const rect=(x,y,w,h,rx,f,s=ink)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx+'" fill="'+f+'" stroke="'+s+'" stroke-width="2"/>';
+  const circle=(x,y,r,f,s=ink)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'" stroke="'+s+'" stroke-width="2"/>';
+  const eyes=(y=44,wide=13)=>circle(48-wide,y,4,ink,'none')+circle(48+wide,y,4,ink,'none')+circle(47-wide,y-1.5,1.2,white,'none')+circle(47+wide,y-1.5,1.2,white,'none');
+  const smile=(y=56)=>path(v%3===1?'M42 '+y+' Q48 '+(y+5)+' 54 '+y:'M41 '+y+' Q48 '+(y+9)+' 55 '+y,'none',ink,2);
+  const shoulders=path('M11 96V87Q14 72 34 66H62Q82 72 85 87V96Z',accent);
+  const collar=path('M32 67L48 83 64 67 58 63H38Z','#edf5f5');
+  const face=path('M26 35Q26 17 48 17T70 35V50Q70 67 48 70T26 50Z',skin);
+  const humanHair=[
+    'M24 43V31Q24 15 46 14Q69 13 72 35L64 29 58 36 40 27 30 36 28 44Z',
+    'M23 58V34Q21 11 48 11T74 34V64L64 59V36L54 26 31 37 30 64Z',
+    'M25 39V29Q28 17 38 17L36 10 48 15 55 8 59 17 69 19 75 34 64 29 54 35 36 26 30 41Z',
+    'M23 37Q19 27 27 21Q24 10 37 12Q45 3 53 12Q67 6 70 18Q80 21 74 34L67 42 62 29Q48 39 34 29L29 44Z',
+    'M24 40V32Q24 13 48 13T72 32V43L65 37 61 25Q46 37 30 31L28 42Z',
+    'M20 61V35Q19 12 48 12Q77 12 77 37V63L68 67 65 36 48 23 31 35 31 67Z',
+    'M24 36V28Q26 15 48 15T72 28V36L64 30H32Z',
+    'M23 42V30Q25 12 49 12T74 30L67 40 61 25 45 38 31 34 28 43Z',
+    'M22 55V34Q22 10 48 10T74 34V55L65 61V35L56 26 33 34 31 61Z',
+    'M24 37Q24 12 48 12T72 37L62 31 55 27 43 34 30 30Z'
+  ];
+  let art='';
+  if(portraitFamily===0){
+    // Friendly robot silhouettes: round, square, helmet, visor, single lens, antenna.
+    const body=v%3===0?rect(20,21,56,45,13,accent):v%3===1?path('M20 28L31 18H65L76 28V59L64 68H32L20 59Z',accent):rect(23,17,50,51,21,accent);
+    const anten=v%2?path('M31 20L24 10M65 20L72 10','none',accent,4)+circle(24,9,3,white)+circle(72,9,3,white):path('M48 19V10','none',accent,4)+circle(48,7,4,white);
+    const visor=rect(29,33,38,20,8,'#152e40','none');
+    const lens=v%5===0?circle(48,43,7,'#ecffff','none')+circle(48,43,3,'#4eacc6','none'):v%5===1?rect(34,39,28,6,3,'#d4f7ff','none'):circle(39,43,4,white,'none')+circle(57,43,4,white,'none');
+    art=shoulders+anten+rect(15,34,9,19,3,'#a8c2cb')+rect(72,34,9,19,3,'#a8c2cb')+body+visor+lens+path('M41 59Q48 63 55 59','none',ink,2)+path('M28 26L36 23H47','none','#ffffff',2);
+  }else if(portraitFamily===1){
+    // Astronauts, alternating clear and reflective visors.
+    art=shoulders+rect(28,65,40,13,5,'#9caeb8')+circle(48,40,31,'#dce7e7')+circle(48,40,24,'#274d61')+
+      (v%3===0?path('M29 32Q37 19 55 22','none','#a9e8f0',4)+path('M58 52L67 43','none','#7db8cc',3)+circle(37,42,3,'#bceaf1','none'):path('M31 33Q32 22 48 22T65 33V49Q65 59 48 63T31 49Z',skin)+path('M32 34Q33 23 48 23T65 34L56 30 41 28Z',hair)+eyes(43,8)+smile(52))+
+      rect(14,35,8,14,3,accent)+rect(74,35,8,14,3,accent)+rect(41,81,14,8,2,'#253d4a');
+  }else if(portraitFamily===2){
+    // Cartoon students with varied skin tones, hairstyles and simple expressive details.
+    art=shoulders+collar+circle(25,45,6,skin)+circle(71,45,6,skin)+face+path(humanHair[v],hair)+eyes()+smile()+
+      (v===2||v===6?rect(31,36,14,13,5,'none')+rect(51,36,14,13,5,'none')+path('M45 42H51','none',ink,2):'')+
+      (v===1||v===8?circle(24,53,3,'#f3ce73')+circle(72,53,3,'#f3ce73'):'');
+  }else if(portraitFamily===3){
+    // Distinct animal faces: cat, dog, fox, bear, rabbit, panda, owl, frog, lion, raccoon.
+    const fur=['#e6a66f','#b98054','#ec995d','#997354','#e6ded4','#e6e8e7','#b98c6b','#8ec58c','#e4b15f','#a7b2b5'][v];
+    const ears=[
+      path('M24 36L20 12 40 25M56 25L76 12 72 36',fur),
+      path('M31 23Q10 16 13 47Q15 56 25 46M65 23Q86 16 83 47Q81 56 71 46','#946046'),
+      path('M25 35L18 10 43 24M53 24L78 10 71 35',fur),
+      circle(26,23,11,fur)+circle(70,23,11,fur),
+      rect(28,3,13,35,7,fur)+rect(55,3,13,35,7,fur),
+      circle(26,23,10,'#263540')+circle(70,23,10,'#263540'),
+      path('M23 32V16L41 27M55 27L73 16V32',fur),
+      circle(31,25,15,fur)+circle(65,25,15,fur),
+      circle(48,44,33,'#b97c3e'),
+      path('M26 35L18 17 40 24M56 24L78 17 70 35',fur)
+    ][v];
+    const muzzle=v===6?path('M43 49L48 60 53 49Z','#f3ba69'):v===7?'':circle(48,57,12,'#f3e6d1','none')+path('M43 52Q48 48 53 52L48 56Z',ink,ink,1);
+    art=shoulders+ears+circle(48,46,25,fur)+(v===5||v===9?circle(35,43,10,'#34434a','none')+circle(61,43,10,'#34434a','none'):'')+muzzle+
+      (v===5||v===9?circle(35,43,4,white,'none')+circle(61,43,4,white,'none'):eyes())+(v===6?'':smile(61));
+  }else if(portraitFamily===4){
+    // Friendly aliens, tentacles, ears, antennae and varied eye count.
+    const alien=['#8ddba9','#b6a4ed','#a3d6e7','#e8a9bf','#dfc882','#9bd1a1','#87b8e6','#e6b08b','#c5a5df','#9bdfd4'][v];
+    const ears=v%3===0?path('M26 36L10 22 17 49 28 52M70 36L86 22 79 49 68 52',alien):v%3===1?path('M34 23L27 10M62 23L69 10','none',alien,4)+circle(27,9,5,alien)+circle(69,9,5,alien):path('M22 39Q8 30 13 53L26 55M74 39Q88 30 83 53L70 55',alien);
+    art=shoulders+ears+path('M24 37Q24 15 48 15T72 37V49Q70 68 48 71T24 49Z',alien)+
+      (v%4===0?circle(48,42,12,white)+circle(48,42,6,ink,'none')+circle(46,40,2,white,'none'):v%4===1?circle(35,44,7,white)+circle(61,44,7,white)+circle(48,30,6,white)+circle(35,44,3,ink,'none')+circle(61,44,3,ink,'none')+circle(48,30,3,ink,'none'):eyes())+smile(58);
+  }else{
+    // Futuristic explorers, headset operators, pilots and scarf-wearing crew.
+    art=shoulders+circle(25,45,6,skin)+circle(71,45,6,skin)+face+path(humanHair[(v+3)%10],hair)+eyes()+smile()+
+      (v%3===0?path('M22 43V31Q22 10 48 10T74 31V43','none','#c7d4d8',5)+rect(17,36,11,19,4,accent)+rect(68,36,11,19,4,accent)+path('M73 53Q73 63 57 63','none',ink,3)+circle(57,63,3,accent):v%3===1?rect(27,35,42,15,6,'#24495c')+path('M34 40H62','none','#a8edf1',3):path('M28 66L68 65 63 79 44 82 31 77Z','#dce7e7'))+circle(72,80,4,'#f6d17f');
+  }
+  return '<svg class="crew-portrait" viewBox="0 0 96 96" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="94" height="94" rx="15" fill="#152a36"/><circle cx="48" cy="45" r="39" fill="'+accent+'" opacity=".16"/><circle cx="48" cy="45" r="37" fill="none" stroke="'+accent+'" stroke-opacity=".42" stroke-width="1.5"/><path d="M10 16h9M14 12v8M82 14h5M84.5 11.5v5" stroke="'+accent+'" stroke-opacity=".75" stroke-width="1.5" stroke-linecap="round"/>'+art+'</svg>';
 }
 const CUSTOM_AVATAR_STORE='siMothership.customAvatars.v1';
 function loadCustomAvatars(){try{const snap=window.__SI_STORAGE_SNAPSHOT__;const raw=snap&&Object.prototype.hasOwnProperty.call(snap,CUSTOM_AVATAR_STORE)?snap[CUSTOM_AVATAR_STORE]:localStorage.getItem(CUSTOM_AVATAR_STORE);const x=raw?JSON.parse(raw):[];return Array.isArray(x)?x:[]}catch(e){return []}}
