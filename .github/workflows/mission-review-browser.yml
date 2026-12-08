@@ -1,0 +1,44 @@
+name: Mission Control review browser
+on:
+  push:
+    branches: [mission-control-overhaul-review]
+    paths:
+      - index.html
+      - dashboard-polish.js
+      - student-companion.js
+      - scripts/release_gate.py
+      - tests/test_mission_review_browser.cjs
+      - .github/workflows/mission-review-browser.yml
+  workflow_dispatch:
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install -r requirements.txt
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Start isolated classroom and verify review UI
+        run: |
+          export PORT=8885
+          export MOTHERSHIP_DATA_DIR="$(mktemp -d)"
+          python server.py > /tmp/mission-review-server.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8885/api/health >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          node tests/test_mission_review_browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mission-review-browser
+          path: |
+            /tmp/mission-review-shots
+            /tmp/mission-review-server.log
