@@ -14803,28 +14803,6 @@ body.role-student .minefield-cell.simple.revealed.empty::after{
 .tablet-qr-panel a{color:#88e7ff;overflow-wrap:anywhere}.tablet-qr-panel button{padding:12px 20px;min-width:155px;border-radius:12px;border:1px solid #68bfe9;background:#163d68;color:white;font-weight:700;cursor:pointer}
 .tablet-qr-panel button:focus-visible{outline:3px solid #f2ca66;outline-offset:3px}.tablet-qr-panel small{color:#b4c9da;line-height:1.45}
 </style>
-<style id="mission-review-shell">
-#teacher .single-mission-controls [data-control="agenda"]{display:none!important}
-#teacher .single-mission-controls .control{min-height:42px!important;padding:5px 9px!important}
-#teacher .single-mission-controls .control .ico{width:29px!important;height:29px!important;min-width:29px!important}
-#teacher .single-mission-controls .control .copy b{font-size:12px!important}
-#teacher .single-mission-controls .control .copy small{font-size:10px!important}
-#teacher .review-student-menu{position:fixed;top:105px;right:16px;width:min(340px,calc(100vw - 32px));z-index:1200;padding:12px;border:1px solid #48cde5;border-radius:9px;background:linear-gradient(145deg,#1b303b,#08131f 65%);box-shadow:0 16px 48px #000b,inset 0 1px 0 #b7e8ff33}
-#teacher .review-student-menu .control{display:flex!important;align-items:center;width:100%!important;margin:4px 0;justify-content:flex-start!important;gap:10px!important}
-#teacher .review-student-menu .control .copy{display:flex!important;flex:1;justify-content:space-between;align-items:center}
-#teacher .review-student-menu .control .copy small{font-size:12px!important;color:#a4cbd5}
-#teacher .review-menu-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;color:#bcefff;font-weight:800}
-#teacher .review-alert-trigger,#teacher .review-menu-close{border:1px solid #3f8396;background:linear-gradient(155deg,#2d414e,#101e29 45%,#07141e);color:#e4f9ff;padding:8px 10px;border-radius:7px;font-weight:800}
-#teacher .review-alert-trigger{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;gap:8px;text-align:left;box-shadow:inset 0 1px 0 #a3d4e833,0 3px 0 #020910}
-#teacher .review-alert-trigger b{color:#ffcc78;font-variant-numeric:tabular-nums}
-#teacher .review-alert-trigger[aria-expanded="true"]{border-color:#64e9ff}
-#teacher .right-rail .review-alert-content:not(.review-open){display:none!important}
-#teacher .right-rail .review-alert-content.review-open{display:block!important;position:fixed!important;top:110px!important;right:18px!important;bottom:auto!important;width:min(440px,calc(100vw - 36px))!important;max-height:70vh!important;overflow:auto!important;z-index:1100!important;background:linear-gradient(145deg,#1b303b,#08131f 65%)!important;border:1px solid #48cde5!important;box-shadow:0 18px 60px #000c!important;padding:14px!important}
-#teacher .review-alert-content .review-menu-close{float:right;margin:0 0 7px 8px}
-#teacher .topbar,#teacher .single-mission-bar,#teacher .screen-dock,#teacher #lobbyPanel,#teacher #appShortcutsPanel{border-color:#365467!important;background-color:#101d29!important;box-shadow:inset 0 1px 0 #b0d8e52b,0 3px 0 #020a10!important}
-#teacher #homeAppGrid .v562-art{max-width:64px!important;max-height:64px!important}
-#teacher #homeAppGrid button{min-height:0!important;padding:5px!important}
-</style>
 </head>
 <body>
 <div id="bootError" style="display:none;position:fixed;z-index:99999;inset:20px;background:#0b1629;border:1px solid #ff7797;border-radius:16px;padding:24px;color:#fff;font-family:Arial,sans-serif;overflow:auto"><h2 style="margin-top:0;color:#ff9ab3">Prototype error</h2><pre id="bootErrorText" style="white-space:pre-wrap;color:#dbe7ff"></pre></div>
@@ -19726,40 +19704,7 @@ async function launchSecondScreen(){
   // while we refresh the current session/QR URL from the server.
   try{secondScreenWindow=window.open('about:blank','siMothershipSecondScreen','popup=yes,width=1280,height=800');}catch(e){secondScreenWindow=null}
   if(secondScreenWindow){
-    try{secondScreenWindow.document.open();secondScreenWindow.document.write('<!doctype html><title>SI Mothership</title><body style="margin:0;background:#061425;color:#dff8ff;font-family:system-ui;display:grid;place-items:center;min-height:100vh"><div style="text-align:center"><div style="font-size:32px">🚀</div><b>Loading current class lobby…</b></div><script id="mission-review-shell-script">
-(function(){
-function init(){
-const teacher=document.getElementById('teacher');if(!teacher)return;
-const bar=teacher.querySelector('.single-mission-controls');
-if(bar){
-const trigger=document.createElement('button');trigger.type='button';trigger.className='control';trigger.id='reviewStudentControls';trigger.innerHTML='<span class="ico" aria-hidden="true">♟</span><span class="copy"><b>Student Controls</b></span>';trigger.setAttribute('aria-expanded','false');
-const menu=document.createElement('div');menu.className='review-student-menu hidden';menu.setAttribute('aria-label','Student controls');menu.innerHTML='<div class="review-menu-head">STUDENT CONTROLS <button type="button" class="review-menu-close" aria-label="Close student controls">×</button></div>';
-const first=bar.querySelector('[data-control="ready"]');bar.insertBefore(trigger,first);teacher.appendChild(menu);
-for(const node of [...bar.querySelectorAll('[data-control="ready"],[data-toggle],[data-send]')])menu.appendChild(node);
-function show(on){menu.classList.toggle('hidden',!on);trigger.setAttribute('aria-expanded',String(on))}
-trigger.onclick=()=>show(menu.classList.contains('hidden'));menu.querySelector('.review-menu-close').onclick=()=>{show(false);trigger.focus()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.classList.contains('hidden')){show(false);trigger.focus()}});
-}
-const panels=[['attentionSummary','Class Alerts',['attentionHelpCount','attentionBuzzCount','attentionPhotoCount']],['buzzPanel','Buzz Queue',['buzzCount']],['photoInboxPanel','Photo Inbox',['photoCount']],['helpInboxPanel','Ask for Help',['helpCount']]];
-const entries=[];
-function closeAll(){for(const e of entries){e.panel.classList.remove('review-open');e.button.setAttribute('aria-expanded','false')}}
-for(const [id,label,counts] of panels){
-const panel=document.getElementById(id);if(!panel)continue;
-const button=document.createElement('button');button.type='button';button.className='review-alert-trigger';button.setAttribute('aria-controls',id);button.setAttribute('aria-expanded','false');
-const name=document.createElement('span');name.textContent=label;const count=document.createElement('b');button.append(name,count);panel.before(button);panel.classList.add('review-alert-content');
-const close=document.createElement('button');close.type='button';close.className='review-menu-close';close.textContent='×';close.setAttribute('aria-label','Close '+label);panel.prepend(close);
-entries.push({panel,button});
-button.onclick=()=>{const open=panel.classList.contains('review-open');closeAll();if(!open){panel.classList.add('review-open');button.setAttribute('aria-expanded','true');close.focus()}};
-close.onclick=()=>{closeAll();button.focus()};
-const update=()=>{count.textContent=String(counts.reduce((n,key)=>n+(Number(document.getElementById(key)?.textContent)||0),0))};
-for(const key of counts){const el=document.getElementById(key);if(el)new MutationObserver(update).observe(el,{childList:true,characterData:true,subtree:true})}update();
-}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){const open=entries.find(x=>x.panel.classList.contains('review-open'));if(open){closeAll();open.button.focus()}}});
-}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
-})();
-</script>
-</body>');secondScreenWindow.document.close()}catch(e){}
+    try{secondScreenWindow.document.open();secondScreenWindow.document.write('<!doctype html><title>SI Mothership</title><body style="margin:0;background:#061425;color:#dff8ff;font-family:system-ui;display:grid;place-items:center;min-height:100vh"><div style="text-align:center"><div style="font-size:32px">🚀</div><b>Loading current class lobby…</b></div></body>');secondScreenWindow.document.close()}catch(e){}
   }
   const info=NETWORK_SYNC?await refreshSessionInfo():null;
   const target=info?.shared_url||SHARED_SCREEN_URL||(NETWORK_SYNC?`${PUBLIC_ORIGIN}/?role=shared${STUDENT_SESSION_ID?`&sid=${encodeURIComponent(STUDENT_SESSION_ID)}`:''}`:`${PREVIEW_BASE_URL}?role=shared`);
@@ -19968,6 +19913,28 @@ body.role-student .cinematic-message-console p{margin-left:0!important;text-alig
 </style>
 
 
+<style id="mission-review-shell">
+#teacher .single-mission-controls [data-control="agenda"]{display:none!important}
+#teacher .single-mission-controls .control{min-height:42px!important;padding:5px 9px!important}
+#teacher .single-mission-controls .control .ico{width:29px!important;height:29px!important;min-width:29px!important}
+#teacher .single-mission-controls .control .copy b{font-size:12px!important}
+#teacher .single-mission-controls .control .copy small{font-size:10px!important}
+#teacher .review-student-menu{position:fixed;top:105px;right:16px;width:min(340px,calc(100vw - 32px));z-index:1200;padding:12px;border:1px solid #48cde5;border-radius:9px;background:linear-gradient(145deg,#1b303b,#08131f 65%);box-shadow:0 16px 48px #000b,inset 0 1px 0 #b7e8ff33}
+#teacher .review-student-menu .control{display:flex!important;align-items:center;width:100%!important;margin:4px 0;justify-content:flex-start!important;gap:10px!important}
+#teacher .review-student-menu .control .copy{display:flex!important;flex:1;justify-content:space-between;align-items:center}
+#teacher .review-student-menu .control .copy small{font-size:12px!important;color:#a4cbd5}
+#teacher .review-menu-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;color:#bcefff;font-weight:800}
+#teacher .review-alert-trigger,#teacher .review-menu-close{border:1px solid #3f8396;background:linear-gradient(155deg,#2d414e,#101e29 45%,#07141e);color:#e4f9ff;padding:8px 10px;border-radius:7px;font-weight:800}
+#teacher .review-alert-trigger{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;gap:8px;text-align:left;box-shadow:inset 0 1px 0 #a3d4e833,0 3px 0 #020910}
+#teacher .review-alert-trigger b{color:#ffcc78;font-variant-numeric:tabular-nums}
+#teacher .review-alert-trigger[aria-expanded="true"]{border-color:#64e9ff}
+#teacher .right-rail .review-alert-content:not(.review-open){display:none!important}
+#teacher .right-rail .review-alert-content.review-open{display:block!important;position:fixed!important;top:110px!important;right:18px!important;bottom:auto!important;width:min(440px,calc(100vw - 36px))!important;max-height:70vh!important;overflow:auto!important;z-index:1100!important;background:linear-gradient(145deg,#1b303b,#08131f 65%)!important;border:1px solid #48cde5!important;box-shadow:0 18px 60px #000c!important;padding:14px!important}
+#teacher .review-alert-content .review-menu-close{float:right;margin:0 0 7px 8px}
+#teacher .topbar,#teacher .single-mission-bar,#teacher .screen-dock,#teacher #lobbyPanel,#teacher #appShortcutsPanel{border-color:#365467!important;background-color:#101d29!important;box-shadow:inset 0 1px 0 #b0d8e52b,0 3px 0 #020a10!important}
+#teacher #homeAppGrid .v562-art{max-width:64px!important;max-height:64px!important}
+#teacher #homeAppGrid button{min-height:0!important;padding:5px!important}
+</style>
 </head><body><div class="shared-screen second-window"><div class="mirror-top"><span>🚀 <b>SI Mothership · Explorers</b></span><strong>JOIN 7K3M</strong></div><div class="mirror-content" id="secondContent"></div><div class="mirror-footer"><span><span class="pulse"></span>&nbsp; <span id="secondLabel">LOBBY</span></span><span>Student login + classroom display</span></div></div></body></html>`);secondScreenWindow.document.close();
   try{
     const c=secondScreenWindow.document.getElementById('secondContent'),l=secondScreenWindow.document.getElementById('secondLabel');
@@ -20402,6 +20369,39 @@ applySessionRoleUI();
 setupTeacherLogin();
 try{render();}catch(err){const box=document.getElementById('bootError'),out=document.getElementById('bootErrorText');if(box&&out){box.style.display='block';out.textContent=String(err&&err.stack||err)}}
 
+</script>
+<script id="mission-review-shell-script">
+(function(){
+function init(){
+const teacher=document.getElementById('teacher');if(!teacher)return;
+const bar=teacher.querySelector('.single-mission-controls');
+if(bar){
+const trigger=document.createElement('button');trigger.type='button';trigger.className='control';trigger.id='reviewStudentControls';trigger.innerHTML='<span class="ico" aria-hidden="true">♟</span><span class="copy"><b>Student Controls</b></span>';trigger.setAttribute('aria-expanded','false');
+const menu=document.createElement('div');menu.className='review-student-menu hidden';menu.setAttribute('aria-label','Student controls');menu.innerHTML='<div class="review-menu-head">STUDENT CONTROLS <button type="button" class="review-menu-close" aria-label="Close student controls">×</button></div>';
+const first=bar.querySelector('[data-control="ready"]');bar.insertBefore(trigger,first);teacher.appendChild(menu);
+for(const node of [...bar.querySelectorAll('[data-control="ready"],[data-toggle],[data-send]')])menu.appendChild(node);
+function show(on){menu.classList.toggle('hidden',!on);trigger.setAttribute('aria-expanded',String(on))}
+trigger.onclick=()=>show(menu.classList.contains('hidden'));menu.querySelector('.review-menu-close').onclick=()=>{show(false);trigger.focus()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.classList.contains('hidden')){show(false);trigger.focus()}});
+}
+const panels=[['attentionSummary','Class Alerts',['attentionHelpCount','attentionBuzzCount','attentionPhotoCount']],['buzzPanel','Buzz Queue',['buzzCount']],['photoInboxPanel','Photo Inbox',['photoCount']],['helpInboxPanel','Ask for Help',['helpCount']]];
+const entries=[];
+function closeAll(){for(const e of entries){e.panel.classList.remove('review-open');e.button.setAttribute('aria-expanded','false')}}
+for(const [id,label,counts] of panels){
+const panel=document.getElementById(id);if(!panel)continue;
+const button=document.createElement('button');button.type='button';button.className='review-alert-trigger';button.setAttribute('aria-controls',id);button.setAttribute('aria-expanded','false');
+const name=document.createElement('span');name.textContent=label;const count=document.createElement('b');button.append(name,count);panel.before(button);panel.classList.add('review-alert-content');
+const close=document.createElement('button');close.type='button';close.className='review-menu-close';close.textContent='×';close.setAttribute('aria-label','Close '+label);panel.prepend(close);
+entries.push({panel,button});
+button.onclick=()=>{const open=panel.classList.contains('review-open');closeAll();if(!open){panel.classList.add('review-open');button.setAttribute('aria-expanded','true');close.focus()}};
+close.onclick=()=>{closeAll();button.focus()};
+const update=()=>{count.textContent=String(counts.reduce((n,key)=>n+(Number(document.getElementById(key)?.textContent)||0),0))};
+for(const key of counts){const el=document.getElementById(key);if(el)new MutationObserver(update).observe(el,{childList:true,characterData:true,subtree:true})}update();
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const open=entries.find(x=>x.panel.classList.contains('review-open'));if(open){closeAll();open.button.focus()}}});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
 </script>
 </body>
 </html>
