@@ -72,6 +72,17 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
    assert.ok(result.status,'Readable student-view status at '+width);
   }
   await checkCommandStrip(1440);
+  const commandArt=await teacher.evaluate(()=>{
+   const selectors=['#teacherControlBar [data-control="lobby"]','#teacherControlBar [data-control="activities"]','#reviewStudentControls','#siQuickPollHomeBtn','#endBtn','#resetBtn'];
+   return selectors.map(s=>{const el=document.querySelector(s),icon=el?.querySelector('.ico')||el?.querySelector('span:first-child');return {plate:getComputedStyle(el).backgroundImage,art:getComputedStyle(icon).backgroundImage,width:icon.getBoundingClientRect().width}});
+  });
+  assert.ok(commandArt.every(x=>x.plate.includes('data:image/svg+xml')&&x.art.includes('data:image/svg+xml')&&x.width>=50),'All six illustrated controls rendered');
+  assert.equal(new Set(commandArt.map(x=>x.plate)).size,6,'Each control has its own plate artwork');
+  assert.equal(new Set(commandArt.map(x=>x.art)).size,6,'Each control has its own symbol artwork');
+  await teacher.locator('#teacherControlBar').screenshot({path:shots+'/distinct-command-controls.png'});
+  const scenarioArt=await tc.request.get(BASE+'/activity-library-v3-art/scenario-builder.svg');
+  assert.equal(scenarioArt.status(),200,'Scenario Builder artwork loads');
+
   // Do not accept a screenshot where old theme rules push text outside the real buttons.
   const layout=await teacher.evaluate(()=>{
    const boxes=[...document.querySelectorAll('#teacherControlBar .single-mission-controls .control')].filter(b=>b.getClientRects().length);
