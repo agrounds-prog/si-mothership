@@ -72,6 +72,10 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
    assert.ok(result.status,'Readable student-view status at '+width);
   }
   await checkCommandStrip(1440);
+  const displayArt=await teacher.evaluate(()=>['#launchSecondScreenBtn','#tabletSecondScreenBtn'].map(s=>{const e=document.querySelector(s);return {art:getComputedStyle(e).backgroundImage,height:e.getBoundingClientRect().height}}));
+  assert.ok(displayArt.every(x=>x.art.includes('data:image/svg+xml')&&x.height>=50),'Both shared display controls render illustrated artwork');
+  assert.notEqual(displayArt[0].art,displayArt[1].art,'Shared display actions have distinct artwork');
+
   const commandArt=await teacher.evaluate(()=>{
    const selectors=['#teacherControlBar [data-control="lobby"]','#teacherControlBar [data-control="activities"]','#reviewStudentControls','#siQuickPollHomeBtn','#endBtn','#resetBtn'];
    return selectors.map(s=>{const el=document.querySelector(s),icon=el?.querySelector('.ico')||el?.querySelector('span:first-child');return {plate:getComputedStyle(el).backgroundImage,art:getComputedStyle(icon).backgroundImage,width:icon.getBoundingClientRect().width}});
