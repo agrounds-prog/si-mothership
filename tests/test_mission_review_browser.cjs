@@ -54,6 +54,24 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
   await trigger.click();
   assert.equal(await teacher.locator('#buzzPanel').isVisible(),false);
   await teacher.keyboard.press('Escape');
+  // Check readable command labels in their real layout, not just their DOM presence.
+  async function checkCommandStrip(width){
+   const result=await teacher.evaluate(()=>{
+    const selectors=['#teacherControlBar [data-control="lobby"]','#teacherControlBar [data-control="activities"]','#reviewStudentControls','#siQuickPollHomeBtn','#endBtn','#resetBtn'];
+    const buttons=selectors.map(selector=>{
+     const el=document.querySelector(selector),label=el?.querySelector('b'),icon=el?.querySelector('.ico')||el?.querySelector('span:first-child');
+     if(!el||!label||!icon)return {selector,ok:false,reason:'missing button, label or icon'};
+     const r=el.getBoundingClientRect(),l=label.getBoundingClientRect(),i=icon.getBoundingClientRect(),c=getComputedStyle(label);
+     return {selector,text:label.textContent,ok:r.width>0&&r.height>=44&&l.width>0&&l.height>0&&parseFloat(c.fontSize)>=14&&c.visibility==='visible'&&c.opacity==='1'&&l.left>=r.left-1&&l.right<=r.right+1&&l.top>=r.top-1&&l.bottom<=r.bottom+1&&i.width>=30&&i.height>=30&&r.left>=-1&&r.right<=innerWidth+1};
+    });
+    const status=document.querySelector('#teacherControlBar .students-see'),statusStyle=status&&getComputedStyle(status);
+    const statusRect=status?.getBoundingClientRect();
+    return {buttons,status:!!statusRect&&statusRect.width>0&&statusRect.height>0&&parseFloat(statusStyle.fontSize)>=12&&statusStyle.visibility==='visible'&&statusStyle.opacity==='1'&&statusRect.right<=innerWidth+1};
+   });
+   assert.ok(result.buttons.every(b=>b.ok),'Readable command buttons at '+width+': '+JSON.stringify(result.buttons));
+   assert.ok(result.status,'Readable student-view status at '+width);
+  }
+  await checkCommandStrip(1440);
   // Do not accept a screenshot where old theme rules push text outside the real buttons.
   const layout=await teacher.evaluate(()=>{
    const boxes=[...document.querySelectorAll('#teacherControlBar .single-mission-controls .control')].filter(b=>b.getClientRects().length);
@@ -90,6 +108,8 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
   await teacher.screenshot({path:shots+'/illustrated-activity-dock.png',fullPage:true});
   await teacher.screenshot({path:shots+'/teacher-1440.png',fullPage:true});
   await teacher.setViewportSize({width:760,height:820});
+  await checkCommandStrip(760);
+  await teacher.screenshot({path:shots+'/teacher-command-760.png',fullPage:true});
   await trigger.click();await panel.waitFor();
   const bounds=await panel.boundingBox();
   assert.ok(bounds&&bounds.x>=0&&bounds.y>=0&&bounds.x+bounds.width<=761&&bounds.y+bounds.height<=821,'Floating menu fits narrow viewport');
