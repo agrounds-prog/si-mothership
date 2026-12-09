@@ -6615,6 +6615,19 @@ def create_app() -> web.Application:
         return web.FileResponse(asset, headers={"Cache-Control": "public, max-age=3600"})
     app.router.add_get("/dashboard-art/{kind}/{filename}", dashboard_art)
 
+    # Review console artwork: fixed allowlist; no runtime classroom data or arbitrary file reads.
+    review_console_art = {
+        "chassis.png": ROOT / "MATCH_PIXEL_REVEAL_Art_Pack_V1" / "implementation" / "shared" / "panels" / "large_ui_panel_frame.png",
+        "bridge.webp": ROOT / "assets" / "si-plus-teacher-v1" / "backgrounds" / "si_home_primary_1600x900.webp",
+    }
+    async def review_console_asset(request):
+        path = review_console_art.get(request.match_info["filename"])
+        if path is None or not path.is_file():
+            raise web.HTTPNotFound()
+        return web.FileResponse(path, headers={"Cache-Control": "public, max-age=3600"})
+    app.router.add_get("/mission-review-art/{filename}", review_console_asset)
+
+
     # Dedicated decorative command deck graphics; only known files are exposed.
     deck_art_names = {"radar-scanner.svg", "alerts-monitor.svg", "holographic-action.svg", "panel-frame.svg", "deck-floor-trim.svg"}
     async def deck_art(request):

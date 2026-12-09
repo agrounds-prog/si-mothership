@@ -72,15 +72,24 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
    assert.ok(result.status,'Readable student-view status at '+width);
   }
   await checkCommandStrip(1440);
+  for(const asset of ['chassis.png','bridge.webp']){
+   const res=await tc.request.get(BASE+'/mission-review-art/'+asset);
+   assert.equal(res.status(),200,'Review raster asset loads: '+asset);
+  }
+  const rasterShell=await teacher.evaluate(()=>['#lobbyPanel','.screen-dock','#siV85AlertStack','#appShortcutsPanel'].map(s=>getComputedStyle(document.querySelector(s)).borderImageSource));
+  assert.ok(rasterShell.every(s=>s.includes('/mission-review-art/chassis.png')),'All four dashboard panels use actual raster chassis artwork');
+  const displayBounds=await teacher.evaluate(()=>['.screen-dock-head','#launchSecondScreenBtn','#tabletSecondScreenBtn'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right}}));
+  assert.ok(displayBounds[0].right<=displayBounds[1].left+1&&displayBounds[1].right<=displayBounds[2].left+1,'Shared display toolbar controls do not overlap');
+
   const displayArt=await teacher.evaluate(()=>['#launchSecondScreenBtn','#tabletSecondScreenBtn'].map(s=>{const e=document.querySelector(s);return {art:getComputedStyle(e).backgroundImage,height:e.getBoundingClientRect().height}}));
-  assert.ok(displayArt.every(x=>x.art.includes('data:image/svg+xml')&&x.height>=50),'Both shared display controls render illustrated artwork');
+  assert.ok(displayArt.every(x=>x.art.includes('data:image/svg+xml')&&x.height>=40),'Both shared display controls render illustrated artwork');
   assert.notEqual(displayArt[0].art,displayArt[1].art,'Shared display actions have distinct artwork');
 
   const commandArt=await teacher.evaluate(()=>{
    const selectors=['#teacherControlBar [data-control="lobby"]','#teacherControlBar [data-control="activities"]','#reviewStudentControls','#siQuickPollHomeBtn','#endBtn','#resetBtn'];
    return selectors.map(s=>{const el=document.querySelector(s),icon=el?.querySelector('.ico')||el?.querySelector('span:first-child');return {plate:getComputedStyle(el).backgroundImage,art:getComputedStyle(icon).backgroundImage,width:icon.getBoundingClientRect().width}});
   });
-  assert.ok(commandArt.every(x=>x.plate.includes('data:image/svg+xml')&&x.art.includes('data:image/svg+xml')&&x.width>=50),'All six illustrated controls rendered');
+  assert.ok(commandArt.every(x=>x.plate.includes('data:image/svg+xml')&&x.art.includes('data:image/svg+xml')&&x.width>=34),'All six illustrated controls rendered');
   assert.equal(new Set(commandArt.map(x=>x.plate)).size,6,'Each control has its own plate artwork');
   assert.equal(new Set(commandArt.map(x=>x.art)).size,6,'Each control has its own symbol artwork');
   await teacher.locator('#teacherControlBar').screenshot({path:shots+'/distinct-command-controls.png'});

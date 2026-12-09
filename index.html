@@ -21158,7 +21158,7 @@ body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared
 body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .single-mission-controls #siQuickPollHomeBtn.control:is(:hover,.active,[aria-expanded="true"],[aria-pressed="true"]),
 body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) :is(#teacherControlBar .single-mission-controls, .topbar.si-v80-topbar .top-actions) #endBtn#endBtn:is(:hover,.active,[aria-expanded="true"],[aria-pressed="true"]),
 body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) :is(#teacherControlBar .single-mission-controls, .topbar.si-v80-topbar .top-actions) #resetBtn#resetBtn:is(:hover,.active,[aria-expanded="true"],[aria-pressed="true"]){background:var(--command-plate) center/100% 100% no-repeat!important;border-color:var(--command-accent)!important;filter:brightness(1.24)!important;}
-body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .mission-context-title::after{content:"ART REVIEW 03";font:700 10px/1.2 system-ui,sans-serif;color:#a6dce9;letter-spacing:.08em;border:1px solid #476c7d;padding:3px 5px;border-radius:3px;}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .mission-context-title::after{content:"CONSOLE REVIEW 04";font:700 10px/1.2 system-ui,sans-serif;color:#a6dce9;letter-spacing:.08em;border:1px solid #476c7d;padding:3px 5px;border-radius:3px;}
 @media(max-width:900px){body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .single-mission-controls .control[data-control='lobby'],
 body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .single-mission-controls .control[data-control='activities'],
 body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .single-mission-controls #reviewStudentControls.control,
@@ -21178,6 +21178,65 @@ body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared
 body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher .screen-dock :is(#launchSecondScreenBtn,#tabletSecondScreenBtn).launch-screen-btn{background:var(--display-art) center/100% 100% no-repeat!important;border:1px solid transparent!important;border-radius:0!important;min-height:54px!important;margin:0!important;padding:8px 12px 8px 22%!important;box-shadow:none!important;font-size:13px!important;line-height:1.25!important;white-space:normal!important;text-align:center!important;display:flex!important;align-items:center!important;justify-content:center!important}
 body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher .screen-dock :is(#launchSecondScreenBtn,#tabletSecondScreenBtn).launch-screen-btn:hover{filter:brightness(1.22)!important}
 body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher .screen-dock :is(#launchSecondScreenBtn,#tabletSecondScreenBtn).launch-screen-btn:focus-visible{outline:2px solid #d4faff!important;outline-offset:2px!important}
+</style>
+
+<style id="mission-review-raster-console-v4">
+/* Reference-led full-console pass. Existing interactive DOM, real class data and native buttons are retained. */
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared){--raster-chassis:url('/mission-review-art/chassis.png');background:#060d14!important}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) .topbar.si-v80-topbar,
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher :is(#lobbyPanel,.screen-dock,#siV85AlertStack,#appShortcutsPanel){
+border-image:var(--raster-chassis) 190 135 190 135 stretch!important;
+border-width:22px!important;border-radius:0!important;
+background:linear-gradient(150deg,#101d26,#08141c 75%,#0c2029)!important;
+box-shadow:0 4px 12px #000b!important;
+}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) .topbar.si-v80-topbar{
+min-height:66px!important;border-width:15px!important;padding:0 9px!important;
+background:linear-gradient(90deg,#06101be8 8%,#07111acb 51%,#07111a70),url('/mission-review-art/bridge.webp') center 15%/cover no-repeat!important;
+}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) .topbar.si-v80-topbar .brand{min-width:0!important;gap:8px!important}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) .topbar.si-v80-topbar .brand-copy b{font-size:clamp(16px,1.65vw,28px)!important;line-height:1.1!important}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) .topbar.si-v80-topbar .brand-copy small{font-size:10px!important;letter-spacing:.16em!important}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar{
+background:linear-gradient(180deg,#202e38,#0c1822 70%)!important;
+border-bottom:1px solid #506b79!important;
+padding:5px 9px!important;gap:6px 10px!important;
+}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .single-mission-status{padding:2px 8px 2px 0!important}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .single-mission-controls{gap:6px!important}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .single-mission-controls .control:not([data-control="agenda"]),
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .single-mission-controls #reviewStudentControls.control,
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .single-mission-controls #siQuickPollHomeBtn.control,
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) :is(#teacherControlBar .single-mission-controls, .topbar.si-v80-topbar .top-actions) #endBtn#endBtn,
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) :is(#teacherControlBar .single-mission-controls, .topbar.si-v80-topbar .top-actions) #resetBtn#resetBtn{min-height:48px!important;padding:4px 10px 4px 6px!important;gap:6px!important;}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .single-mission-controls .control:not([data-control="agenda"]) :is(.ico,span:first-child:not(.copy)),
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .single-mission-controls #reviewStudentControls.control :is(.ico,span:first-child:not(.copy)),
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .single-mission-controls #siQuickPollHomeBtn.control :is(.ico,span:first-child:not(.copy)),
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) :is(#teacherControlBar .single-mission-controls, .topbar.si-v80-topbar .top-actions) #endBtn#endBtn :is(.ico,span:first-child:not(.copy)),
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) :is(#teacherControlBar .single-mission-controls, .topbar.si-v80-topbar .top-actions) #resetBtn#resetBtn :is(.ico,span:first-child:not(.copy)){flex-basis:36px!important;width:36px!important;height:36px!important;min-width:36px!important;max-width:36px!important;min-height:36px!important;max-height:36px!important;}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .single-mission-controls .control:not([data-control="agenda"]) .copy b{font-size:14px!important}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .single-mission-controls .control:not([data-control="agenda"]):not(.active):not([aria-expanded="true"]):not(:hover){filter:saturate(.65)!important}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .single-mission-controls #reviewStudentControls.control[aria-expanded="true"]{filter:brightness(1.26)!important}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher .screen-dock .mirror-screen{border-image:var(--raster-chassis) 190 135 190 135 stretch!important;border-width:9px!important;background:#050c15!important}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #siV85AlertStack .review-alert-trigger{background:linear-gradient(135deg,#173844,#091923 64%,#102630)!important;border:1px solid #479bac!important;border-radius:5px!important;box-shadow:inset 0 1px 0 #b1f8ff28,0 2px 5px #0009!important;min-height:60px!important;padding:8px!important}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #siV85AlertStack .review-alert-trigger .review-signal-art{background:none!important;border:0!important;box-shadow:none!important;color:#a7f3ff!important;filter:none!important;}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #siV85AlertStack .review-alert-trigger>b{border-color:#e1a350!important;color:#ffda8d!important;box-shadow:0 0 8px #e99d4245!important;}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #lobbyPanel .roster-head,body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher .screen-dock .screen-dock-head{background:linear-gradient(180deg,#183540,#0d202a)!important;border-radius:0!important;border-bottom:1px solid #3d7483!important}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #appShortcutsPanel{background:linear-gradient(180deg,#152733,#0b1720 72%)!important;padding:4px 8px 6px!important}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #appShortcutsPanel #homeAppGrid .app-shortcut:not(.empty) .app-shortcut-icon{aspect-ratio:1/1!important;max-width:85px!important;width:100%!important;border:1px solid #79bbd5!important;border-radius:5px!important;clip-path:polygon(11% 0,89% 0,100% 11%,100% 89%,89% 100%,11% 100%,0 89%,0 11%)!important;background:#0b2131!important;box-shadow:inset 0 0 14px #3cb3e13a!important}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #appShortcutsPanel #homeAppGrid .app-shortcut-icon.si-approved-art-loaded img.si-approved-dashboard-art{object-fit:cover!important;}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #appShortcutsPanel #homeAppGrid .app-shortcut-label{font-size:12px!important;letter-spacing:.01em!important}
+@media(min-width:1220px){
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher .mission-grid{gap:7px!important;}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher .screen-dock{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important;gap:5px!important;}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher .screen-dock .screen-dock-head{grid-column:1!important;grid-row:1!important;align-self:stretch!important;padding:4px 6px!important}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher .screen-dock #launchSecondScreenBtn{grid-column:2!important;grid-row:1!important;}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher .screen-dock #tabletSecondScreenBtn{grid-column:3!important;grid-row:1!important;}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher .screen-dock :is(#launchSecondScreenBtn,#tabletSecondScreenBtn).launch-screen-btn{min-height:42px!important;font-size:12px!important;padding:5px 5px 5px 20%!important;}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher .screen-dock .mirror-screen{grid-column:1/-1!important;grid-row:2!important;}
+body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #siV85AlertStack{justify-content:space-evenly!important;}
+}
+@media(max-width:1219px){body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher :is(#lobbyPanel,.screen-dock,#siV85AlertStack,#appShortcutsPanel){border-width:14px!important}}
 </style>
 </body>
 </html>
