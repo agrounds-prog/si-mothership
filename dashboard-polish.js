@@ -22,7 +22,18 @@ function installOriginalReviewChrome(){
  body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) .topbar.si-v80-topbar .brand .si-original-header-logo{display:block!important;width:clamp(132px,25vw,380px)!important;max-width:100%!important;height:auto!important;max-height:60px!important;object-fit:contain!important;object-position:left center!important}
  body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #appShortcutsPanel.si-original-chassis-ready{position:relative!important;padding-bottom:clamp(12px,1.9vw,28px)!important}
  body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #appShortcutsPanel>.si-original-chassis-bottom{position:absolute!important;left:0!important;bottom:0!important;width:100%!important;height:clamp(10px,1.65vw,23px)!important;object-fit:fill!important;display:block!important;pointer-events:none!important;z-index:1!important}
- body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .mission-context-title::after{content:"ORIGINAL ART REVIEW 14"!important}
+ body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .mission-context-title::after{content:"ORIGINAL ART REVIEW 15"!important}
+
+ /* Original PNG is the entire illustrated tile face, not a glyph layered on a CSS card. */
+ body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #appShortcutsPanel #homeAppGrid .app-shortcut.si-original-tile-ready:not(.empty){background:none!important;border:0!important;box-shadow:none!important;clip-path:none!important;overflow:visible!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;padding:3px 2px!important;min-width:0!important}
+ body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #appShortcutsPanel #homeAppGrid .app-shortcut.si-original-tile-ready:not(.empty) .app-shortcut-icon{display:grid!important;place-items:center!important;position:relative!important;opacity:1!important;width:100%!important;max-width:132px!important;aspect-ratio:100/84!important;height:auto!important;min-height:0!important;border:0!important;background:none!important;box-shadow:none!important;clip-path:none!important;overflow:visible!important}
+ body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #appShortcutsPanel #homeAppGrid .app-shortcut.si-original-tile-ready:not(.empty) .app-shortcut-icon::before,
+ body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #appShortcutsPanel #homeAppGrid .app-shortcut.si-original-tile-ready:not(.empty) .app-shortcut-icon::after{display:none!important;content:none!important}
+ body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #appShortcutsPanel #homeAppGrid .app-shortcut.si-original-tile-ready:not(.empty) .app-shortcut-icon img.si-approved-dashboard-art{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;opacity:1!important;clip-path:none!important;border:0!important;border-radius:0!important;filter:none!important}
+ body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #appShortcutsPanel #homeAppGrid .app-shortcut.si-original-tile-ready:not(.empty) .app-shortcut-label{display:block!important;position:static!important;opacity:1!important;max-width:100%!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.15!important;font-size:clamp(10px,1vw,14px)!important}
+ body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #appShortcutsPanel #homeAppGrid .app-shortcut.si-original-tile-ready:not(.empty):is(:hover,:focus-visible) .app-shortcut-icon{filter:brightness(1.14) drop-shadow(0 0 7px #78d9f680)!important}
+ body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #appShortcutsPanel #homeAppGrid .app-shortcut.si-original-tile-ready:not(.empty):focus-visible{outline:2px solid #b8eeff!important;outline-offset:3px!important}
+ @media(max-width:900px){body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #appShortcutsPanel #homeAppGrid .app-shortcut.si-original-tile-ready:not(.empty) .app-shortcut-icon{max-width:100px!important}}
  `;
  document.head.appendChild(style);
  function load(selector,name,cls,ready){
@@ -356,6 +367,7 @@ function installApprovedArtwork(){
    surface.querySelectorAll('img.si-approved-dashboard-art').forEach(old=>old.remove());
    surface.appendChild(img);surface.dataset.siApprovedArt=url;delete surface.dataset.siApprovedArtPending;
    surface.classList.add('si-approved-art-loaded');
+   if(original&&img.getAttribute('src')===url)surface.closest('.app-shortcut')?.classList.add('si-original-tile-ready');
   };
   img.onerror=()=>{if(original&&fallback&&img.getAttribute("src")!==fallback){img.src=fallback;return;}if(surface.dataset.siApprovedArtPending===url)delete surface.dataset.siApprovedArtPending;};
   img.src=url;
@@ -368,7 +380,9 @@ function installApprovedArtwork(){
   }
   for(const tile of document.querySelectorAll('#teacher #homeAppGrid .app-shortcut:not(.empty)')){
    const label=tile.querySelector('.app-shortcut-label')?.textContent?.trim().toUpperCase();
-   const file=activity[label],original=isReview()?originalReviewArt[label]:null;if(!file&&!original)continue;
+   const file=activity[label],original=isReview()?originalReviewArt[label]:null;
+   if(!original)tile.classList.remove('si-original-tile-ready');
+   if(!file&&!original)continue;
    apply(tile.querySelector('.app-shortcut-icon'),'activity_icons',file,original);
   }
  }
