@@ -10,7 +10,7 @@ function init(){
  overlay.style.removeProperty('background-size');
  overlay.style.removeProperty('background-position');
  const skin=document.createElement('style');
- skin.id='si-concept-access-review16';
+ skin.id='si-concept-access-review17';
  skin.textContent=`
  #teacherLoginOverlay#teacherLoginOverlay.si-concept-access:not(.hidden){
    box-sizing:border-box!important;position:fixed!important;inset:0!important;
@@ -68,8 +68,44 @@ function init(){
  #teacherLoginOverlay#teacherLoginOverlay.si-concept-access .teacher-login-error{position:static!important;inset:auto!important;width:100%!important;height:auto!important;color:#ffb8b8!important;font:500 13px/1.4 system-ui!important;overflow-wrap:anywhere!important;}
  #teacherLoginOverlay#teacherLoginOverlay.si-concept-access .teacher-login-error:empty{display:none!important;}
  #teacherLoginOverlay#teacherLoginOverlay.si-concept-access .si-access-chassis{position:absolute;bottom:0;left:0;width:100%;height:12px;object-fit:fill;pointer-events:none;}
- @media(max-width:420px){#teacherLoginOverlay#teacherLoginOverlay.si-concept-access .teacher-login-card.si-pin-mode{padding:16px 14px 21px!important;gap:9px!important;}}
+
+ /* Review 17: use independent illustrated raster surfaces; retain native input controls.
+    The full bridge is cover-cropped, never stretched to match the screen. */
+ #teacherLoginOverlay#teacherLoginOverlay.si-concept-access:not(.hidden){
+   background-image:linear-gradient(#040b1670,#040b16b0),url("/mission-review-art/bridge.webp")!important;
+   background-position:center center!important;background-size:cover!important;background-repeat:no-repeat!important;
+ }
+ #teacherLoginOverlay#teacherLoginOverlay.si-concept-access .teacher-login-card.si-pin-mode{
+   max-width:460px!important;padding:37px 37px 39px!important;gap:9px!important;
+   border:0!important;border-radius:0!important;background:#081b2c!important;background-clip:content-box!important;
+   box-shadow:none!important;isolation:isolate;overflow:visible!important;
+ }
+ #teacherLoginOverlay#teacherLoginOverlay.si-concept-access .teacher-login-card.si-pin-mode::after{
+   content:"";display:block!important;position:absolute!important;inset:0!important;pointer-events:none!important;
+   border:0 solid transparent!important;
+   border-image-source:url("/mission-review-art/chassis.png")!important;
+   border-image-slice:205 150 205 150!important;border-image-width:42px 36px!important;
+   border-image-repeat:stretch!important;z-index:2!important;
+ }
+ #teacherLoginOverlay#teacherLoginOverlay.si-concept-access .si-access-brand{max-width:330px;}
+ #teacherLoginOverlay#teacherLoginOverlay.si-concept-access .si-pin-key,
+ #teacherLoginOverlay#teacherLoginOverlay.si-concept-access .si-pin-launch{
+   background-color:#0a2944!important;background-image:url("/command-deck-raster/action-face.png")!important;
+   background-size:100% 100%!important;background-position:center!important;background-repeat:no-repeat!important;
+   border:0!important;border-radius:5px!important;box-shadow:none!important;color:#f4fcff!important;
+   text-shadow:0 1px 4px #001021!important;
+ }
+ #teacherLoginOverlay#teacherLoginOverlay.si-concept-access .si-pin-key:is(:hover,:focus-visible),
+ #teacherLoginOverlay#teacherLoginOverlay.si-concept-access .si-pin-launch:is(:hover,:focus-visible){filter:brightness(1.24)!important;}
+ #teacherLoginOverlay#teacherLoginOverlay.si-concept-access .si-pin-key:active,
+ #teacherLoginOverlay#teacherLoginOverlay.si-concept-access .si-pin-launch:active{filter:brightness(.85)!important;}
+ #teacherLoginOverlay#teacherLoginOverlay.si-concept-access .si-pin-launch{
+   background-color:#122c40!important;color:#fff4d7!important;min-height:49px!important;
+ }
+ #teacherLoginOverlay#teacherLoginOverlay.si-concept-access .si-access-chassis{display:none!important;}
+ @media(max-width:420px){#teacherLoginOverlay#teacherLoginOverlay.si-concept-access .teacher-login-card.si-pin-mode{padding:30px 29px 32px!important;gap:9px!important;}}
  @media(max-height:600px){#teacherLoginOverlay#teacherLoginOverlay.si-concept-access .teacher-login-card.si-pin-mode{margin:0 auto!important;}}
+ @media(max-width:350px){#teacherLoginOverlay#teacherLoginOverlay.si-concept-access .teacher-login-card.si-pin-mode{padding:30px 25px 32px!important;}#teacherLoginOverlay#teacherLoginOverlay.si-concept-access .si-pin-launch{font-size:13px!important;}}
  `;
  document.head.append(skin);
  const brand=document.createElement('img');brand.className='si-access-brand';brand.alt='SI Mothership — Mission Control';brand.src='/mission-review-art/header-logo.png';
