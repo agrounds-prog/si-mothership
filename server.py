@@ -6620,6 +6620,13 @@ def create_app() -> web.Application:
         "chassis.png": ROOT / "MATCH_PIXEL_REVEAL_Art_Pack_V1" / "implementation" / "shared" / "panels" / "large_ui_panel_frame.png",
         "bridge.webp": ROOT / "assets" / "si-plus-teacher-v1" / "backgrounds" / "si_home_primary_1600x900.webp",
     }
+    # Original concept crops uploaded for the teacher review build.
+    original_review_root = ROOT / "mothership-original-concept-assets" / "mission-review-art" / "original"
+    review_console_art.update({
+        name + ".png": original_review_root / (name + ".png")
+        for name in ("header-logo", "chassis-bottom", "si-plus", "star-wheel", "bingo",
+                     "board", "crew-survey", "cosmic-cards", "signal", "match", "pixel-reveal")
+    })
     async def review_console_asset(request):
         path = review_console_art.get(request.match_info["filename"])
         if path is None or not path.is_file():
