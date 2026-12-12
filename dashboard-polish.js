@@ -5,6 +5,36 @@
 if(window.__siV80DashboardInstalled)return;
 window.__siV80DashboardInstalled=true;
 const $=s=>document.querySelector(s);
+const originalReviewArt={
+ "SI+":"si-plus","STARWHEEL":"star-wheel","STAR WHEEL":"star-wheel","BINGO":"bingo",
+ "BOARD":"board","CREW SURVEY":"crew-survey","COSMIC CARDS":"cosmic-cards",
+ "SKETCH SIGNAL":"signal","SIGNAL":"signal","MATCH":"match","PIXEL REVEAL":"pixel-reveal"
+};
+const reviewArtURL=name=>"/mission-review-art/"+name+".png";
+const isReview=()=>document.body.classList.contains("mission-review-console");
+function installOriginalReviewChrome(){
+ if(!isReview())return;
+ const style=document.createElement("style");
+ style.id="mission-review-original-art-v14";
+ style.textContent=`
+ body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) .topbar.si-v80-topbar .brand.si-original-logo-ready{position:relative!important;display:flex!important;flex:0 1 auto!important;min-width:0!important;max-width:100%!important}
+ body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) .topbar.si-v80-topbar .brand.si-original-logo-ready :is(.brand-mark,.brand-copy){position:absolute!important;opacity:0!important;pointer-events:none!important}
+ body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) .topbar.si-v80-topbar .brand .si-original-header-logo{display:block!important;width:clamp(132px,25vw,380px)!important;max-width:100%!important;height:auto!important;max-height:60px!important;object-fit:contain!important;object-position:left center!important}
+ body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #appShortcutsPanel.si-original-chassis-ready{position:relative!important;padding-bottom:clamp(12px,1.9vw,28px)!important}
+ body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #appShortcutsPanel>.si-original-chassis-bottom{position:absolute!important;left:0!important;bottom:0!important;width:100%!important;height:clamp(10px,1.65vw,23px)!important;object-fit:fill!important;display:block!important;pointer-events:none!important;z-index:1!important}
+ body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .mission-context-title::after{content:"ORIGINAL ART REVIEW 14"!important}
+ `;
+ document.head.appendChild(style);
+ function load(selector,name,cls,ready){
+  const el=$(selector);if(!el)return;
+  const img=new Image();img.alt="";img.decoding="async";img.className=cls;img.setAttribute("aria-hidden","true");
+  img.onload=()=>{if(!el.isConnected)return;el.appendChild(img);el.classList.add(ready)};
+  img.src=reviewArtURL(name);
+ }
+ load(".topbar.si-v80-topbar .brand","header-logo","si-original-header-logo","si-original-logo-ready");
+ load("#teacher #appShortcutsPanel","chassis-bottom","si-original-chassis-bottom","si-original-chassis-ready");
+}
+
 const ICONS={"lobby":"<circle cx=\"24\" cy=\"16\" r=\"6\"/><circle cx=\"12\" cy=\"21\" r=\"4\"/><circle cx=\"36\" cy=\"21\" r=\"4\"/><path d=\"M13 40v-4c0-6 5-9 11-9s11 3 11 9v4z\" fill=\"currentColor\" opacity=\".24\"/><path d=\"M13 40v-4c0-6 5-9 11-9s11 3 11 9v4z\"/><path d=\"M8 29c-3 1-5 4-5 8v2h7M40 29c3 1 5 4 5 8v2h-7\"/>","activities":"<path d=\"m24 4 10 6-10 6-10-6z\" fill=\"currentColor\" opacity=\".5\"/><path d=\"m24 4 10 6-10 6-10-6z\"/><path d=\"m10 17 10 6-10 6L0 23z\" fill=\"currentColor\" opacity=\".3\" transform=\"translate(4 2)\"/><path d=\"m38 19 8 5-8 5-8-5z\" fill=\"currentColor\" opacity=\".55\"/><path d=\"m10 26 10 6-10 6-10-6z\" fill=\"currentColor\" opacity=\".3\"/><path d=\"m24 31 10-6 10 6-10 6z\" fill=\"currentColor\" opacity=\".5\"/><path d=\"m10 26 10 6v8l-10-6zM20 32l-10 6v-4M38 29v9M30 24v7M24 16v9\"/>","agenda":"<rect x=\"11\" y=\"9\" width=\"26\" height=\"34\" rx=\"4\" fill=\"currentColor\" opacity=\".18\"/><rect x=\"11\" y=\"9\" width=\"26\" height=\"34\" rx=\"4\"/><rect x=\"19\" y=\"4\" width=\"10\" height=\"10\" rx=\"2\" fill=\"currentColor\" opacity=\".48\"/><path d=\"M18 23h12M18 29h12M18 35h8\"/>","ready":"<circle cx=\"24\" cy=\"24\" r=\"19\" fill=\"currentColor\" opacity=\".13\"/><circle cx=\"24\" cy=\"24\" r=\"19\"/><path d=\"m14 24 7 7 14-15\" stroke-width=\"5\"/>","hand":"<path d=\"M15 28V15c0-4 6-4 6 0v8-14c0-4 6-4 6 0v14-11c0-4 6-4 6 0v12-6c0-4 6-4 6 0v11c0 12-7 17-18 17-5 0-9-3-12-7L3 30c-2-4 3-7 6-4l6 7z\" fill=\"currentColor\" opacity=\".22\"/><path d=\"M15 28V15c0-4 6-4 6 0v8-14c0-4 6-4 6 0v14-11c0-4 6-4 6 0v12-6c0-4 6-4 6 0v11c0 12-7 17-18 17-5 0-9-3-12-7L3 30c-2-4 3-7 6-4l6 7z\"/>","buzz":"<path d=\"M24 6c-7 0-12 5-12 13v7l-4 7h32l-4-7v-7c0-8-5-13-12-13z\" fill=\"currentColor\" opacity=\".33\"/><path d=\"M24 6c-7 0-12 5-12 13v7l-4 7h32l-4-7v-7c0-8-5-13-12-13zM20 40a4 4 0 0 0 8 0M24 2v4\"/>","help":"<circle cx=\"24\" cy=\"24\" r=\"19\" fill=\"currentColor\" opacity=\".16\"/><circle cx=\"24\" cy=\"24\" r=\"19\"/><circle cx=\"24\" cy=\"24\" r=\"9\"/><path d=\"m10.5 10.5 7 7M30.5 30.5l7 7M37.5 10.5l-7 7M17.5 30.5l-7 7\" stroke-width=\"5\"/>","picture":"<rect x=\"5\" y=\"13\" width=\"38\" height=\"29\" rx=\"6\" fill=\"currentColor\" opacity=\".18\"/><rect x=\"5\" y=\"13\" width=\"38\" height=\"29\" rx=\"6\"/><path d=\"M13 13l4-6h15l4 6\"/><circle cx=\"24\" cy=\"27\" r=\"8\" fill=\"currentColor\" opacity=\".4\"/><circle cx=\"24\" cy=\"27\" r=\"8\"/><path d=\"M38 19h1\"/>","poll":"<rect x=\"6\" y=\"25\" width=\"8\" height=\"16\" rx=\"2\" fill=\"currentColor\" opacity=\".52\"/><rect x=\"20\" y=\"17\" width=\"8\" height=\"24\" rx=\"2\" fill=\"currentColor\" opacity=\".7\"/><rect x=\"34\" y=\"8\" width=\"8\" height=\"33\" rx=\"2\" fill=\"currentColor\" opacity=\".4\"/><path d=\"M4 44h40\" stroke-width=\"2\"/>","end":"<circle cx=\"24\" cy=\"24\" r=\"19\" fill=\"currentColor\" opacity=\".13\"/><path d=\"M24 5v20\" stroke-width=\"5\"/><path d=\"M14 11a18 18 0 1 0 20 0\" stroke-width=\"4.5\"/><path d=\"m18 41 6 3 6-3\" stroke-width=\"1.8\" opacity=\".6\"/>","reset":"<path d=\"M41 21a17 17 0 1 0-3 14\" stroke-width=\"4\"/><path d=\"M40 6v16H24\" stroke-width=\"4\"/><path d=\"M18 23l6 6 9-11\" stroke-width=\"3\" opacity=\".45\"/>"};
 const icons=[
  ['[data-control="lobby"]','lobby','NAVIGATE'],
@@ -217,15 +247,18 @@ function installLibraryArtwork(){
      "COSMIC CARDS":"cosmic_cards","SKETCH SIGNAL":"signal",
      "MATCH":"match","PIXEL REVEAL":"pixel_reveal"
    }[key];
-   if(artName){
+   const original=isReview()?originalReviewArt[key]:null;
+   if(artName||original){
      const photo=new Image();
      photo.alt="";photo.decoding="async";photo.className="si-v88-library-photo";
      photo.onload=()=>{
        if(!icon.isConnected||icon.dataset.siV86Name!==key)return;
+       icon.querySelectorAll(".si-v88-library-photo").forEach(old=>old.remove());
        icon.appendChild(photo);icon.classList.add("si-v88-library-photo-ready");
      };
-     photo.onerror=()=>{}; // the SVG remains visible
-     photo.src="/dashboard-art/activity_icons/"+artName+".png";
+     const fallback=artName?"/dashboard-art/activity_icons/"+artName+".png":null;
+     photo.onerror=()=>{if(original&&fallback&&photo.getAttribute("src")!==fallback)photo.src=fallback;}; // SVG remains visible on final failure
+     photo.src=original?reviewArtURL(original):fallback;
    }
  }
  const render=()=>{
@@ -310,20 +343,22 @@ function installApprovedArtwork(){
  const root='/dashboard-art/';
  const nav={lobby:'lobby',activities:'activities',agenda:'agenda',ready:'ready_check',hand:'raise_hand',buzz:'buzz',help:'ask_for_help',picture:'picture_prompt',poll:'quick_poll'};
  const activity={'SI+':'si_plus','STARWHEEL':'star_wheel','BINGO':'bingo','CREW SURVEY':'crew_survey','COSMIC CARDS':'cosmic_cards','MATCH':'match','PIXEL REVEAL':'pixel_reveal'}; // Board and Sketch Signal retain their function-specific artwork.
- function apply(surface,folder,filename){
-  if(!surface||surface.dataset.siApprovedArt===filename)return;
-  if(surface.dataset.siApprovedArtPending===filename)return;
-  surface.dataset.siApprovedArtPending=filename;
+ function apply(surface,folder,filename,original){ 
+  const fallback=filename?root+folder+'/'+filename+'.png':null;
+  const url=original?reviewArtURL(original):fallback;
+  if(!surface||!url||surface.dataset.siApprovedArt===url)return;
+  if(surface.dataset.siApprovedArtPending===url)return;
+  surface.dataset.siApprovedArtPending=url;
   const img=new Image();img.alt='';img.decoding='async';img.className='si-approved-dashboard-art';
   img.onload=()=>{
    // Ignore stale loads after the classroom rerenders a shortcut tile.
-   if(!surface.isConnected||surface.dataset.siApprovedArtPending!==filename)return;
+   if(!surface.isConnected||surface.dataset.siApprovedArtPending!==url)return;
    surface.querySelectorAll('img.si-approved-dashboard-art').forEach(old=>old.remove());
-   surface.appendChild(img);surface.dataset.siApprovedArt=filename;
+   surface.appendChild(img);surface.dataset.siApprovedArt=url;delete surface.dataset.siApprovedArtPending;
    surface.classList.add('si-approved-art-loaded');
   };
-  img.onerror=()=>{if(surface.dataset.siApprovedArtPending===filename)delete surface.dataset.siApprovedArtPending;};
-  img.src=root+folder+'/'+filename+'.png';
+  img.onerror=()=>{if(original&&fallback&&img.getAttribute("src")!==fallback){img.src=fallback;return;}if(surface.dataset.siApprovedArtPending===url)delete surface.dataset.siApprovedArtPending;};
+  img.src=url;
  }
  function render(){
   for(const [action,file] of Object.entries(nav)){
@@ -333,8 +368,8 @@ function installApprovedArtwork(){
   }
   for(const tile of document.querySelectorAll('#teacher #homeAppGrid .app-shortcut:not(.empty)')){
    const label=tile.querySelector('.app-shortcut-label')?.textContent?.trim().toUpperCase();
-   const file=activity[label];if(!file)continue;
-   apply(tile.querySelector('.app-shortcut-icon'),'activity_icons',file);
+   const file=activity[label],original=isReview()?originalReviewArt[label]:null;if(!file&&!original)continue;
+   apply(tile.querySelector('.app-shortcut-icon'),'activity_icons',file,original);
   }
  }
  render();
@@ -406,7 +441,7 @@ function init(){
  if(!installHeader())return;
  addTheme();tunePanels();installShortcutArtwork();installLibraryArtwork();installApprovedArtwork();
  document.body.classList.add('si-v80-dashboard');
- installAlertStack();installClassroomTools();
+ installOriginalReviewChrome();installAlertStack();installClassroomTools();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
 else init();
