@@ -12,6 +12,49 @@ const originalReviewArt={
 };
 const reviewArtURL=name=>"/mission-review-art/"+name+".png";
 const isReview=()=>document.body.classList.contains("mission-review-console");
+
+/* Review 18: use the existing raster console art as actual module surfaces.
+   Keep every classroom control, state listener, QR code and roster node intact. */
+function installReview18ConsoleArt(){
+ if(!isReview())return;
+ const style=document.createElement("style");
+ style.id="mission-review-18-console-art";
+ style.textContent=`
+ body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .mission-context-title::after{content:"ARTWORK REVIEW 18"!important}
+ body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar{
+   background:linear-gradient(180deg,#07131b33,#07131b80),url('/command-deck-raster/deck-trim.png') center/100% 100% no-repeat!important;
+   border-bottom:1px solid #7195a9!important;
+ }
+ body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #lobbyPanel{
+   background:linear-gradient(180deg,#091923c9 0%,#09192360 40%,#07131d90 100%),url('/command-deck-raster/roster-scanner.png') center bottom/100% 100% no-repeat!important;
+ }
+ body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #lobbyPanel .roster-stage{
+   background:transparent!important;
+ }
+ body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #lobbyPanel .review-crew-telemetry{
+   background:linear-gradient(90deg,#061722eb,#12313cd9)!important;border-color:#6998ac!important;
+ }
+ body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #siV85AlertStack{
+   background:linear-gradient(180deg,#061722a0,#09182255),url('/command-deck-raster/alerts-platform.png') center bottom/100% 100% no-repeat!important;
+ }
+ body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #appShortcutsPanel{
+   background:linear-gradient(180deg,#0a1924e8,#0a19248c),url('/command-deck-raster/deck-trim.png') center bottom/100% 100% no-repeat!important;
+ }
+ body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .single-mission-controls .control .ico.si-approved-art-loaded{
+   position:relative!important;overflow:visible!important;
+ }
+ body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .single-mission-controls .control .ico.si-approved-art-loaded img.si-approved-dashboard-art{
+   display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;opacity:1!important;pointer-events:none!important;z-index:2!important;
+ }
+ body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #lobbyPanel :is(.roster-head,.roster-head-actions) button:focus-visible,
+ body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #siV85AlertStack .review-alert-trigger:focus-visible{
+   outline:2px solid #c5faff!important;outline-offset:2px!important;
+ }
+ `;
+ // Insert after the legacy inline styles so the review marker and raster modules win the cascade.
+ document.body.appendChild(style);
+}
+
 function installOriginalReviewChrome(){
  if(!isReview())return;
  const style=document.createElement("style");
@@ -455,7 +498,7 @@ function init(){
  if(!installHeader())return;
  addTheme();tunePanels();installShortcutArtwork();installLibraryArtwork();installApprovedArtwork();
  document.body.classList.add('si-v80-dashboard');
- installOriginalReviewChrome();installAlertStack();installClassroomTools();
+ installOriginalReviewChrome();installAlertStack();installReview18ConsoleArt();installClassroomTools();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
 else init();
