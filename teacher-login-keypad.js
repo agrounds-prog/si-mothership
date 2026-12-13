@@ -10,7 +10,7 @@ function init(){
  overlay.style.removeProperty('background-size');
  overlay.style.removeProperty('background-position');
  const skin=document.createElement('style');
- skin.id='si-concept-access-review17';
+ skin.id='si-concept-access-review22';
  skin.textContent=`
  #teacherLoginOverlay#teacherLoginOverlay.si-concept-access:not(.hidden){
    box-sizing:border-box!important;position:fixed!important;inset:0!important;
@@ -106,12 +106,52 @@ function init(){
  @media(max-width:420px){#teacherLoginOverlay#teacherLoginOverlay.si-concept-access .teacher-login-card.si-pin-mode{padding:30px 29px 32px!important;gap:9px!important;}}
  @media(max-height:600px){#teacherLoginOverlay#teacherLoginOverlay.si-concept-access .teacher-login-card.si-pin-mode{margin:0 auto!important;}}
  @media(max-width:350px){#teacherLoginOverlay#teacherLoginOverlay.si-concept-access .teacher-login-card.si-pin-mode{padding:30px 25px 32px!important;}#teacherLoginOverlay#teacherLoginOverlay.si-concept-access .si-pin-launch{font-size:13px!important;}}
+
+ /* Review 22: integrated horizontal bridge access station on desktop.
+    Preserve the real keypad, form submission, error and remember checkbox. */
+ #teacherLoginOverlay#teacherLoginOverlay.si-concept-access .si-access-identity{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-width:0;
+ }
+ #teacherLoginOverlay#teacherLoginOverlay.si-concept-access .si-pin-key,
+ #teacherLoginOverlay#teacherLoginOverlay.si-concept-access .si-pin-launch{
+  background:#092941!important;
+  border:7px solid transparent!important;
+  border-image:url("/command-deck-raster/action-face.png") 20 52 20 52 fill stretch!important;
+  border-image-width:8px 12px!important;
+ }
+ @media(min-width:900px) and (min-height:700px){
+  #teacherLoginOverlay#teacherLoginOverlay.si-concept-access:not(.hidden){
+   background-image:linear-gradient(#040b1628,#040b1660),url("/mission-review-art/bridge.webp")!important;
+  }
+  #teacherLoginOverlay#teacherLoginOverlay.si-concept-access .teacher-login-card.si-pin-mode{
+   display:grid!important;grid-template-columns:minmax(0,1fr) minmax(250px,290px)!important;
+   grid-template-rows:auto auto auto!important;align-items:center!important;
+   column-gap:24px!important;row-gap:6px!important;max-width:690px!important;
+   padding:23px 30px!important;background:#071b29e0!important;
+   border:0!important;box-shadow:0 8px 30px #00101b88!important;
+  }
+  #teacherLoginOverlay#teacherLoginOverlay.si-concept-access .teacher-login-card.si-pin-mode::after{
+   border-image-width:22px 25px!important;
+  }
+  #teacherLoginOverlay#teacherLoginOverlay.si-concept-access .si-access-identity{
+   grid-column:1;grid-row:1/3;align-self:stretch;
+   border-right:1px solid #43869a70;padding-right:16px;
+  }
+  #teacherLoginOverlay#teacherLoginOverlay.si-concept-access .si-pin-pad{grid-column:2;grid-row:1;gap:6px!important}
+  #teacherLoginOverlay#teacherLoginOverlay.si-concept-access .si-pin-title{font-size:15px!important}
+  #teacherLoginOverlay#teacherLoginOverlay.si-concept-access .si-pin-dots{height:22px!important}
+  #teacherLoginOverlay#teacherLoginOverlay.si-concept-access .si-pin-grid{grid-template-rows:repeat(4,minmax(44px,auto))!important;gap:4px!important}
+  #teacherLoginOverlay#teacherLoginOverlay.si-concept-access .si-pin-key{min-height:44px!important;font-size:18px!important}
+  #teacherLoginOverlay#teacherLoginOverlay.si-concept-access .si-pin-launch{min-height:44px!important;font-size:12px!important}
+  #teacherLoginOverlay#teacherLoginOverlay.si-concept-access .teacher-login-remember{grid-column:2;grid-row:2;font-size:12px!important;min-height:24px!important}
+  #teacherLoginOverlay#teacherLoginOverlay.si-concept-access .teacher-login-error{grid-column:1/-1;grid-row:3}
+ }
  `;
  document.head.append(skin);
  const brand=document.createElement('img');brand.className='si-access-brand';brand.alt='SI Mothership — Mission Control';brand.src='/mission-review-art/header-logo.png';
  brand.addEventListener('error',()=>{const fallback=document.createElement('div');fallback.className='si-access-brand-fallback';fallback.textContent=brand.alt;brand.replaceWith(fallback)},{once:true});
  const caption=document.createElement('div');caption.className='si-access-caption';caption.textContent='Teacher access terminal';
- form.prepend(brand,caption);
+ const identity=document.createElement("div");identity.className="si-access-identity";identity.append(brand,caption);form.prepend(identity);
  const chassis=document.createElement('img');chassis.className='si-access-chassis';chassis.alt='';chassis.src='/mission-review-art/chassis-bottom.png';chassis.addEventListener('error',()=>chassis.remove(),{once:true});form.append(chassis);
  input.setAttribute('readonly','');input.setAttribute('aria-label','Four digit teacher access PIN');
  const pad=document.createElement('div');pad.className='si-pin-pad';
