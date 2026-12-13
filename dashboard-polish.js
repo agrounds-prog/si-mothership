@@ -15,12 +15,65 @@ const isReview=()=>document.body.classList.contains("mission-review-console");
 
 /* Review 18: use the existing raster console art as actual module surfaces.
    Keep every classroom control, state listener, QR code and roster node intact. */
+
+/* Review 19: reuse the actual illustrated bridge and original wordmark in
+   both the teacher preview and the projector. Keep the old illustration as
+   an independent fallback and never replace the live join elements. */
+function installReview19Welcome(){
+ if(!isReview()||document.body.classList.contains('role-student'))return;
+ const style=document.createElement('style');
+ style.id='mission-review-19-welcome-art';
+ style.textContent=`
+ body.mission-review-console.si-welcome-bridge-ready .concept-welcome-stage::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(90deg,#05132328,#05132305 55%,#05132322),url('/mission-review-art/bridge.webp') center/cover no-repeat;
+ }
+ body.mission-review-console.si-welcome-bridge-ready .concept-welcome-stage{
+  border:0;gap:1%;grid-template-columns:minmax(0,1fr) minmax(110px,32%);
+ }
+ body.mission-review-console.si-welcome-bridge-ready .concept-welcome-stage.concept-classroom-stage{grid-template-columns:1fr}
+ body.mission-review-console.si-welcome-bridge-ready .concept-welcome-copy{
+  position:relative;z-index:1;justify-content:center;gap:clamp(8px,2.5vh,26px);padding:5% 6%;
+ }
+ body.mission-review-console.si-welcome-logo-ready .concept-welcome-copy .concept-wordmark{
+  width:min(100%,430px);aspect-ratio:423/90;min-height:0;
+  background:url('/mission-review-art/header-logo.png') center/contain no-repeat;
+ }
+ body.mission-review-console.si-welcome-logo-ready .concept-welcome-copy .concept-wordmark>span{opacity:0}
+ body.mission-review-console.si-welcome-bridge-ready .concept-welcome-title{
+  letter-spacing:.045em;text-shadow:0 2px 4px #000,0 0 20px #04101d;
+ }
+ body.mission-review-console.si-welcome-bridge-ready .concept-welcome-tag{
+  border:0;background:transparent;color:#b9f3ff;letter-spacing:.2em;padding:0;margin-top:8px;
+ }
+ body.mission-review-console.si-welcome-bridge-ready .concept-join-panel{
+  position:relative;z-index:1;margin-right:8%;padding:5%;clip-path:none;
+  background:#061724e8;border:1px solid #75c9df;border-radius:7px;
+  box-shadow:0 4px 16px #000b;
+ }
+ body.mission-review-console.role-shared.si-welcome-bridge-ready .concept-welcome-stage:not(.concept-classroom-stage){
+  grid-template-columns:minmax(0,1fr) minmax(160px,31%);
+ }
+ body.mission-review-console.role-shared.si-welcome-logo-ready .concept-welcome-copy .concept-wordmark{width:min(88%,680px)}
+ body.mission-review-console.si-welcome-bridge-ready .concept-classroom-stage .concept-welcome-copy{padding:5%}
+ @media(max-width:700px){
+  body.mission-review-console.si-welcome-bridge-ready .concept-welcome-stage:not(.concept-classroom-stage){grid-template-columns:minmax(0,1fr) minmax(88px,38%)}
+  body.mission-review-console.si-welcome-bridge-ready .concept-join-panel{padding:4%;margin-right:4%}
+  body.mission-review-console.si-welcome-bridge-ready .concept-welcome-copy{gap:8px;padding:3%}
+ }
+ `;
+ document.body.appendChild(style);
+ for(const [url,ready] of [['/mission-review-art/bridge.webp','si-welcome-bridge-ready'],[reviewArtURL('header-logo'),'si-welcome-logo-ready']]){
+  const img=new Image();img.onload=()=>document.body.classList.add(ready);img.src=url;
+ }
+}
+
 function installReview18ConsoleArt(){
  if(!isReview())return;
  const style=document.createElement("style");
  style.id="mission-review-18-console-art";
  style.textContent=`
- body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .mission-context-title::after{content:"ARTWORK REVIEW 18"!important}
+ body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .mission-context-title::after{content:"ARTWORK REVIEW 19"!important}
  body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar{
    background:linear-gradient(180deg,#07131b33,#07131b80),url('/command-deck-raster/deck-trim.png') center/100% 100% no-repeat!important;
    border-bottom:1px solid #7195a9!important;
@@ -493,6 +546,7 @@ function installClassroomTools(){
  if(typeof state!=='undefined'&&state.screen==='activities'&&!state.activeApp)renderActivities();
 }
 function init(){
+ installReview19Welcome();
  if(document.body.classList.contains('role-student')||document.body.classList.contains('role-shared'))return;
  if(!$('#teacherControlBar')||!$('#endBtn')||!$('#resetBtn'))return;
  if(!installHeader())return;
