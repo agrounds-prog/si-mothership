@@ -213,6 +213,116 @@ function installReview21Artwork(){
  document.body.appendChild(style);
 }
 
+
+/* Review 22: rebuild the composition as a single cockpit. The existing
+   classroom modules remain mounted with their original IDs and handlers.
+   Desktop uses three instrument stations, a lower command shelf and a dock.
+   Compact windows retain their existing natural scrolling flow. */
+function installReview22Bridge(){
+ if(!isReview())return;
+ const grid=$('#teacher .mission-grid');
+ if(!grid)return;
+ grid.classList.add('si-bridge-rebuild');
+ const scope='body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher';
+ const style=document.createElement('style');
+ style.id='mission-review-22-bridge-layout';
+ style.textContent=`
+ ${scope} #teacherControlBar .mission-context-title::after{content:"ARTWORK REVIEW 22"!important}
+ ${scope} .mission-grid.si-bridge-rebuild{
+   position:relative!important;isolation:isolate;box-sizing:border-box!important;
+   background:linear-gradient(180deg,#06121b33,#05131d90),url('/mission-review-art/bridge.webp') center/cover no-repeat!important;
+   border:12px solid transparent!important;border-image:url('/mission-review-art/chassis.png') 190 135 190 135 stretch!important;
+   padding:10px!important;gap:10px!important;max-width:1780px!important;
+ }
+ ${scope} .mission-grid.si-bridge-rebuild :is(#lobbyPanel,.screen-dock,#siV85AlertStack,#appShortcutsPanel){
+   background-color:#091924!important;border-width:8px!important;
+   margin:0!important;min-width:0!important;min-height:0!important;
+   box-shadow:none!important;
+ }
+ ${scope} .mission-grid.si-bridge-rebuild #lobbyPanel .roster-head,
+ ${scope} .mission-grid.si-bridge-rebuild .screen-dock .screen-dock-head{
+   background:#0b2230!important;border-bottom:1px solid #498da2!important;
+ }
+ ${scope} .mission-grid.si-bridge-rebuild #lobbyPanel .roster-inner{min-height:0!important;height:auto!important}
+ ${scope} .mission-grid.si-bridge-rebuild #lobbyPanel .roster-stage{min-height:0!important;height:auto!important}
+ ${scope} .mission-grid.si-bridge-rebuild #lobbyPanel #avatarLine{min-height:0!important}
+ ${scope} .mission-grid.si-bridge-rebuild #siV85AlertStack{justify-content:flex-start!important;gap:7px!important}
+ ${scope} .mission-grid.si-bridge-rebuild #siV85AlertStack .review-alert-trigger{min-height:48px!important;border-width:5px!important}
+ ${scope} .mission-grid.si-bridge-rebuild #appShortcutsPanel .app-shortcuts-head{padding:2px 8px 5px!important;margin:0 0 4px!important}
+ ${scope} .mission-grid.si-bridge-rebuild #appShortcutsPanel #homeAppGrid{
+   grid-auto-rows:auto!important;align-items:start!important;justify-items:center!important;
+ }
+ ${scope} .mission-grid.si-bridge-rebuild #appShortcutsPanel #homeAppGrid .app-shortcut:not(.empty) .app-shortcut-icon{
+   max-width:88px!important;
+ }
+ ${scope} .mission-grid.si-bridge-rebuild #appShortcutsPanel #homeAppGrid .app-shortcut-label{font-size:12px!important;line-height:1.15!important}
+ ${scope} .mission-grid.si-bridge-rebuild #appShortcutsPanel.si-original-chassis-ready{padding-bottom:14px!important}
+ ${scope} .mission-grid.si-bridge-rebuild #appShortcutsPanel>.si-original-chassis-bottom{height:12px!important}
+ ${scope} .mission-grid.si-bridge-rebuild .screen-dock .mirror-screen{
+   display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
+   aspect-ratio:auto!important;height:auto!important;min-height:0!important;
+   max-height:none!important;margin:0 auto!important;
+ }
+ ${scope} .mission-grid.si-bridge-rebuild .screen-dock #mirrorContent{
+   flex:0 0 auto!important;width:100%!important;aspect-ratio:16/9!important;
+   min-height:0!important;height:auto!important;max-height:none!important;
+ }
+ ${scope} .mission-grid.si-bridge-rebuild .screen-dock .mirror-top,
+ ${scope} .mission-grid.si-bridge-rebuild .screen-dock .mirror-footer{flex:0 0 auto!important}
+ @media(min-width:1220px){
+  ${scope} .workspace{padding:8px 12px 12px!important}
+  ${scope} .mission-grid.si-bridge-rebuild{
+   display:grid!important;grid-template-columns:minmax(204px,.8fr) minmax(460px,2.5fr) minmax(178px,.68fr)!important;
+   grid-template-rows:auto auto auto!important;align-items:start!important;align-content:start!important;
+   min-height:0!important;height:auto!important;
+  }
+  ${scope} .mission-grid.si-bridge-rebuild>.command-deck,
+  ${scope} .mission-grid.si-bridge-rebuild>.right-rail{display:contents!important}
+  ${scope} .mission-grid.si-bridge-rebuild>.command-deck>#lobbyPanel{
+   grid-column:1!important;grid-row:1!important;align-self:start!important;height:auto!important;
+   max-height:clamp(330px,calc(100dvh - 315px),550px)!important;overflow:auto!important;
+   padding:6px!important;
+  }
+  ${scope} .mission-grid.si-bridge-rebuild>.right-rail>.screen-dock{
+   grid-column:2!important;grid-row:1!important;align-self:start!important;
+   grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)!important;
+   grid-template-rows:auto auto!important;align-items:start!important;gap:5px!important;
+   height:auto!important;min-height:0!important;padding:6px!important;
+  }
+  ${scope} .mission-grid.si-bridge-rebuild>.right-rail>#siV85AlertStack{
+   grid-column:3!important;grid-row:1!important;align-self:start!important;height:auto!important;
+   max-height:clamp(330px,calc(100dvh - 315px),550px)!important;overflow:auto!important;padding:7px!important;
+  }
+  ${scope} .mission-grid.si-bridge-rebuild .screen-dock .mirror-screen{
+   grid-column:1/-1!important;grid-row:2!important;align-self:start!important;
+   width:min(100%,calc((100dvh - 340px) * 16 / 9))!important;max-width:100%!important;
+   min-width:0!important;border-width:6px!important;
+  }
+  ${scope} .mission-grid.si-bridge-rebuild>.command-deck>#teacherControlBar{
+   grid-column:1/-1!important;grid-row:2!important;min-height:0!important;height:auto!important;
+   display:flex!important;align-items:center!important;justify-content:space-between!important;
+   gap:8px!important;padding:6px 10px!important;margin:0!important;
+   border:6px solid transparent!important;border-image:url('/mission-review-art/chassis.png') 190 135 190 135 stretch!important;
+   background:#0b1b29e8!important;
+  }
+  ${scope} .mission-grid.si-bridge-rebuild #teacherControlBar .single-mission-controls{
+   flex:1 1 auto!important;justify-content:space-evenly!important;gap:8px!important;
+  }
+  ${scope} .mission-grid.si-bridge-rebuild #teacherControlBar .single-mission-controls>.control:not(.hidden):not([data-control="agenda"]){
+   min-height:48px!important;
+  }
+  ${scope} .mission-grid.si-bridge-rebuild>.command-deck>#dashboardToolsRow{
+   grid-column:1/-1!important;grid-row:3!important;margin:0!important;align-self:start!important;
+  }
+ }
+ @media(max-width:1219px){
+  ${scope} .mission-grid.si-bridge-rebuild{border-width:8px!important;padding:7px!important}
+  ${scope} .mission-grid.si-bridge-rebuild .screen-dock .mirror-screen{width:min(100%,720px)!important;max-width:100%!important}
+ }
+ `;
+ document.body.appendChild(style);
+}
+
 function installOriginalReviewChrome(){
  if(!isReview())return;
  const style=document.createElement("style");
@@ -660,7 +770,7 @@ function init(){
  if(!installHeader())return;
  addTheme();tunePanels();installShortcutArtwork();installLibraryArtwork();installApprovedArtwork();
  document.body.classList.add('si-v80-dashboard');
- installOriginalReviewChrome();installAlertStack();installReview18ConsoleArt();installReview20Finish();installReview21Artwork();installClassroomTools();
+ installOriginalReviewChrome();installAlertStack();installReview18ConsoleArt();installReview20Finish();installReview21Artwork();installReview22Bridge();installClassroomTools();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
 else init();
