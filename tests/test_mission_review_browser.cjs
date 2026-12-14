@@ -77,9 +77,9 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
   const bridgeOrder=await teacher.evaluate(()=>{
    const bounds=s=>document.querySelector(s).getBoundingClientRect();
    const screen=bounds('.screen-dock'),controls=bounds('#teacherControlBar'),dock=bounds('#appShortcutsPanel');
-   return {screenBottom:screen.bottom,controlsTop:controls.top,controlsBottom:controls.bottom,dockTop:dock.top};
+   return {screenTop:screen.top,screenBottom:screen.bottom,controlsTop:controls.top,controlsBottom:controls.bottom,dockTop:dock.top};
   });
-  assert.ok(bridgeOrder.screenBottom<=bridgeOrder.controlsTop+1&&bridgeOrder.controlsBottom<=bridgeOrder.dockTop+1,'Desktop bridge stacks display, controls, then activity dock: '+JSON.stringify(bridgeOrder));
+  assert.ok(bridgeOrder.controlsBottom<=bridgeOrder.screenTop+1&&bridgeOrder.screenBottom<=bridgeOrder.dockTop+1,'Desktop bridge stacks top navigation, display, then activity dock: '+JSON.stringify(bridgeOrder));
 
   for(const asset of ['chassis.png','bridge.webp']){
    const res=await tc.request.get(BASE+'/mission-review-art/'+asset);
