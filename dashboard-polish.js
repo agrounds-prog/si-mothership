@@ -778,24 +778,27 @@ function installReview33ConceptControls(){
   'connect-tablet':'#tabletSecondScreenBtn'
  };
  const body='body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared)';
- const face=body+' :is(#teacher #teacherControlBar .single-mission-controls button.si-r33-ready,.topbar.si-v80-topbar .top-actions button.si-r33-ready,#teacher .screen-dock button.si-r33-ready)';
- const nav=body+' #teacher #teacherControlBar .single-mission-controls button.si-r33-ready';
- const safety=body+' .topbar.si-v80-topbar .top-actions button.si-r33-ready';
- const display=body+' #teacher .screen-dock button.si-r33-ready';
- const style=document.createElement('style');style.id='mission-review-33-concept-controls';
+ // These deliberately specific selectors supersede older ID-based skins.
+ // Keep the native button and its accessible name; only its visual face changes.
+ const nav=body+' #teacher #teacherControlBar#teacherControlBar#teacherControlBar#teacherControlBar .single-mission-controls button.si-r33-ready';
+ const safety=body+' .topbar.si-v80-topbar .top-actions :is(#endBtn#endBtn#endBtn#endBtn#endBtn,#resetBtn).si-r33-ready';
+ const display=body+' #teacher .screen-dock :is(#launchSecondScreenBtn#launchSecondScreenBtn#launchSecondScreenBtn#launchSecondScreenBtn,#tabletSecondScreenBtn).si-r33-ready';
+ const face=':is('+[nav,safety,display].join(',')+')';
+ const style=document.createElement('style');style.id='mission-review-34-concept-controls';
  style.textContent=`
- ${body} #teacher .mission-grid.si-bridge-rebuild #teacherControlBar .mission-context-title::after{content:"ARTWORK REVIEW 33"!important}
+ ${body} #teacher .mission-grid.si-bridge-rebuild #teacherControlBar .mission-context-title::after{content:"ARTWORK REVIEW 34"!important}
  ${body} img.si-r33-face{display:none!important}
  @media(min-width:1220px) and (forced-colors:none){
   ${face}{
    position:relative!important;isolation:isolate!important;box-sizing:border-box!important;
-   background:none!important;background-image:none!important;border:0!important;border-image:none!important;
-   border-radius:12px!important;box-shadow:none!important;clip-path:none!important;overflow:visible!important;
+   display:grid!important;place-items:center!important;
+   background:transparent!important;background-image:none!important;border:0!important;border-image:none!important;
+   border-radius:0!important;box-shadow:none!important;clip-path:none!important;overflow:visible!important;
    color:transparent!important;text-shadow:none!important;filter:none!important;
-   padding:0!important;transform:none!important;cursor:pointer;
+   padding:0!important;gap:0!important;transform:none!important;cursor:pointer;
   }
   ${face}::before,${face}::after{content:none!important;display:none!important}
-  ${face}>:not(.si-r33-face){color:transparent!important;text-shadow:none!important;opacity:0!important;pointer-events:none!important}
+  ${face}>:not(.si-r33-face){display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
   ${face} img.si-r33-face{
    display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
    max-width:none!important;max-height:none!important;object-fit:contain!important;object-position:center!important;
@@ -803,9 +806,9 @@ function installReview33ConceptControls(){
    z-index:5!important;pointer-events:none!important;filter:drop-shadow(0 3px 4px #0008)!important;
    transition:filter .14s ease,transform .14s ease;
   }
-  ${nav}{flex:0 1 clamp(120px,11vw,174px)!important;width:clamp(120px,11vw,174px)!important;height:88px!important;min-height:82px!important;max-height:88px!important;min-width:0!important;max-width:174px!important}
-  ${safety}{flex:0 0 auto!important;width:clamp(108px,8.3vw,137px)!important;height:63px!important;min-height:60px!important;max-height:63px!important;min-width:0!important}
-  ${display}{width:100%!important;max-width:100%!important;min-width:0!important;height:48px!important;min-height:44px!important;max-height:48px!important}
+  ${nav}{flex:0 1 clamp(120px,11vw,174px)!important;width:clamp(120px,11vw,174px)!important;height:72px!important;min-height:72px!important;max-height:72px!important;min-width:0!important;max-width:174px!important}
+  ${safety}{flex:0 0 auto!important;width:clamp(102px,8vw,132px)!important;height:52px!important;min-height:52px!important;max-height:52px!important;min-width:0!important}
+  ${display}{width:100%!important;max-width:100%!important;min-width:0!important;height:44px!important;min-height:44px!important;max-height:44px!important;font-size:0!important}
   ${face}:is(.active,[aria-expanded="true"],[aria-pressed="true"]) img.si-r33-face{filter:brightness(1.12) drop-shadow(0 0 6px #70e7ffb0)!important}
   ${face}:hover img.si-r33-face{filter:brightness(1.12) drop-shadow(0 2px 5px #69d8ef65)!important}
   ${face}:active img.si-r33-face{transform:scale(.97)}
@@ -815,17 +818,34 @@ function installReview33ConceptControls(){
  }
  `;
  document.body.appendChild(style);
- for(const [key,selector] of Object.entries(selectors)){
-  const button=$(selector);if(!button)continue;
-  const img=new Image();img.className='si-r33-face';img.alt='';img.setAttribute('aria-hidden','true');img.decoding='async';
-  img.onload=()=>{
-   if(!button.isConnected)return;
-   const label=(button.querySelector('b')?.textContent||button.textContent||'').trim().replace(/^[↗▦]\s*/, '');
-   if(!button.hasAttribute('aria-label')&&label)button.setAttribute('aria-label',label);
-   button.appendChild(img);button.dataset.siR33Art=key;button.classList.add('si-r33-ready');
-  };
-  img.src=art[key];
+ // Student Controls is inserted by a separate initialization path. Reconcile
+ // all eight live controls after DOM changes, including a replaced trigger.
+ const pending=new WeakSet();
+ function paint(){
+  for(const [key,selector] of Object.entries(selectors)){
+   const button=$(selector);if(!button||pending.has(button))continue;
+   const existing=button.querySelector('img.si-r33-face');
+   if(existing&&existing.complete&&existing.naturalWidth>0){button.classList.add('si-r33-ready');continue}
+   button.classList.remove('si-r33-ready');
+   pending.add(button);
+   const img=new Image();img.className='si-r33-face';img.alt='';img.setAttribute('aria-hidden','true');img.decoding='async';
+   img.onload=()=>{
+    pending.delete(button);
+    if(!button.isConnected)return;
+    const label=(button.querySelector('b')?.textContent||button.textContent||'').trim().replace(/^[↗▦]\s*/, '');
+    if(!button.hasAttribute('aria-label')&&label)button.setAttribute('aria-label',label);
+    button.querySelectorAll('img.si-r33-face').forEach(old=>old.remove());
+    button.appendChild(img);button.dataset.siR33Art=key;button.classList.add('si-r33-ready');
+   };
+   img.onerror=()=>pending.delete(button);
+   img.src=art[key];
+  }
  }
+ let frame=0;
+ const schedule=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint()})};
+ const observer=new MutationObserver(schedule);
+ for(const root of [$('#teacherControlBar'),$('.topbar'),$('.screen-dock')].filter(Boolean))observer.observe(root,{childList:true,subtree:true});
+ paint();
 }
 
 function installReview28ActivityArt(){
