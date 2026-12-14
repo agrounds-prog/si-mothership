@@ -216,7 +216,7 @@ function installReview21Artwork(){
 
 /* Review 22: rebuild the composition as a single cockpit. The existing
    classroom modules remain mounted with their original IDs and handlers.
-   Desktop uses three instrument stations, a lower command shelf and a dock.
+   Desktop uses an upper command shelf, three instrument stations and a lower activity dock.
    Compact windows retain their existing natural scrolling flow. */
 function installReview22Bridge(){
  if(!isReview())return;
@@ -279,18 +279,18 @@ function installReview22Bridge(){
   ${scope} .mission-grid.si-bridge-rebuild>.command-deck,
   ${scope} .mission-grid.si-bridge-rebuild>.right-rail{display:contents!important}
   ${scope} .mission-grid.si-bridge-rebuild>.command-deck>#lobbyPanel{
-   grid-column:1!important;grid-row:1!important;align-self:start!important;height:auto!important;
+   grid-column:1!important;grid-row:2!important;align-self:start!important;height:auto!important;
    max-height:clamp(330px,calc(100dvh - 315px),550px)!important;overflow:auto!important;
    padding:6px!important;
   }
   ${scope} .mission-grid.si-bridge-rebuild>.right-rail>.screen-dock{
-   grid-column:2!important;grid-row:1!important;align-self:start!important;
+   grid-column:2!important;grid-row:2!important;align-self:start!important;
    grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)!important;
    grid-template-rows:auto auto!important;align-items:start!important;gap:5px!important;
    height:auto!important;min-height:0!important;padding:6px!important;
   }
   ${scope} .mission-grid.si-bridge-rebuild>.right-rail>#siV85AlertStack{
-   grid-column:3!important;grid-row:1!important;align-self:start!important;height:auto!important;
+   grid-column:3!important;grid-row:2!important;align-self:start!important;height:auto!important;
    max-height:clamp(330px,calc(100dvh - 315px),550px)!important;overflow:auto!important;padding:7px!important;
   }
   ${scope} .mission-grid.si-bridge-rebuild .screen-dock .mirror-screen{
@@ -299,7 +299,7 @@ function installReview22Bridge(){
    min-width:0!important;border-width:6px!important;
   }
   ${scope} .mission-grid.si-bridge-rebuild>.command-deck>#teacherControlBar{
-   grid-column:1/-1!important;grid-row:2!important;min-height:0!important;height:auto!important;
+   grid-column:1/-1!important;grid-row:1!important;min-height:0!important;height:auto!important;
    display:flex!important;align-items:center!important;justify-content:space-between!important;
    gap:8px!important;padding:6px 10px!important;margin:0!important;
    border:6px solid transparent!important;border-image:url('/mission-review-art/chassis.png') 190 135 190 135 stretch!important;
@@ -669,7 +669,7 @@ function installReview29Finish(){
  const deck=base+' .mission-grid.si-bridge-rebuild';
  const style=document.createElement('style');style.id='mission-review-29-finish';
  style.textContent=`
- ${deck} #teacherControlBar .mission-context-title::after{content:"ARTWORK REVIEW 29"!important}
+ ${deck} #teacherControlBar .mission-context-title::after{content:"ARTWORK REVIEW 30"!important}
  ${deck} #appShortcutsPanel{
   background:linear-gradient(#091a26ed,#091a26ed),url('/command-deck-raster/deck-trim.png') center/100% 100% no-repeat!important;
  }
