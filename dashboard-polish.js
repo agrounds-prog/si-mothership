@@ -590,6 +590,73 @@ function installReview26CockpitIllustration(){
  window.addEventListener('resize',schedule,{passive:true});schedule();
 }
 
+
+/* Review 27: restore the supplied raster artwork on live controls, without
+   changing their labels, handlers or measured layout. */
+function installReview27Art(){
+ if(!isReview())return;
+ const scope='body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher .mission-grid.si-bridge-rebuild';
+ const style=document.createElement('style');style.id='mission-review-27-raster';
+ style.textContent=`
+ ${scope} #teacherControlBar .mission-context-title::after{content:"ARTWORK REVIEW 27"!important}
+ ${scope} #teacherControlBar .single-mission-controls .control .ico.si-r27-image,
+ ${scope} #siV85AlertStack .review-alert-trigger .review-signal-art.si-r27-image{
+  position:relative!important;background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important;
+ }
+ ${scope} #teacherControlBar .single-mission-controls .control .ico.si-r27-image> :not(.si-r27-raster),
+ ${scope} #siV85AlertStack .review-alert-trigger .review-signal-art.si-r27-image> :not(.si-r27-raster){display:none!important}
+ ${scope} #teacherControlBar .single-mission-controls .control .ico.si-r27-image::before,
+ ${scope} #teacherControlBar .single-mission-controls .control .ico.si-r27-image::after,
+ ${scope} #siV85AlertStack .review-alert-trigger .review-signal-art.si-r27-image::before,
+ ${scope} #siV85AlertStack .review-alert-trigger .review-signal-art.si-r27-image::after{content:none!important}
+ ${scope} .si-r27-raster{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;max-width:none!important;max-height:none!important;opacity:1!important;visibility:visible!important;pointer-events:none!important}
+ @media(min-width:1220px){
+  ${scope} #lobbyPanel{background:linear-gradient(180deg,#091923a0,#09192370),url('/command-deck-raster/roster-scanner.png') center/100% 100% no-repeat!important}
+  ${scope} #siV85AlertStack{background:linear-gradient(180deg,#06172288,#09182255),url('/command-deck-raster/alerts-platform.png') center/100% 100% no-repeat!important}
+  ${scope} #teacherControlBar,${scope} #appShortcutsPanel{background:linear-gradient(180deg,#07131b40,#07131b60),url('/command-deck-raster/deck-trim.png') center/100% 100% no-repeat!important}
+  ${scope} .screen-dock>.si-r26-bay{display:none!important}
+  ${scope} .screen-dock{background:linear-gradient(90deg,#07192420,#07172280 30%,#07172280 70%,#07192420),url('/mission-review-art/bridge.webp') center/cover no-repeat!important}
+ }
+ `;
+ document.body.appendChild(style);
+ function apply(el,key){
+  if(!el||el.dataset.siR27Pending)return;
+  el.dataset.siR27Pending=key;
+  const img=new Image();img.className='si-r27-raster';img.alt='';img.decoding='async';
+  img.onload=()=>{if(el.isConnected){el.appendChild(img);el.classList.add('si-r27-image')}};
+  img.onerror=()=>{delete el.dataset.siR27Pending};
+  img.src='/dashboard-art/navigation_icons/'+key+'.png';
+ }
+ const controls=[['[data-control="lobby"]','lobby'],['[data-control="activities"]','activities'],['#siQuickPollHomeBtn','quick_poll'],['[data-control="ready"]','ready_check'],['[data-control="agenda"]','agenda'],['[data-toggle="buzz"]','buzz'],['[data-toggle="help"]','ask_for_help'],['[data-toggle="picture"]','picture_prompt'],['[data-toggle="hand"]','raise_hand']];
+ controls.forEach(([selector,key])=>apply($('#teacherControlBar '+selector+' .ico'),key));
+ const alerts={buzzPanel:'buzz',photoInboxPanel:'picture_prompt',helpInboxPanel:'ask_for_help'};
+ Object.entries(alerts).forEach(([id,key])=>apply($('#siV85AlertStack .review-alert-trigger[aria-controls="'+id+'"] .review-signal-art'),key));
+}
+
+/* The projector uses a real two-column layout. Constrain intrinsic content
+   including the dynamic URL to its grid cell and retain the live QR. */
+function installReview27ProjectorFit(){
+ if(!isReview()||!document.body.classList.contains('role-shared'))return;
+ const style=document.createElement('style');style.id='mission-review-27-projector';
+ style.textContent=`
+ body.mission-review-console.role-shared.si-welcome-bridge-ready .concept-welcome-stage:not(.concept-classroom-stage){
+  box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,34%)!important;gap:2%!important;padding-inline:3%!important;
+ }
+ body.mission-review-console.role-shared.si-welcome-bridge-ready .concept-welcome-stage:not(.concept-classroom-stage)>*{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+ body.mission-review-console.role-shared.si-welcome-bridge-ready .concept-join-panel{
+  box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:clamp(8px,1.5vw,24px)!important;
+  overflow-wrap:anywhere!important;
+ }
+ body.mission-review-console.role-shared.si-welcome-bridge-ready .concept-join-panel *{
+  min-width:0!important;max-width:100%!important;box-sizing:border-box!important;overflow-wrap:anywhere!important;
+ }
+ body.mission-review-console.role-shared.si-welcome-bridge-ready .concept-join-panel :is(h1,h2,h3,p,a,span){white-space:normal!important}
+ body.mission-review-console.role-shared.si-welcome-bridge-ready .concept-join-panel :is(img,canvas,svg){object-fit:contain!important;max-width:100%!important}
+ `;
+ document.body.appendChild(style);
+}
+
 function installOriginalReviewChrome(){
  if(!isReview())return;
  const style=document.createElement("style");
@@ -1031,13 +1098,13 @@ function installClassroomTools(){
  if(typeof state!=='undefined'&&state.screen==='activities'&&!state.activeApp)renderActivities();
 }
 function init(){
- installReview19Welcome();
+ installReview19Welcome();installReview27ProjectorFit();
  if(document.body.classList.contains('role-student')||document.body.classList.contains('role-shared'))return;
  if(!$('#teacherControlBar')||!$('#endBtn')||!$('#resetBtn'))return;
  if(!installHeader())return;
  addTheme();tunePanels();installShortcutArtwork();installLibraryArtwork();installApprovedArtwork();
  document.body.classList.add('si-v80-dashboard');
- installOriginalReviewChrome();installAlertStack();installReview18ConsoleArt();installReview20Finish();installReview21Artwork();installReview22Bridge();installReview25InstrumentDeck();installReview26CockpitIllustration();installClassroomTools();
+ installOriginalReviewChrome();installAlertStack();installReview18ConsoleArt();installReview20Finish();installReview21Artwork();installReview22Bridge();installReview25InstrumentDeck();installReview26CockpitIllustration();installReview27Art();installClassroomTools();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
 else init();
