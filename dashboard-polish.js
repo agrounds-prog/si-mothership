@@ -669,7 +669,17 @@ function installReview29Finish(){
  const deck=base+' .mission-grid.si-bridge-rebuild';
  const style=document.createElement('style');style.id='mission-review-29-finish';
  style.textContent=`
- ${deck} #teacherControlBar .mission-context-title::after{content:"ARTWORK REVIEW 30"!important}
+ ${deck} #teacherControlBar .mission-context-title::after{content:"ARTWORK REVIEW 31"!important}
+ @media(min-width:1220px){
+ ${base} #siV85AlertStack > .review-alert-content.review-open{
+  inset:var(--si-review-menu-top,180px) 16px auto auto!important;
+  max-height:calc(100dvh - var(--si-review-menu-top,180px) - 16px)!important;
+ }
+ ${base} #reviewStudentControlsPanel{
+  top:var(--si-review-menu-top,180px)!important;
+  max-height:calc(100dvh - var(--si-review-menu-top,180px) - 16px)!important;
+ }
+ }
  ${deck} #appShortcutsPanel{
   background:linear-gradient(#091a26ed,#091a26ed),url('/command-deck-raster/deck-trim.png') center/100% 100% no-repeat!important;
  }
@@ -695,6 +705,20 @@ function installReview29Finish(){
  }
  `;
  document.body.appendChild(style);
+ const bar=$('#teacherControlBar');
+ if(bar){
+  const measure=()=>{
+   const bottom=bar.getBoundingClientRect().bottom;
+   const top=Math.max(12,Math.min(innerHeight-160,Math.ceil(bottom+8)));
+   document.documentElement.style.setProperty('--si-review-menu-top',top+'px');
+  };
+  let frame=0;
+  const schedule=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;measure()})};
+  new ResizeObserver(schedule).observe(bar);
+  window.addEventListener('resize',schedule,{passive:true});
+  window.addEventListener('scroll',schedule,{passive:true,capture:true});
+  measure();
+ }
 }
 
 function installReview28ActivityArt(){
