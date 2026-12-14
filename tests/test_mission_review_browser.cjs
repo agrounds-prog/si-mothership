@@ -64,6 +64,11 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
      const el=document.querySelector(selector),label=el?.querySelector('b'),icon=el?.querySelector('.ico')||el?.querySelector('span:first-child');
      if(!el||!label||!icon)return {selector,ok:false,reason:'missing button, label or icon'};
      const r=el.getBoundingClientRect(),l=label.getBoundingClientRect(),i=icon.getBoundingClientRect(),c=getComputedStyle(label);
+     const art=el.querySelector('img.si-r33-face');
+     if(innerWidth>=1220&&el.classList.contains('si-r33-ready')){
+      const ar=art?.getBoundingClientRect();
+      return {selector,text:label.textContent,ok:!!ar&&art.complete&&art.naturalWidth>0&&getComputedStyle(art).display!=='none'&&getComputedStyle(art).opacity==='1'&&!!el.getAttribute('aria-label')&&r.height>=44&&ar.width>0&&ar.height>0&&r.left>=-1&&r.right<=innerWidth+1};
+     }
      return {selector,text:label.textContent,ok:r.width>0&&r.height>=44&&l.width>0&&l.height>0&&parseFloat(c.fontSize)>=14&&c.visibility==='visible'&&c.opacity==='1'&&l.left>=r.left-1&&l.right<=r.right+1&&l.top>=r.top-1&&l.bottom<=r.bottom+1&&i.width>=30&&i.height>=30&&r.left>=-1&&r.right<=innerWidth+1};
     });
     const status=document.querySelector('#teacherControlBar .students-see'),statusStyle=status&&getComputedStyle(status);
@@ -97,17 +102,19 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
   const displayBounds=await teacher.evaluate(()=>['.screen-dock-head','#launchSecondScreenBtn','#tabletSecondScreenBtn'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right}}));
   assert.ok(displayBounds[0].right<=displayBounds[1].left+1&&displayBounds[1].right<=displayBounds[2].left+1,'Shared display toolbar controls do not overlap');
 
-  const displayArt=await teacher.evaluate(()=>['#launchSecondScreenBtn','#tabletSecondScreenBtn'].map(s=>{const e=document.querySelector(s);return {art:getComputedStyle(e).backgroundImage,height:e.getBoundingClientRect().height}}));
-  assert.ok(displayArt.every(x=>x.art.includes('data:image/svg+xml')&&x.height>=40),'Both shared display controls render illustrated artwork');
-  assert.notEqual(displayArt[0].art,displayArt[1].art,'Shared display actions have distinct artwork');
-
-  const commandArt=await teacher.evaluate(()=>{
-   const selectors=['#teacherControlBar [data-control="lobby"]','#teacherControlBar [data-control="activities"]','#reviewStudentControls','#siQuickPollHomeBtn','#endBtn','#resetBtn'];
-   return selectors.map(s=>{const el=document.querySelector(s),icon=el?.querySelector('.ico')||el?.querySelector('span:first-child');return {plate:getComputedStyle(el).backgroundImage,art:getComputedStyle(icon).backgroundImage,width:icon.getBoundingClientRect().width}});
-  });
-  assert.ok(commandArt.every(x=>x.plate.includes('data:image/svg+xml')&&x.art.includes('data:image/svg+xml')&&x.width>=34),'All six illustrated controls rendered');
-  assert.equal(new Set(commandArt.map(x=>x.plate)).size,6,'Each control has its own plate artwork');
-  assert.equal(new Set(commandArt.map(x=>x.art)).size,6,'Each control has its own symbol artwork');
+  // The original concept-art WebP faces must load and be visibly rendered.
+  const artSelectors=['#teacherControlBar [data-control="lobby"]','#teacherControlBar [data-control="activities"]','#reviewStudentControls','#siQuickPollHomeBtn','#endBtn','#resetBtn','#launchSecondScreenBtn','#tabletSecondScreenBtn'];
+  await teacher.waitForFunction(selectors=>selectors.every(s=>{
+   const b=document.querySelector(s),im=b?.querySelector('img.si-r33-face');
+   return b?.classList.contains('si-r33-ready')&&im?.complete&&im.naturalWidth>0;
+  }),artSelectors);
+  const conceptArt=await teacher.evaluate(selectors=>selectors.map(s=>{
+   const b=document.querySelector(s),im=b.querySelector('img.si-r33-face'),br=b.getBoundingClientRect(),ir=im.getBoundingClientRect(),st=getComputedStyle(im);
+   return {selector:s,key:b.dataset.siR33Art,src:im.src,label:b.getAttribute('aria-label'),ok:im.src.startsWith('data:image/webp;base64,')&&im.naturalWidth>=150&&im.naturalHeight>=70&&st.display!=='none'&&st.visibility==='visible'&&st.opacity==='1'&&st.pointerEvents==='none'&&br.height>=44&&ir.width>0&&ir.height>0&&ir.left>=br.left-1&&ir.right<=br.right+1&&ir.top>=br.top-1&&ir.bottom<=br.bottom+1&&!!b.getAttribute('aria-label')};
+  }),artSelectors);
+  assert.ok(conceptArt.every(x=>x.ok),'All eight actual concept faces render inside accessible live buttons: '+JSON.stringify(conceptArt.map(({src,...rest})=>rest)));
+  assert.equal(new Set(conceptArt.map(x=>x.src)).size,8,'Each button has its own original artwork');
+  assert.equal(new Set(conceptArt.map(x=>x.key)).size,8,'Eight distinct concept control identities');
   await teacher.locator('#teacherControlBar').screenshot({path:shots+'/distinct-command-controls.png'});
   const scenarioArt=await tc.request.get(BASE+'/activity-library-v3-art/scenario-builder.svg');
   assert.equal(scenarioArt.status(),200,'Scenario Builder artwork loads');
@@ -117,6 +124,10 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
    const boxes=[...document.querySelectorAll('#teacherControlBar .single-mission-controls .control')].filter(b=>b.getClientRects().length);
    return boxes.map(b=>{const label=b.querySelector('.copy b');if(!label)return null;
      const br=b.getBoundingClientRect(),lr=label.getBoundingClientRect();
+     if(innerWidth>=1220&&b.classList.contains('si-r33-ready')){
+      const im=b.querySelector('img.si-r33-face'),ir=im?.getBoundingClientRect();
+      return {label:label.textContent,inside:!!ir&&!!b.getAttribute('aria-label')&&ir.width>0&&ir.height>0&&ir.left>=br.left-1&&ir.right<=br.right+1&&ir.top>=br.top-1&&ir.bottom<=br.bottom+1};
+     }
      return {label:label.textContent,inside:lr.width>0&&lr.height>0&&lr.left>=br.left-1&&lr.right<=br.right+1&&lr.top>=br.top-1&&lr.bottom<=br.bottom+1};
    }).filter(Boolean);
   });
@@ -175,6 +186,7 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
 
   await teacher.setViewportSize({width:760,height:820});
   await checkCommandStrip(760);
+  assert.ok(await teacher.locator('img.si-r33-face').evaluateAll(images=>images.every(im=>getComputedStyle(im).display==='none')),'Compact layout retains native accessible text controls');
   await teacher.screenshot({path:shots+'/teacher-command-760.png',fullPage:true});
   await trigger.click();await panel.waitFor();
   const bounds=await panel.boundingBox();
