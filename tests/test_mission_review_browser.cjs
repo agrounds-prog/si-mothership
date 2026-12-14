@@ -115,6 +115,19 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
   assert.ok(conceptArt.every(x=>x.ok),'All eight actual concept faces render inside accessible live buttons: '+JSON.stringify(conceptArt.map(({src,...rest})=>rest)));
   assert.equal(new Set(conceptArt.map(x=>x.src)).size,8,'Each button has its own original artwork');
   assert.equal(new Set(conceptArt.map(x=>x.key)).size,8,'Eight distinct concept control identities');
+  // A loaded image is insufficient: no legacy plate, glyph, label, or
+  // pseudo-element may remain painted behind the approved concept art.
+  const replacement=await teacher.evaluate(selectors=>selectors.map(s=>{
+   const b=document.querySelector(s),im=b.querySelector('img.si-r33-face'),st=getComputedStyle(b);
+   const children=[...b.children].filter(e=>e!==im).map(e=>({tag:e.tagName,display:getComputedStyle(e).display,visibility:getComputedStyle(e).visibility}));
+   const pseudo=['::before','::after'].map(p=>{const c=getComputedStyle(b,p);return c.content==='none'||c.display==='none'});
+   return {selector:s,background:st.backgroundImage,border:st.borderTopWidth,children,pseudo,ok:st.backgroundImage==='none'&&st.borderTopWidth==='0px'&&st.boxShadow==='none'&&children.every(e=>e.display==='none')&&pseudo.every(Boolean)&&getComputedStyle(im).display==='block'};
+  }),artSelectors);
+  assert.ok(replacement.every(x=>x.ok),'All eight concept faces replace rather than overlay legacy artwork: '+JSON.stringify(replacement));
+  await trigger.click();await panel.waitFor();
+  assert.ok(await trigger.locator('img.si-r33-face').evaluate(e=>e.complete&&e.naturalWidth>0&&getComputedStyle(e).visibility==='visible'),'Student Controls artwork survives opening its drawer');
+  await teacher.keyboard.press('Escape');
+
   await teacher.locator('#teacherControlBar').screenshot({path:shots+'/distinct-command-controls.png'});
   const scenarioArt=await tc.request.get(BASE+'/activity-library-v3-art/scenario-builder.svg');
   assert.equal(scenarioArt.status(),200,'Scenario Builder artwork loads');
