@@ -628,7 +628,7 @@ function installReview27Art(){
   img.src='/dashboard-art/navigation_icons/'+key+'.png';
  }
  const controls=[['[data-control="lobby"]','lobby'],['[data-control="activities"]','activities'],['#siQuickPollHomeBtn','quick_poll'],['[data-control="ready"]','ready_check'],['[data-control="agenda"]','agenda'],['[data-toggle="buzz"]','buzz'],['[data-toggle="help"]','ask_for_help'],['[data-toggle="picture"]','picture_prompt'],['[data-toggle="hand"]','raise_hand']];
- controls.forEach(([selector,key])=>apply($('#teacherControlBar '+selector+' .ico'),key));
+ controls.forEach(([selector,key])=>{if(key!=='lobby'&&key!=='activities')apply($('#teacherControlBar '+selector+' .ico'),key)});
  const alerts={buzzPanel:'buzz',photoInboxPanel:'picture_prompt',helpInboxPanel:'ask_for_help'};
  Object.entries(alerts).forEach(([id,key])=>apply($('#siV85AlertStack .review-alert-trigger[aria-controls="'+id+'"] .review-signal-art'),key));
 }
@@ -660,6 +660,43 @@ function installReview27ProjectorFit(){
 
 /* Review 28: one real raster illustration per activity, shared by all
    teacher library surfaces. Keep old artwork until the new image loads. */
+
+/* Review 29: consolidate the raster art cascade and keep native navigation
+   artwork visible where the replacement obscured the icon. */
+function installReview29Finish(){
+ if(!isReview())return;
+ const base='body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher';
+ const deck=base+' .mission-grid.si-bridge-rebuild';
+ const style=document.createElement('style');style.id='mission-review-29-finish';
+ style.textContent=`
+ ${deck} #teacherControlBar .mission-context-title::after{content:"ARTWORK REVIEW 29"!important}
+ ${deck} #appShortcutsPanel{
+  background:linear-gradient(#091a26ed,#091a26ed),url('/command-deck-raster/deck-trim.png') center/100% 100% no-repeat!important;
+ }
+ ${deck} #appShortcutsPanel #homeAppGrid .app-shortcut:not(.empty){
+  background:none!important;border:0!important;box-shadow:none!important;
+ }
+ ${deck} #appShortcutsPanel #homeAppGrid .app-shortcut:not(.empty)::before,
+ ${deck} #appShortcutsPanel #homeAppGrid .app-shortcut:not(.empty)::after{content:none!important;display:none!important}
+ ${deck} #appShortcutsPanel #homeAppGrid .app-shortcut:not(.empty) .app-shortcut-icon.si-r28-art-ready,
+ ${base} #activitiesPanel.si-v86-library .activity-catalog-grid .real-app-card .act-icon.si-r28-art-ready{
+  background:none!important;border:0!important;box-shadow:none!important;clip-path:none!important;overflow:hidden!important;
+ }
+ ${deck} #appShortcutsPanel #homeAppGrid .app-shortcut:not(.empty) .app-shortcut-icon.si-r28-art-ready> :not(img.si-r28-image),
+ ${base} #activitiesPanel.si-v86-library .activity-catalog-grid .real-app-card .act-icon.si-r28-art-ready> :not(img.si-r28-image),
+ ${base} #activitiesPanel :is(.act-icon,.recent-app-icon,.preset-card-icon,.shortcut-manage-icon).si-review-original-photo.si-r28-art-ready> :not(img.si-r28-image){display:none!important}
+ ${deck} #appShortcutsPanel #homeAppGrid .app-shortcut:not(.empty) .app-shortcut-icon.si-r28-art-ready>img.si-r28-image,
+ ${base} #activitiesPanel.si-v86-library .activity-catalog-grid .real-app-card .act-icon.si-r28-art-ready>img.si-r28-image,
+ ${base} #activitiesPanel :is(.act-icon,.recent-app-icon,.preset-card-icon,.shortcut-manage-icon).si-review-original-photo.si-r28-art-ready>img.si-r28-image{
+  display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;opacity:1!important;visibility:visible!important;
+ }
+ @media(min-width:1220px){
+ ${deck} #appShortcutsPanel #homeAppGrid .app-shortcut:not(.empty) .app-shortcut-icon.si-r28-art-ready{width:66px!important;height:60px!important;max-width:66px!important;max-height:60px!important;aspect-ratio:auto!important}
+ }
+ `;
+ document.body.appendChild(style);
+}
+
 function installReview28ActivityArt(){
  if(!isReview())return;
  const base='body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher';
@@ -1175,7 +1212,7 @@ function init(){
  if(!installHeader())return;
  addTheme();tunePanels();installShortcutArtwork();installLibraryArtwork();installApprovedArtwork();
  document.body.classList.add('si-v80-dashboard');
- installOriginalReviewChrome();installAlertStack();installReview18ConsoleArt();installReview20Finish();installReview21Artwork();installReview22Bridge();installReview25InstrumentDeck();installReview26CockpitIllustration();installReview27Art();installReview28ActivityArt();installClassroomTools();
+ installOriginalReviewChrome();installAlertStack();installReview18ConsoleArt();installReview20Finish();installReview21Artwork();installReview22Bridge();installReview25InstrumentDeck();installReview26CockpitIllustration();installReview27Art();installReview28ActivityArt();installReview29Finish();installClassroomTools();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
 else init();
