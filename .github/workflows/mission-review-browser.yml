@@ -7,6 +7,8 @@ on:
       - server.py
       - dashboard-polish.js
       - student-companion.js
+      - teacher-login-keypad.js
+      - dashboard-polish.css
       - scripts/release_gate.py
       - tests/test_mission_review_browser.cjs
       - .github/workflows/mission-review-browser.yml
@@ -24,7 +26,8 @@ jobs:
           node-version: '22'
       - run: pip install -r requirements.txt
       - run: npm install --no-save playwright
-      - run: npx playwright install --with-deps chromium
+      - name: Install Chromium on GitHub hosted runner
+        run: npx playwright install chromium
       - name: Verify configurable teacher PIN on isolated server
         run: |
           export PORT=8886
