@@ -6632,6 +6632,7 @@ def create_app() -> web.Application:
         if path is None or not path.is_file():
             raise web.HTTPNotFound()
         return web.FileResponse(path, headers={"Cache-Control": "public, max-age=3600"})
+    review_console_art["activity-art.json"] = ROOT / "mothership-activity-art.json"
     app.router.add_get("/mission-review-art/{filename}", review_console_asset)
 
 

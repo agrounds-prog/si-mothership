@@ -657,6 +657,77 @@ function installReview27ProjectorFit(){
  document.body.appendChild(style);
 }
 
+
+/* Review 28: one real raster illustration per activity, shared by all
+   teacher library surfaces. Keep old artwork until the new image loads. */
+function installReview28ActivityArt(){
+ if(!isReview())return;
+ const base='body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher';
+ const ids=new Set(['dominoes','word-grid','si-plus','cosmic-cards','minefield','vector','board','sketch-signal','orbit','pixel-reveal','starwheel','crew-survey','million','match','scenario-builder','spotlight','bingo','scientific-calculator','aac-plus','randomizer','four-in-line','signal-sequence']);
+ function key(name){
+  const n=String(name||'').split('·')[0].trim().toLowerCase().replace(/\s+/g,'-');
+  return ({'si+':'si-plus','aac+':'aac-plus','star-wheel':'starwheel','signal':'sketch-signal','calculator':'scientific-calculator','presentation':'si-plus','crew-survey-game':'crew-survey'})[n]||n;
+ }
+ const style=document.createElement('style');style.id='mission-review-28-activity-art';
+ style.textContent=`
+ ${base} #teacherControlBar .mission-context-title::after{content:"ARTWORK REVIEW 28"!important}
+ ${base} :is(#activitiesPanel,#appShortcutsPanel) .si-r28-art-ready{
+   position:relative!important;isolation:isolate!important;background:transparent!important;border:0!important;border-image:none!important;
+   box-shadow:none!important;overflow:hidden!important;clip-path:none!important;
+ }
+ ${base} :is(#activitiesPanel,#appShortcutsPanel) .si-r28-art-ready::before,
+ ${base} :is(#activitiesPanel,#appShortcutsPanel) .si-r28-art-ready::after{content:none!important;display:none!important}
+ ${base} :is(#activitiesPanel,#appShortcutsPanel) .si-r28-art-ready> :not(.si-r28-image){display:none!important}
+ ${base} :is(#activitiesPanel,#appShortcutsPanel) .si-r28-art-ready>img.si-r28-image{
+   display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+   max-width:none!important;max-height:none!important;object-fit:contain!important;object-position:center!important;opacity:1!important;
+   visibility:visible!important;border:0!important;border-radius:0!important;clip-path:none!important;pointer-events:none!important;
+ }
+ ${base} #activitiesPanel.si-v86-library .activity-catalog-grid .real-app-card .act-icon.si-r28-art-ready{
+   height:108px!important;min-height:108px!important;max-height:108px!important;
+ }
+ ${base} #activitiesPanel.si-v86-library .activity-catalog-grid .real-app-card:has(.si-r28-art-ready){
+   border:1px solid #33566a!important;border-radius:12px!important;box-shadow:0 4px 12px #0003!important;
+   background:linear-gradient(160deg,#102d40,#091a29 75%)!important;
+ }
+ ${base} #appShortcutsPanel #homeAppGrid .app-shortcut:has(.si-r28-art-ready):not(.empty){
+   background:transparent!important;border:0!important;border-image:none!important;box-shadow:none!important;
+ }
+ `;
+ document.body.appendChild(style);
+ fetch('/mission-review-art/activity-art.json',{cache:'no-cache'}).then(r=>{
+  if(!r.ok)throw new Error('Activity artwork not installed');return r.json();
+ }).then(pack=>{
+  if(!pack||typeof pack!=='object')return;
+  function apply(surface,name){
+   const k=key(name),src=pack[k];
+   if(!surface||!ids.has(k)||typeof src!=='string'||!/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(src)||src.length>150000)return;
+   if(surface.dataset.siR28Key===k&&surface.querySelector('img.si-r28-image'))return;
+   if(surface.dataset.siR28Pending===k)return;
+   surface.dataset.siR28Pending=k;
+   const img=new Image();img.className='si-r28-image';img.alt='';img.decoding='async';
+   img.onload=()=>{
+    if(!surface.isConnected||surface.dataset.siR28Pending!==k)return;
+    surface.querySelectorAll('img.si-r28-image').forEach(old=>old.remove());
+    surface.appendChild(img);surface.dataset.siR28Key=k;delete surface.dataset.siR28Pending;surface.classList.add('si-r28-art-ready');
+   };
+   img.onerror=()=>{if(surface.dataset.siR28Pending===k)delete surface.dataset.siR28Pending;};
+   img.src=src;
+  }
+  const roots=[$('#homeAppGrid'),$('#activityGrid'),$('#favoriteGrid')].filter(Boolean);
+  function paint(){
+   for(const t of document.querySelectorAll('#homeAppGrid .app-shortcut:not(.empty)'))apply(t.querySelector('.app-shortcut-icon'),t.querySelector('.app-shortcut-label')?.textContent);
+   for(const t of document.querySelectorAll('#activityGrid .real-app-card'))apply(t.querySelector('.act-icon'),t.querySelector('h3')?.textContent);
+   for(const t of document.querySelectorAll('#activityGrid .preset-recent-card'))apply(t.querySelector('.recent-app-icon'),t.querySelector('.recent-card-top small')?.textContent);
+   for(const t of document.querySelectorAll('#activityGrid .preset-card'))apply(t.querySelector('.preset-card-icon'),t.querySelector('.preset-app')?.textContent);
+   for(const t of document.querySelectorAll('#favoriteGrid .shortcut-manage-card:not(.empty)'))apply(t.querySelector('.shortcut-manage-icon'),t.querySelector('.shortcut-manage-copy b')?.textContent);
+  }
+  let frame=0;const schedule=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint()})};
+  const observer=new MutationObserver(schedule);roots.forEach(root=>observer.observe(root,{childList:true,subtree:true}));
+  paint();
+ }).catch(()=>{/* No asset pack: existing graphics and all controls remain available. */});
+}
+
 function installOriginalReviewChrome(){
  if(!isReview())return;
  const style=document.createElement("style");
@@ -1104,7 +1175,7 @@ function init(){
  if(!installHeader())return;
  addTheme();tunePanels();installShortcutArtwork();installLibraryArtwork();installApprovedArtwork();
  document.body.classList.add('si-v80-dashboard');
- installOriginalReviewChrome();installAlertStack();installReview18ConsoleArt();installReview20Finish();installReview21Artwork();installReview22Bridge();installReview25InstrumentDeck();installReview26CockpitIllustration();installReview27Art();installClassroomTools();
+ installOriginalReviewChrome();installAlertStack();installReview18ConsoleArt();installReview20Finish();installReview21Artwork();installReview22Bridge();installReview25InstrumentDeck();installReview26CockpitIllustration();installReview27Art();installReview28ActivityArt();installClassroomTools();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
 else init();
