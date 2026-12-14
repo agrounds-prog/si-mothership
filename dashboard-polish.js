@@ -227,7 +227,7 @@ function installReview22Bridge(){
  const style=document.createElement('style');
  style.id='mission-review-22-bridge-layout';
  style.textContent=`
- ${scope} #teacherControlBar .mission-context-title::after{content:"ARTWORK REVIEW 23"!important}
+ ${scope} #teacherControlBar .mission-context-title::after{content:"ARTWORK REVIEW 24"!important}
  ${scope} .mission-grid.si-bridge-rebuild{
    position:relative!important;isolation:isolate;box-sizing:border-box!important;
    background:linear-gradient(180deg,#06121b33,#05131d90),url('/mission-review-art/bridge.webp') center/cover no-repeat!important;
@@ -367,12 +367,77 @@ function installReview22Bridge(){
    min-height:0!important;margin:0!important;padding:0!important;
   }
  }
+
+ @media(min-width:1220px){
+  body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) .topbar.si-v80-topbar{
+   min-height:68px!important;height:auto!important;border-width:7px!important;padding:3px 9px!important;
+  }
+  body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) .topbar.si-v80-topbar .brand .si-original-header-logo{
+   max-height:48px!important;width:clamp(180px,21vw,330px)!important;
+  }
+  body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) .topbar.si-v80-topbar :is(.si-v80-information,.top-actions){
+   padding-block:3px!important;min-height:0!important;
+  }
+  ${scope} .mission-grid.si-bridge-rebuild .screen-dock{
+   background:linear-gradient(90deg,#061522af,#071722e8 29%,#071722e8 71%,#061522af),url('/mission-review-art/bridge.webp') center/cover no-repeat!important;
+  }
+  ${scope} .mission-grid.si-bridge-rebuild #teacherControlBar .mission-context-title{
+   margin:0!important;min-height:0!important;gap:4px!important;
+  }
+  ${scope} .mission-grid.si-bridge-rebuild #teacherControlBar .mission-state-pill{
+   min-height:18px!important;padding:2px 5px!important;
+  }
+  ${scope} .mission-grid.si-bridge-rebuild #teacherControlBar .students-see{
+   line-height:1.2!important;gap:3px!important;margin:0!important;
+  }
+  ${scope} .mission-grid.si-bridge-rebuild #appShortcutsPanel .app-shortcuts-head{
+   padding:0 6px 3px!important;margin:0 0 2px!important;min-height:0!important;
+  }
+  ${scope} .mission-grid.si-bridge-rebuild #appShortcutsPanel #homeAppGrid .app-shortcut .app-shortcut-icon{
+   width:62px!important;height:52px!important;max-width:62px!important;max-height:52px!important;
+  }
+  ${scope} .mission-grid.si-bridge-rebuild #appShortcutsPanel.si-original-chassis-ready{
+   padding-bottom:9px!important;
+  }
+  ${scope} .mission-grid.si-bridge-rebuild #appShortcutsPanel>.si-original-chassis-bottom{height:8px!important}
+  ${scope} .mission-grid.si-bridge-rebuild .screen-dock .mirror-screen{
+   width:min(100%,var(--si-bridge-preview-width,calc(max(270px,100dvh - 535px) * 16 / 9)))!important;
+  }
+ }
  @media(max-width:1219px){
   ${scope} .mission-grid.si-bridge-rebuild{border-width:8px!important;padding:7px!important}
   ${scope} .mission-grid.si-bridge-rebuild .screen-dock .mirror-screen{width:min(100%,720px)!important;max-width:100%!important}
  }
  `;
  document.body.appendChild(style);
+ // Size the preview from the real layout rather than assuming a fixed header
+ // height. Never hide controls or force a clipped viewport on short windows.
+ const mirror=grid.querySelector('.screen-dock .mirror-screen');
+ const dock=grid.querySelector('#appShortcutsPanel');
+ const station=grid.querySelector('.screen-dock');
+ const controls=grid.querySelector('#teacherControlBar');
+ const topbar=document.querySelector('.topbar.si-v80-topbar');
+ if(mirror&&dock&&station&&controls){
+  let frame=0;
+  const fit=()=>{
+   frame=0;
+   if(innerWidth<1220){grid.style.removeProperty('--si-bridge-preview-width');return;}
+   const stationRect=station.getBoundingClientRect(),mirrorRect=mirror.getBoundingClientRect(),dockRect=dock.getBoundingClientRect();
+   if(!mirrorRect.width||!dockRect.height)return;
+   const tail=Math.max(0,dockRect.bottom-stationRect.bottom);
+   const chrome=Math.max(0,stationRect.height-mirrorRect.height);
+   const available=innerHeight-stationRect.top-tail-chrome-12;
+   const previewChrome=Math.max(0,mirrorRect.height-mirror.querySelector('#mirrorContent').getBoundingClientRect().height);
+   const width=Math.floor(Math.max(250,available-previewChrome)*16/9)+12;
+   const value=Math.min(station.clientWidth-12,width)+'px';
+   if(grid.style.getPropertyValue('--si-bridge-preview-width')!==value)grid.style.setProperty('--si-bridge-preview-width',value);
+  };
+  const schedule=()=>{if(!frame)frame=requestAnimationFrame(fit);};
+  const observer=new ResizeObserver(schedule);
+  [dock,controls,topbar].filter(Boolean).forEach(el=>observer.observe(el));
+  window.addEventListener('resize',schedule,{passive:true});
+  schedule();
+ }
 }
 
 function installOriginalReviewChrome(){
