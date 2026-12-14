@@ -72,6 +72,15 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
    assert.ok(result.status,'Readable student-view status at '+width);
   }
   await checkCommandStrip(1440);
+  // The desktop bridge must be a new composition, not just a new skin.
+  await teacher.waitForFunction(()=>document.querySelector('.mission-grid.si-bridge-rebuild'));
+  const bridgeOrder=await teacher.evaluate(()=>{
+   const bounds=s=>document.querySelector(s).getBoundingClientRect();
+   const screen=bounds('.screen-dock'),controls=bounds('#teacherControlBar'),dock=bounds('#appShortcutsPanel');
+   return {screenBottom:screen.bottom,controlsTop:controls.top,controlsBottom:controls.bottom,dockTop:dock.top};
+  });
+  assert.ok(bridgeOrder.screenBottom<=bridgeOrder.controlsTop+1&&bridgeOrder.controlsBottom<=bridgeOrder.dockTop+1,'Desktop bridge stacks display, controls, then activity dock: '+JSON.stringify(bridgeOrder));
+
   for(const asset of ['chassis.png','bridge.webp']){
    const res=await tc.request.get(BASE+'/mission-review-art/'+asset);
    assert.equal(res.status(),200,'Review raster asset loads: '+asset);
@@ -131,6 +140,32 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
   assert.ok(dockTiles.length>0&&dockTiles.every(t=>t.visible&&t.raster&&t.background==='none'),'All dock labels and standalone artwork are visible: '+JSON.stringify(dockTiles));
   await teacher.screenshot({path:shots+'/illustrated-activity-dock.png',fullPage:true});
   await teacher.screenshot({path:shots+'/teacher-1440.png',fullPage:true});
+  await teacher.setViewportSize({width:1792,height:850});
+  await teacher.evaluate(()=>window.scrollTo(0,0));
+  await checkCommandStrip(1792);
+  await teacher.screenshot({path:shots+'/teacher-1792-viewport.png'});
+  const dockVisible=await teacher.locator('#homeAppGrid').evaluate(el=>{
+   const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1;
+  });
+  assert.ok(dockVisible,'Activity launcher fits in the desktop viewport without scrolling');
+  await teacher.setViewportSize({width:1440,height:900});
+  const access=await browser.newContext({viewport:{width:1400,height:860}});
+  try{
+   const page=await access.newPage();
+   await page.goto(BASE+'/?role=teacher',{waitUntil:'domcontentloaded'});
+   const keypad=page.locator('#teacherLoginOverlay .si-pin-pad');
+   await keypad.waitFor();
+   assert.equal(await keypad.locator('.si-pin-key').count(),12);
+   await page.screenshot({path:shots+'/teacher-access-desktop.png'});
+   const orientation=await page.locator('#teacherLoginForm').evaluate(el=>{
+    const identity=el.querySelector('.si-access-identity').getBoundingClientRect(),pad=el.querySelector('.si-pin-pad').getBoundingClientRect();
+    return identity.right<=pad.left+1;
+   });
+   assert.ok(orientation,'Desktop access terminal has separate branding and keypad columns');
+   await page.setViewportSize({width:440,height:780});
+   await page.screenshot({path:shots+'/teacher-access-compact.png'});
+  }finally{await access.close()}
+
   await teacher.setViewportSize({width:760,height:820});
   await checkCommandStrip(760);
   await teacher.screenshot({path:shots+'/teacher-command-760.png',fullPage:true});
