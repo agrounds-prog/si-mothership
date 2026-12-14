@@ -481,7 +481,7 @@ function installReview25InstrumentDeck(){
  const style=document.createElement('style');
  style.id='mission-review-25-instrument-deck';
  style.textContent=`
- ${scope} #teacherControlBar .mission-context-title::after{content:"ARTWORK REVIEW 25"!important}
+ ${scope} #teacherControlBar .mission-context-title::after{content:"ARTWORK REVIEW 26"!important}
  @media(min-width:1220px){
   ${scope}{background:linear-gradient(180deg,#06121b18,#05131d50),url('/mission-review-art/bridge.webp') center/cover no-repeat!important}
   ${scope} .screen-dock{
@@ -500,6 +500,94 @@ function installReview25InstrumentDeck(){
  }
  `;
  document.body.appendChild(style);
+}
+
+
+/* Review 26: actual foreground illustration in the unused side bays, rather
+   than a background image hidden behind the opaque legacy screen-dock skin.
+   Geometry is measured from the live mirror; these decorative SVGs cannot
+   capture focus, pointer events, or alter classroom state or grid sizing. */
+function installReview26CockpitIllustration(){
+ if(!isReview())return;
+ const station=$('#teacher .mission-grid.si-bridge-rebuild .screen-dock');
+ const mirror=station?.querySelector('.mirror-screen');
+ if(!station||!mirror||station.querySelector('.si-r26-bay'))return;
+ const style=document.createElement('style');
+ style.id='mission-review-26-illustration';
+ style.textContent=`
+ body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher .mission-grid.si-bridge-rebuild .screen-dock{position:relative!important;isolation:isolate}
+ body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher .screen-dock>.si-r26-bay{position:absolute!important;display:block;pointer-events:none!important;user-select:none;overflow:hidden;z-index:2;margin:0!important;padding:0!important;filter:drop-shadow(0 3px 4px #0009)}
+ body.mission-review-console.si-v80-dashboard #teacher .screen-dock>.si-r26-bay[hidden]{display:none!important}
+ body.mission-review-console.si-v80-dashboard #teacher .screen-dock>.si-r26-bay>svg{display:block;width:100%;height:100%}
+ @media(max-width:1219px){body.mission-review-console #teacher .screen-dock>.si-r26-bay{display:none!important}}
+ `;
+ document.body.appendChild(style);
+ function panel(side){
+  const id='r26'+side;
+  const left=side==='left';
+  const instrument=left?
+  `<g transform="translate(90 92)">
+    <circle r="55" fill="#071420" stroke="#859baa" stroke-width="3"/>
+    <circle r="49" fill="#0a2634" stroke="#233f50" stroke-width="5"/>
+    <circle r="39" fill="none" stroke="#71c2cc" stroke-width="1" opacity=".65"/>
+    <circle r="24" fill="none" stroke="#71c2cc" stroke-width="1" opacity=".45"/>
+    <path d="M0-45V45M-45 0H45M-31-31L31 31M-31 31L31-31" stroke="#427182" stroke-width="1" opacity=".5"/>
+    <path d="M0 0L-8-43A44 44 0 0 1 35-26Z" fill="#78c8d4" opacity=".24"/>
+    <path d="M-43 6Q-17 2 0 0T34-20" fill="none" stroke="#bcf2f1" stroke-width="2"/>
+    <circle cx="0" cy="0" r="4" fill="#f6d79c"/>
+    <circle r="47" fill="none" stroke="#9bdce4" stroke-width="2" stroke-dasharray="2 7"/>
+   </g>`:
+  `<g transform="translate(90 92)">
+    <circle r="55" fill="#071420" stroke="#859baa" stroke-width="3"/>
+    <circle r="48" fill="#102a39" stroke="#294b5a" stroke-width="4"/>
+    <path d="M-36 25A44 44 0 1 1 36 25" fill="none" stroke="#8ac8cf" stroke-width="6" stroke-dasharray="3 7"/>
+    <path d="M-31 22A38 38 0 0 1 25-29" fill="none" stroke="#8ac8cf" stroke-width="2"/>
+    <path d="M-5 10L24-30 5 5Z" fill="#e6bd83" stroke="#fff0c8"/>
+    <circle r="7" fill="#c6e2e5" stroke="#081821" stroke-width="2"/>
+    <path d="M-19 30H19" stroke="#759aab" stroke-width="3"/>
+   </g>`;
+  const node=document.createElement('div');
+  node.className='si-r26-bay si-r26-'+side;node.hidden=true;node.setAttribute('aria-hidden','true');
+  node.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 260" preserveAspectRatio="xMidYMid meet" focusable="false">
+   <defs>
+    <linearGradient id="${id}m" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6b8190"/><stop offset=".20" stop-color="#374c5c"/><stop offset=".46" stop-color="#172c3b"/><stop offset=".8" stop-color="#0b1b28"/><stop offset="1" stop-color="#495e6b"/></linearGradient>
+    <linearGradient id="${id}b" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#405765"/><stop offset=".5" stop-color="#172834"/><stop offset="1" stop-color="#09131d"/></linearGradient>
+   </defs>
+   <path d="M3 3H146L177 35V229L147 257H3Z" fill="#06121a" stroke="#607988" stroke-width="2"/>
+   <path d="M9 8H143L170 39V225L143 251H9Z" fill="url(#${id}m)" stroke="#9ab3ba" stroke-width="1.4"/>
+   <path d="M17 15H137L163 43V219L137 244H17" fill="none" stroke="#0a1620" stroke-width="5"/>
+   <path d="M21 23H133L155 48M21 237H133L155 215" fill="none" stroke="#9db9c1" stroke-width="1.3"/>
+   <path d="M25 28H109M25 233H109" stroke="#f0bd83" stroke-width="3" stroke-linecap="round" opacity=".78"/>
+   <path d="M27 41H131L151 62V127L130 150H27L17 139V53Z" fill="#071924" stroke="#7896a3" stroke-width="2"/>
+   ${instrument}
+   <path d="M27 161H137L151 176V217L136 230H27Z" fill="url(#${id}b)" stroke="#7896a3" stroke-width="1.5"/>
+   <path d="M33 170H140" stroke="#08131e" stroke-width="3"/>
+   <g fill="#0b1924" stroke="#8aa5b3" stroke-width="1.3">
+    <rect x="34" y="179" width="29" height="19" rx="4"/><rect x="73" y="179" width="29" height="19" rx="4"/><rect x="112" y="179" width="29" height="19" rx="4"/>
+   </g>
+   <g fill="#92d6de" opacity=".85"><rect x="41" y="185" width="15" height="3" rx="1"/><rect x="80" y="185" width="15" height="3" rx="1"/><rect x="119" y="185" width="15" height="3" rx="1"/></g>
+   <g fill="#06131d" stroke="#647d8a">${[36,57,78,99,120].map(x=>'<rect x="'+x+'" y="208" width="15" height="7" rx="2"/>').join('')}</g>
+   <g fill="#aebec4" stroke="#243845" stroke-width="1"><circle cx="17" cy="15" r="3"/><circle cx="145" cy="22" r="3"/><circle cx="17" cy="245" r="3"/><circle cx="145" cy="238" r="3"/></g>
+  </svg>`;
+  station.appendChild(node);return node;
+ }
+ const left=panel('left'),right=panel('right');
+ let frame=0;
+ const paint=()=>{
+  frame=0;
+  const s=station.getBoundingClientRect(),m=mirror.getBoundingClientRect();
+  const originX=s.left+station.clientLeft,originY=s.top+station.clientTop;
+  const y=m.top-originY+4,h=m.height-8;
+  const l=m.left-originX-12,r=originX+station.clientWidth-m.right-12;
+  const show=(node,x,w)=>{
+   node.hidden=innerWidth<1220||w<68||h<120||!m.width||!station.clientWidth;
+   if(!node.hidden){node.style.left=x+'px';node.style.top=y+'px';node.style.width=w+'px';node.style.height=h+'px';}
+  };
+  show(left,6,l);show(right,m.right-originX+6,r);
+ };
+ const schedule=()=>{if(!frame)frame=requestAnimationFrame(paint);};
+ const ro=new ResizeObserver(schedule);ro.observe(station);ro.observe(mirror);
+ window.addEventListener('resize',schedule,{passive:true});schedule();
 }
 
 function installOriginalReviewChrome(){
@@ -949,7 +1037,7 @@ function init(){
  if(!installHeader())return;
  addTheme();tunePanels();installShortcutArtwork();installLibraryArtwork();installApprovedArtwork();
  document.body.classList.add('si-v80-dashboard');
- installOriginalReviewChrome();installAlertStack();installReview18ConsoleArt();installReview20Finish();installReview21Artwork();installReview22Bridge();installReview25InstrumentDeck();installClassroomTools();
+ installOriginalReviewChrome();installAlertStack();installReview18ConsoleArt();installReview20Finish();installReview21Artwork();installReview22Bridge();installReview25InstrumentDeck();installReview26CockpitIllustration();installClassroomTools();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
 else init();
