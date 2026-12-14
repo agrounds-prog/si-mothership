@@ -440,6 +440,68 @@ function installReview22Bridge(){
  }
 }
 
+
+/* Review 25 — illustrated instrument surfaces rather than opaque dashboard
+   cards. All existing controls remain live DOM elements; the artwork is
+   decorative and cannot intercept pointer or keyboard input. */
+function installReview25InstrumentDeck(){
+ if(!isReview())return;
+ const scope='body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher .mission-grid.si-bridge-rebuild';
+ // Scalable original vector instrument artwork, independent of control layout.
+ const wing=(mirror=false)=>`<g transform="${mirror?'translate(1200 0) scale(-1 1)':''}">
+  <path d="M0 0H185L245 62V336L183 400H0Z" fill="url(#metal)" stroke="#46768b" stroke-width="2"/>
+  <path d="M12 18H166L220 76V320L169 381H12" fill="none" stroke="#07121d" stroke-width="10"/>
+  <path d="M20 24H159L211 79V315L160 372H20" fill="none" stroke="#83c4d0" stroke-opacity=".65" stroke-width="2"/>
+  <path d="M20 84H133L174 119V218L133 248H20Z" fill="#06151f" stroke="#3f687b" stroke-width="2"/>
+  <g transform="translate(93 164)" fill="none">
+   <circle r="55" stroke="#396778" stroke-width="2"/><circle r="44" stroke="#61a4b8" stroke-opacity=".6" stroke-dasharray="2 7" stroke-width="3"/>
+   <circle r="30" stroke="#296778"/><path d="M-52 0H52M0-52V52" stroke="#367082" stroke-opacity=".65"/>
+   <path d="M0 0L32-28A42 42 0 0 1 41 7Z" fill="#4faabb" fill-opacity=".16"/>
+   <circle r="6" fill="#71e2f2"/><path d="M-19 12L-9 1 1 7 14-11 26-7" stroke="#a2eff2" stroke-width="2"/>
+  </g>
+  <g fill="#8edce3" opacity=".65">${Array.from({length:6},(_,i)=>`<rect x="${24+i*21}" y="263" width="12" height="3" rx="1.5"/>`).join('')}</g>
+  <path d="M25 292H129L160 319 137 344H25Z" fill="#102633" stroke="#587485"/>
+  <g fill="#07131c" stroke="#4e7283">${Array.from({length:5},(_,i)=>`<path d="M${34+i*20} 304h10l7 7-7 7h-10z"/>`).join('')}</g>
+  <path d="M14 36H113M14 364H113" stroke="#e2a76c" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+ </g>`;
+ const station=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" preserveAspectRatio="none">
+ <defs><linearGradient id="metal" x2="1" y2="1"><stop stop-color="#314653"/><stop offset=".32" stop-color="#152733"/><stop offset=".66" stop-color="#091823"/><stop offset="1" stop-color="#273f4d"/></linearGradient></defs>
+ ${wing()}${wing(true)}
+ <path d="M245 62L280 40H920L955 62M245 336L280 360H920L955 336" fill="none" stroke="#7ca9b7" stroke-opacity=".6" stroke-width="2"/>
+ </svg>`;
+ const shelf=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 100" preserveAspectRatio="none">
+ <defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#3a505b"/><stop offset=".14" stop-color="#192f3c"/><stop offset=".7" stop-color="#081924"/><stop offset="1" stop-color="#263c48"/></linearGradient></defs>
+ <path d="M0 0H1500V100H0Z" fill="url(#s)"/>
+ <path d="M0 5H1500M0 95H1500" stroke="#78b4c6" stroke-opacity=".75" stroke-width="2"/>
+ <path d="M0 14H1500M0 86H1500" stroke="#07121d" stroke-width="5"/>
+ <g fill="#b2d5d9" opacity=".5">${[12,230,540,850,1160,1475].map(x=>`<circle cx="${x}" cy="10" r="3"/><circle cx="${x}" cy="90" r="3"/>`).join('')}</g>
+ <g stroke="#d7aa6b" stroke-width="2" opacity=".7"><path d="M20 19H85M1415 19H1480M20 81H85M1415 81H1480"/></g>
+ </svg>`;
+ const art=svg=>'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
+ const style=document.createElement('style');
+ style.id='mission-review-25-instrument-deck';
+ style.textContent=`
+ ${scope} #teacherControlBar .mission-context-title::after{content:"ARTWORK REVIEW 25"!important}
+ @media(min-width:1220px){
+  ${scope}{background:linear-gradient(180deg,#06121b18,#05131d50),url('/mission-review-art/bridge.webp') center/cover no-repeat!important}
+  ${scope} .screen-dock{
+   background:${art(station)},linear-gradient(90deg,#07192444,#07172296 30%,#07172296 70%,#07192444),url('/mission-review-art/bridge.webp') center/cover no-repeat!important;
+   background-size:100% 100%,100% 100%,cover!important;
+   background-repeat:no-repeat!important;
+  }
+  ${scope} .screen-dock .mirror-screen{box-shadow:0 0 0 2px #091923,0 0 0 4px #668a96,0 5px 16px #000b!important}
+  ${scope} .screen-dock .screen-dock-head{background:#0b2130ed!important}
+  ${scope} #teacherControlBar,${scope} #appShortcutsPanel{
+   background:${art(shelf)} center/100% 100% no-repeat!important;
+  }
+  ${scope} #lobbyPanel,${scope} #siV85AlertStack{background-color:#071925e8!important}
+  ${scope} #appShortcutsPanel .app-shortcuts-head{background:#071925b3!important}
+  ${scope} #appShortcutsPanel #homeAppGrid .app-shortcut-label{text-shadow:0 1px 3px #000,0 0 6px #000!important}
+ }
+ `;
+ document.body.appendChild(style);
+}
+
 function installOriginalReviewChrome(){
  if(!isReview())return;
  const style=document.createElement("style");
@@ -887,7 +949,7 @@ function init(){
  if(!installHeader())return;
  addTheme();tunePanels();installShortcutArtwork();installLibraryArtwork();installApprovedArtwork();
  document.body.classList.add('si-v80-dashboard');
- installOriginalReviewChrome();installAlertStack();installReview18ConsoleArt();installReview20Finish();installReview21Artwork();installReview22Bridge();installClassroomTools();
+ installOriginalReviewChrome();installAlertStack();installReview18ConsoleArt();installReview20Finish();installReview21Artwork();installReview22Bridge();installReview25InstrumentDeck();installClassroomTools();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
 else init();
