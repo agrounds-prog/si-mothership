@@ -24,6 +24,8 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
   await trigger.click();
   const panel=teacher.locator('#reviewStudentControlsPanel');
   await panel.waitFor();
+  const drawerTop=await teacher.evaluate(()=>({menu:document.querySelector('#reviewStudentControlsPanel').getBoundingClientRect().top,bar:document.querySelector('#teacherControlBar').getBoundingClientRect().bottom}));
+  assert.ok(drawerTop.menu>=drawerTop.bar-1,'Student drawer starts below top navigation: '+JSON.stringify(drawerTop));
   assert.equal(await panel.locator('[data-toggle]').count(),4);
   assert.equal(await panel.locator('[data-control="ready"]').count(),1);
   assert.equal(await panel.locator('[data-send]').count(),2);
@@ -85,6 +87,11 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
    const res=await tc.request.get(BASE+'/mission-review-art/'+asset);
    assert.equal(res.status(),200,'Review raster asset loads: '+asset);
   }
+  // Artwork must actually win the cascade, not merely exist as a file.
+  await teacher.waitForFunction(()=>{
+   const el=document.querySelector('.screen-dock.si-r32-bridge-ready');
+   return el&&getComputedStyle(el).backgroundImage.includes('/mission-review-art/bridge.webp');
+  });
   const rasterShell=await teacher.evaluate(()=>['#lobbyPanel','.screen-dock','#siV85AlertStack','#appShortcutsPanel'].map(s=>getComputedStyle(document.querySelector(s)).borderImageSource));
   assert.ok(rasterShell.every(s=>s.includes('/mission-review-art/chassis.png')),'All four dashboard panels use actual raster chassis artwork');
   const displayBounds=await teacher.evaluate(()=>['.screen-dock-head','#launchSecondScreenBtn','#tabletSecondScreenBtn'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right}}));
