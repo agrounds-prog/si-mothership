@@ -227,7 +227,7 @@ function installReview22Bridge(){
  const style=document.createElement('style');
  style.id='mission-review-22-bridge-layout';
  style.textContent=`
- ${scope} #teacherControlBar .mission-context-title::after{content:"ARTWORK REVIEW 22"!important}
+ ${scope} #teacherControlBar .mission-context-title::after{content:"ARTWORK REVIEW 23"!important}
  ${scope} .mission-grid.si-bridge-rebuild{
    position:relative!important;isolation:isolate;box-sizing:border-box!important;
    background:linear-gradient(180deg,#06121b33,#05131d90),url('/mission-review-art/bridge.webp') center/cover no-repeat!important;
@@ -295,7 +295,7 @@ function installReview22Bridge(){
   }
   ${scope} .mission-grid.si-bridge-rebuild .screen-dock .mirror-screen{
    grid-column:1/-1!important;grid-row:2!important;align-self:start!important;
-   width:min(100%,calc((100dvh - 340px) * 16 / 9))!important;max-width:100%!important;
+   width:min(100%,calc(max(270px,100dvh - 535px) * 16 / 9))!important;max-width:100%!important;
    min-width:0!important;border-width:6px!important;
   }
   ${scope} .mission-grid.si-bridge-rebuild>.command-deck>#teacherControlBar{
@@ -313,6 +313,58 @@ function installReview22Bridge(){
   }
   ${scope} .mission-grid.si-bridge-rebuild>.command-deck>#dashboardToolsRow{
    grid-column:1/-1!important;grid-row:3!important;margin:0!important;align-self:start!important;
+  }
+ }
+
+ @media(min-width:1220px){
+  /* Leave space for the actual measured header, control shelf and launcher.
+     Preserve the preview's 16:9 aspect instead of stretching the live display. */
+  ${scope} .mission-grid.si-bridge-rebuild{
+   gap:6px!important;padding:5px!important;border-width:7px!important;
+   background-position:center 40%!important;
+  }
+  ${scope} .workspace{padding:5px 10px 6px!important}
+  ${scope} .mission-grid.si-bridge-rebuild>.command-deck>#lobbyPanel,
+  ${scope} .mission-grid.si-bridge-rebuild>.right-rail>#siV85AlertStack{
+   max-height:max(280px,calc(100dvh - 440px))!important;
+  }
+  ${scope} .mission-grid.si-bridge-rebuild>.right-rail>.screen-dock{
+   border-width:6px!important;padding:4px!important;gap:4px!important;
+   background:linear-gradient(90deg,#0a1c28d9,#071624e8 30%,#071624e8 70%,#0a1c28d9)!important;
+  }
+  ${scope} .mission-grid.si-bridge-rebuild .screen-dock #mirrorContent{
+   flex:0 0 auto!important;min-height:0!important;max-height:none!important;
+  }
+  ${scope} .mission-grid.si-bridge-rebuild .screen-dock #mirrorContent .concept-welcome-title{
+   font-size:clamp(14px,1.45vw,25px)!important;
+  }
+  ${scope} .mission-grid.si-bridge-rebuild .screen-dock #mirrorContent .concept-welcome-copy{
+   padding:3%!important;gap:7px!important;
+  }
+  ${scope} .mission-grid.si-bridge-rebuild>.command-deck>#teacherControlBar{
+   border-width:4px!important;padding:3px 8px!important;gap:5px!important;
+  }
+  ${scope} .mission-grid.si-bridge-rebuild #teacherControlBar .single-mission-status{
+   padding:0 6px 0 0!important;min-height:0!important;
+  }
+  ${scope} .mission-grid.si-bridge-rebuild #teacherControlBar .single-mission-controls{
+   justify-content:space-around!important;gap:6px!important;
+  }
+  ${scope} .mission-grid.si-bridge-rebuild #appShortcutsPanel{
+   border-width:6px!important;padding:3px 6px 12px!important;
+  }
+  ${scope} .mission-grid.si-bridge-rebuild #appShortcutsPanel #homeAppGrid{
+   grid-auto-rows:auto!important;gap:3px!important;padding:0!important;
+  }
+  ${scope} .mission-grid.si-bridge-rebuild #appShortcutsPanel #homeAppGrid .app-shortcut{
+   display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+   min-height:0!important;height:auto!important;aspect-ratio:auto!important;gap:3px!important;padding:2px!important;
+  }
+  ${scope} .mission-grid.si-bridge-rebuild #appShortcutsPanel #homeAppGrid .app-shortcut .app-shortcut-icon{
+   width:66px!important;height:60px!important;max-width:66px!important;max-height:60px!important;min-height:0!important;aspect-ratio:auto!important;
+  }
+  ${scope} .mission-grid.si-bridge-rebuild #appShortcutsPanel #homeAppGrid .app-shortcut-label{
+   min-height:0!important;margin:0!important;padding:0!important;
   }
  }
  @media(max-width:1219px){
