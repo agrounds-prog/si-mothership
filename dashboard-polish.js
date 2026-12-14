@@ -721,6 +721,44 @@ function installReview29Finish(){
  }
 }
 
+/* Review 32: keep the illustrated bridge visible around the live monitor.
+   The earlier group selector with ID specificity masked the raster background.
+   Preload the original image, then apply a review-only surface with precedence
+   over the legacy skins. No new fake controls or classroom state changes. */
+function installReview32VisibleArtwork(){
+ if(!isReview())return;
+ const base='body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher';
+ const deck=base+' .mission-grid.si-bridge-rebuild';
+ const station=$('#teacher .mission-grid.si-bridge-rebuild .screen-dock');
+ const style=document.createElement('style');style.id='mission-review-32-visible-art';
+ style.textContent=`
+ ${deck} #teacherControlBar .mission-context-title::after{content:"ARTWORK REVIEW 32"!important}
+ ${deck} .screen-dock.si-r32-bridge-ready:not(#siV85AlertStack){
+  background:linear-gradient(90deg,#07131e36,#07131e60 42%,#07131e60 58%,#07131e36),url('/mission-review-art/bridge.webp') center 57%/cover no-repeat!important;
+ }
+ ${deck} #appShortcutsPanel{
+  background:linear-gradient(180deg,#091a26a8,#091a26d9),url('/command-deck-raster/deck-trim.png') center/100% 100% no-repeat!important;
+ }
+ ${base} #reviewStudentControlsPanel .control .ico.si-r27-image,
+ ${base} #reviewStudentControlsPanel .control .ico.si-approved-art-loaded{opacity:.95!important;filter:none!important}
+ ${deck} #appShortcutsPanel #homeAppGrid .app-shortcut.empty .app-shortcut-icon{
+  display:grid!important;place-items:center!important;font-size:0!important;color:#8fc6db!important;
+ }
+ ${deck} #appShortcutsPanel #homeAppGrid .app-shortcut.empty .app-shortcut-icon::before{
+  content:"+"!important;display:block!important;position:static!important;width:auto!important;height:auto!important;
+  background:none!important;font-family:system-ui,sans-serif!important;font-size:28px!important;line-height:1!important;
+  font-weight:500!important;opacity:1!important;clip-path:none!important;transform:none!important;
+ }
+ ${deck} #appShortcutsPanel #homeAppGrid .app-shortcut.empty .app-shortcut-icon::after{content:none!important}
+ `;
+ document.body.appendChild(style);
+ if(station){
+  const img=new Image();
+  img.onload=()=>{if(station.isConnected)station.classList.add('si-r32-bridge-ready')};
+  img.src='/mission-review-art/bridge.webp';
+ }
+}
+ 
 function installReview28ActivityArt(){
  if(!isReview())return;
  const base='body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher';
@@ -1236,7 +1274,7 @@ function init(){
  if(!installHeader())return;
  addTheme();tunePanels();installShortcutArtwork();installLibraryArtwork();installApprovedArtwork();
  document.body.classList.add('si-v80-dashboard');
- installOriginalReviewChrome();installAlertStack();installReview18ConsoleArt();installReview20Finish();installReview21Artwork();installReview22Bridge();installReview25InstrumentDeck();installReview26CockpitIllustration();installReview27Art();installReview28ActivityArt();installReview29Finish();installClassroomTools();
+ installOriginalReviewChrome();installAlertStack();installReview18ConsoleArt();installReview20Finish();installReview21Artwork();installReview22Bridge();installReview25InstrumentDeck();installReview26CockpitIllustration();installReview27Art();installReview28ActivityArt();installReview29Finish();installReview32VisibleArtwork();installClassroomTools();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
 else init();
