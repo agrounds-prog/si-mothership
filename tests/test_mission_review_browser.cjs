@@ -259,6 +259,36 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
   await student.locator('#joinClassBtn').click();
   await teacher.waitForFunction(()=>state.students.some(s=>s.n==='Review Student'&&s.avatarKey),null,{timeout:15000});
   await teacher.screenshot({path:shots+'/avatar-library.png',fullPage:true});
+  // A real student hand signal updates the existing rail without auto-opening cards.
+  await teacher.locator('#closeCustomRoster').click();
+  await teacher.evaluate(()=>{state.screen='classroom';state.promptActive=false;render()});
+  await trigger.click();await panel.waitFor();
+  if(await handSwitch.getAttribute('aria-pressed')!=='true')await handSwitch.click();
+  await teacher.keyboard.press('Escape');
+  const hand=student.locator('#studentControls [data-class-action="hand"]');
+  await student.waitForFunction(()=>{const b=document.querySelector('#studentControls [data-class-action="hand"]');return b&&!b.disabled},null,{timeout:15000});
+  const buzzTrigger=teacher.locator('.review-alert-trigger[aria-controls="buzzPanel"]');
+  const summaryTrigger=teacher.locator('.review-alert-trigger[aria-controls="attentionSummary"]');
+  const initial=Number(await buzzTrigger.locator('b').textContent());
+  await hand.click();
+  await teacher.waitForFunction(()=>state.alerts.some(a=>a.type==='hand'&&a.name==='Review Student'),null,{timeout:15000});
+  await teacher.waitForFunction(n=>Number(document.querySelector('.review-alert-trigger[aria-controls="buzzPanel"] b').textContent)===n+1,initial);
+  assert.equal(await teacher.locator('#attentionSummary').isVisible(),false,'Summary remains collapsed after student signal');
+  assert.equal(await teacher.locator('#buzzPanel').isVisible(),false,'Buzz drawer is click-only');
+  assert.equal(await buzzTrigger.getAttribute('data-pending'),'true');
+  await teacher.screenshot({path:shots+'/raised-hand-collapsed.png',fullPage:true});
+  await buzzTrigger.click();
+  await teacher.locator('#buzzPanel').waitFor();
+  assert.match(await teacher.locator('.si-r35-hand-list').textContent(),/Review Student/);
+  await teacher.screenshot({path:shots+'/raised-hand-queue.png',fullPage:true});
+  await teacher.getByRole('button',{name:'Acknowledge raised hand from Review Student'}).click();
+  await teacher.waitForFunction(()=>!state.alerts.some(a=>a.type==='hand'&&a.name==='Review Student'));
+  await teacher.waitForFunction(n=>Number(document.querySelector('.review-alert-trigger[aria-controls="buzzPanel"] b').textContent)===n,initial);
+  await teacher.keyboard.press('Escape');
+  await summaryTrigger.click();
+  await teacher.locator('#attentionSummary').waitFor();
+  await teacher.keyboard.press('Escape');
+  assert.equal(await teacher.locator('#attentionSummary').isVisible(),false);
   assert.deepEqual(errors,[]);
   console.log('PASS Mission Control review: controls, alerts, avatar persistence and full student grid');
  }catch(e){await teacher.screenshot({path:shots+'/teacher-failure.png',fullPage:true}).catch(()=>{});await student.screenshot({path:shots+'/student-failure.png',fullPage:true}).catch(()=>{});throw e}finally{await browser.close()}
