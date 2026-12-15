@@ -506,3 +506,31 @@ body.si-v80-dashboard #teacher #activitiesPanel.si-v86-library.si-v2-library
 #teacher #activitiesPanel.si-r41-workspace #activitiesHeaderActions > .si-r41-return span{
  min-width:0;overflow-wrap:anywhere;
 }
+
+/* Review 42.1: carry the existing illustrated library art into the studio
+   header. Decorative only; retain all layout and navigation constraints. */
+#teacher #activitiesPanel.si-r41-workspace .mode-title{
+ position:relative!important;isolation:isolate;
+ background:linear-gradient(90deg,#07182f 0%,#102e49 55%,#07182f 100%)!important;
+ border-color:#62b7d4!important;
+ box-shadow:inset 0 0 0 3px #081a30,inset 0 0 0 4px #426d8655,0 6px 18px #0005!important;
+}
+#teacher #activitiesPanel.si-r41-workspace .mode-title::before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
+ background:linear-gradient(90deg,#07182fe8 5%,#07182f88 55%,#07182fe8),url('/activity-library-v2-art/library-header.svg') center/cover no-repeat;
+}
+#teacher #activitiesPanel.si-r41-workspace .si-r41-app-art{
+ border-color:#7bd5eb;box-shadow:0 0 0 3px #102b45,0 0 16px #45c9ef38;
+ object-fit:cover;
+}
+#teacher #activitiesPanel.si-r41-workspace #activitiesTitle{
+ letter-spacing:.035em;text-shadow:0 2px 5px #000,0 0 16px #62c7ef55;
+}
+#teacher #activitiesPanel.si-r41-workspace #activityGrid :is(.dm-setup,.wg-setup,.minefield-setup,.sketch-setup,.vector-setup,.orbit-setup,.pixel-setup,.game-show-setup,.board-launch-panel,.calculator-setup-panel,.cosmic-setup,.fil-setup,.ss-setup,.bingo-studio-shell){
+ border-color:#477c9b;
+ background-image:linear-gradient(135deg,#153b55aa,transparent 45%),linear-gradient(160deg,#102b43,#08182c);
+ box-shadow:inset 0 2px 0 #8bdaf32b,inset 0 -2px 0 #030d1d,0 8px 24px #0004;
+}
+body.si-v80-dashboard #teacher #activitiesPanel.si-v86-library.si-v2-library .activity-catalog-grid .real-app-card .act-icon{
+ box-shadow:inset 0 0 0 1px #91e9ff55,0 3px 9px #0008!important;
+}
