@@ -153,7 +153,8 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
   await spotlightReturn.waitFor();await spotlightReturn.click();
   assert.equal(await teacher.locator('#spotlightWorkspaceOverlay').isVisible(),false);
   await teacher.evaluate(()=>openApp('spotlight'));await spotlightReturn.waitFor();await spotlightReturn.click();
-  await teacher.evaluate(()=>{state.screen='classroom';render()});
+  // Restore the lobby for the existing welcome/QR acceptance checks.
+  await teacher.evaluate(()=>{state.screen='lobby';render()});
 
 
   // Do not accept a screenshot where old theme rules push text outside the real buttons.
