@@ -118,7 +118,7 @@ function schedule(){
 function showSetup(){
  const root=document.getElementById("activityGrid")||document.querySelector("#activitiesPanel .activity-catalog-grid");
  if(!root)return;
- const title=document.getElementById("activityTitle"),sub=document.getElementById("activitySubtitle"),head=document.getElementById("activityHeader");
+ const title=document.getElementById("activitiesTitle"),sub=document.getElementById("activitiesSubtitle"),head=document.getElementById("activitiesHeaderActions");
  if(title)title.textContent="SIGNAL SEQUENCE";if(sub)sub.textContent="Watch · Remember · Repeat · Classic memory challenge";
  if(head){head.innerHTML='<button type="button" id="ssBack">← Activity Library</button>';head.querySelector("#ssBack").onclick=()=>{state.activeApp=null;renderActivities()}}
  const connected=typeof connectedStudents==="function"?connectedStudents().map(s=>s.n):[];
@@ -130,7 +130,7 @@ function showSetup(){
   if(pilotField)pilotField.hidden=!isClassic;
  };
  modeSelect?.dispatchEvent(new Event("change"));
- document.getElementById("savedActivityPicker")?.classList.add("hidden");
+ document.getElementById("savedPresentationPicker")?.classList.add("hidden");
  const start=root.querySelector("#ssLaunch");
  if(start)start.onclick=()=>{
   const selected=[...root.querySelectorAll("[data-ss-member]:checked")].map(el=>el.dataset.ssMember);

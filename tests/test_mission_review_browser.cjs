@@ -132,6 +132,28 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
   const scenarioArt=await tc.request.get(BASE+'/activity-library-v3-art/scenario-builder.svg');
   assert.equal(scenarioArt.status(),200,'Scenario Builder artwork loads');
 
+  // Review 41: actual app setup headers, including bridge apps which previously
+  // looked for obsolete element IDs. Open via the same function shortcuts use.
+  await teacher.waitForFunction(()=>!!window.__siReview41Navigation);
+  for(const id of ['dominoes','word-grid','minefield','sketch','crew-survey','four-in-line','signal-sequence','bingo','si-plus']){
+   await teacher.evaluate(id=>openApp(id),id);
+   const workspace=teacher.locator('#activitiesPanel.si-r41-workspace');
+   const back=workspace.getByRole('button',{name:'Return to Activity Library',exact:true});
+   await back.waitFor();
+   assert.equal(await back.count(),1,id+' has one shared navigation control');
+   assert.equal(await workspace.locator('#activitiesWorkspaceClose').isVisible(),false,id+' has no competing close control');
+   const bounds=await back.boundingBox();assert.ok(bounds&&bounds.height>=44&&bounds.x>=0&&bounds.x+bounds.width<=1441,id+' return control fits');
+   await back.click();
+   await teacher.waitForFunction(()=>state.screen==='activities'&&!state.activeApp&&document.querySelector('#activityLibrarySearch'));
+  }
+  await teacher.evaluate(()=>openApp('spotlight'));
+  const spotlightReturn=teacher.locator('#spotlightWorkspaceOverlay').getByRole('button',{name:'Return to Activity Library',exact:true});
+  await spotlightReturn.waitFor();await spotlightReturn.click();
+  assert.equal(await teacher.locator('#spotlightWorkspaceOverlay').isVisible(),false);
+  await teacher.evaluate(()=>openApp('spotlight'));await spotlightReturn.waitFor();await spotlightReturn.click();
+  await teacher.evaluate(()=>{state.screen='classroom';render()});
+
+
   // Do not accept a screenshot where old theme rules push text outside the real buttons.
   const layout=await teacher.evaluate(()=>{
    const boxes=[...document.querySelectorAll('#teacherControlBar .single-mission-controls .control')].filter(b=>b.getClientRects().length);

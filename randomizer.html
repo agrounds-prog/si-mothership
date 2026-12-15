@@ -1165,8 +1165,8 @@ html:fullscreen #display-only .stage{height:calc(100vh - 74px)!important;min-hei
 </style>
 <link rel="stylesheet" href="/randomizer-v4.css?v=8">
 <link rel="stylesheet" href="/randomizer-textures-v9.css?v=9">
-<link rel="stylesheet" href="/randomizer-teacher-deck.css?v=1"></head>
-<body><header><div><small>SI MOTHERSHIP · CLASSROOM TOOLS</small><h1>✦ RANDOMIZER</h1></div><div class="row"><button id="screenBtn">↗ Launch Display</button><button id="returnBtn">← Mothership</button></div></header>
+<link rel="stylesheet" href="/randomizer-teacher-deck.css?v=1"><style>.si-r41-return{display:inline-flex!important;align-items:center;justify-content:center;gap:8px;min-height:46px;max-width:100%;box-sizing:border-box;padding:10px 16px!important;border:1px solid #69d8f5!important;border-radius:10px!important;background:linear-gradient(145deg,#1c526d,#0c2e49 52%,#0b2238)!important;color:#effbff!important;box-shadow:inset 0 1px 0 #b1f0ff30,0 3px 14px #0006!important;font:750 13px/1.25 system-ui,sans-serif!important;white-space:normal!important;cursor:pointer}.si-r41-return:hover{border-color:#b5f1ff!important;background:#246d8e!important}.si-r41-return:focus-visible{outline:3px solid #f2e59a;outline-offset:3px}</style></head>
+<body><header><div><small>SI MOTHERSHIP · CLASSROOM TOOLS</small><h1>✦ RANDOMIZER</h1></div><div class="row"><button id="screenBtn">↗ Launch Display</button><button id="returnBtn" class="si-r41-return">← Return to Activity Library</button></div></header>
 <main><section id="studio">
 <div class="studio-header">
   <div><div class="studio-kicker">MISSION CONTROL · RANDOMIZER</div><h2>TEACHER STUDIO</h2><p>Build the choices. Launch the show.</p></div>
@@ -1515,7 +1515,7 @@ function listen(data){if(!DISPLAY||!data||typeof data.revision!=="number"||data.
 $("fullscreenBtn").onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){$("status").textContent="Full-screen mode is unavailable in this browser."}};document.addEventListener("fullscreenchange",()=>{$("fullscreenBtn").textContent=document.fullscreenElement?"⤢ Exit Full Screen":"⛶ Full Screen"});
 if(DISPLAY){$("fullscreenBtn").hidden=false;$("returnBtn").style.display="none";$("screenBtn").style.display="none";$("spin").style.display="none";bc&&(bc.onmessage=e=>listen(e.data));window.addEventListener("storage",e=>{if(e.key===CHANNEL){try{listen(JSON.parse(e.newValue))}catch(_){}}});try{listen(JSON.parse(localStorage.getItem(CHANNEL)||"null"))}catch(_){};return}
 $("screenBtn").onclick=()=>{const w=window.open("/randomizer?display=1","siRandomizerDisplay","width=1100,height=780");if(!w)alert("Allow pop-ups to open the classroom display.");broadcast()};
-$("returnBtn").onclick=()=>location.assign("/");
+$("returnBtn").onclick=()=>{if(!confirm("Return to Activity Library? Save your set first if you want to keep any unsaved changes."))return;try{window.close()}catch(e){};setTimeout(()=>{if(!window.closed)location.assign("/?role=teacher&activityLibrary=1")},150)};
 $("styles").onclick=e=>{const btn=e.target.closest("[data-style]");if(btn&&!busy){styles=btn.dataset.style;winner="";winnerIndex=-1;presentPool=[];clearCelebration();drawProgress=0;$("drawProgress").firstElementChild.style.width="0%";$("stage").classList.remove("has-winner","is-spinning");$("result").textContent="Ready to randomize?";render()}};
 $("addBulk").onclick=()=>{const lines=$("bulk").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,80-choices.length);choices.push(...lines.map(text=>({text:text.slice(0,100),weight:1})));$("bulk").value="";pool=choices.map((_,i)=>i);render()};
 $("addChoice").onclick=()=>{if(choices.length>=80)return;choices.push({text:"New choice",weight:1});pool=choices.map((_,i)=>i);render()};
