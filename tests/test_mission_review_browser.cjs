@@ -251,6 +251,17 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
   assert.equal(await student.locator('#reviewAvatarPage').textContent(),'Page 3 / 4');
   await student.locator('#reviewAvatarPrev').click();
   await student.locator('#reviewAvatarPrev').click();
+  // Review 39: measure actual portrait geometry at desktop sidecar and iPhone widths.
+  for(const viewport of [{width:440,height:780},{width:390,height:650},{width:320,height:600}]){
+   await student.setViewportSize(viewport);
+   const layout=await grid.locator('[data-join-avatar]').evaluateAll(nodes=>{
+    const rects=nodes.map(n=>n.getBoundingClientRect());
+    return {squares:rects.every(r=>r.width>0&&Math.abs(r.width-r.height)<=2),separated:rects.every((r,i)=>rects.slice(i+1).every(q=>r.right<=q.left+1||q.right<=r.left+1||r.bottom<=q.top+1||q.bottom<=r.top+1)),fit:rects.every(r=>r.left>=-1&&r.right<=innerWidth+1)};
+   });
+   assert.ok(layout.squares&&layout.separated&&layout.fit,'Square, nonoverlapping avatar tiles at '+viewport.width+': '+JSON.stringify(layout));
+   await student.screenshot({path:shots+'/student-avatars-'+viewport.width+'.png',fullPage:true});
+  }
+  await student.setViewportSize({width:440,height:780});
   await student.screenshot({path:shots+'/student-440.png',fullPage:true});
   await library.locator('#reviewAvatarHide').click();
   await teacher.waitForFunction(()=>document.querySelector('#reviewAvatarMessage')?.textContent==='Avatar library saved');
@@ -260,6 +271,7 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
   await grid.locator('[data-join-avatar]').first().click();
   const name=student.locator('#joinStudentName');
   await name.waitFor();
+  assert.ok(await name.evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=16),'Name input prevents iOS focus zoom');
   assert.equal(await name.inputValue(),'');
   assert.equal(await name.getAttribute('required'),'');
   await student.locator('#joinClassBtn').click();
