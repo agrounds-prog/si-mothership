@@ -323,6 +323,54 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
   await teacher.locator('#buzzPanel').waitFor();
   assert.equal(await teacher.locator('#attentionSummary').isVisible(),false);
   await teacher.keyboard.press('Escape');
+  // Review 40: one atomic pack save, stable IDs, no duplicate import, six pages.
+  await teacher.locator('#openCustomRoster').click();await library.waitFor();
+  const legacyKeys=await teacher.evaluate(()=>BUILTIN_AVATARS.map(a=>a.key));
+  const previousStudentKey=await teacher.evaluate(()=>state.students.find(s=>s.n==='Review Student').avatarKey);
+  const fixture=await teacher.evaluate(()=>{
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=80;
+    const ctx=canvas.getContext('2d');
+    return {format:'si-mothership-avatar-pack-v1',portraits:Array.from({length:170},(_,i)=>{
+      ctx.fillStyle='rgb('+i+',100,'+(255-i)+')';ctx.fillRect(0,0,80,80);
+      ctx.fillStyle='white';ctx.font='22px sans-serif';ctx.fillText(String(i),10,40);
+      return {image:canvas.toDataURL('image/webp',.8)};
+    })};
+  });
+  const upload=async pack=>library.locator('#reviewAvatarPackFile').setInputFiles({name:'fixture.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(pack))});
+  await upload({...fixture,portraits:fixture.portraits.slice(0,169)});
+  await teacher.waitForFunction(()=>document.querySelector('#reviewAvatarMessage')?.textContent.includes('exactly 170'));
+  assert.equal(await library.locator('[data-review-avatar]').count(),96);
+  await upload(fixture);
+  await teacher.waitForFunction(()=>document.querySelector('#reviewAvatarMessage')?.textContent==='Avatar library saved',null,{timeout:30000});
+  assert.equal(await library.locator('[data-review-avatar]').count(),170);
+  const packRecords=JSON.parse((await (await tc.request.get(BASE+'/api/avatar-library')).json()).value);
+  assert.equal(packRecords.filter(a=>a.pack==='cinematic-170-v1').length,170);
+  assert.ok(legacyKeys.every(key=>packRecords.some(a=>a.key===key&&a.image)));
+  assert.equal(await teacher.evaluate(()=>state.students.find(s=>s.n==='Review Student').avatarKey),previousStudentKey);
+  await student.waitForFunction(key=>avatarAsset(key).image?.startsWith('data:image/webp;'),previousStudentKey,{timeout:15000});
+  await upload(fixture);
+  await teacher.waitForFunction(()=>document.querySelector('#reviewAvatarMessage')?.textContent==='Avatar library saved',null,{timeout:30000});
+  assert.equal(await library.locator('[data-review-avatar]').count(),170,'Re-import is idempotent');
+  const freshContext=await browser.newContext({viewport:{width:440,height:780}});
+  try{
+    const fresh=await freshContext.newPage();
+    await fresh.goto(BASE+'/?role=student&compact=1&code='+encodeURIComponent(code),{waitUntil:'domcontentloaded'});
+    if(await fresh.locator('#joinCodeInput').isVisible()){
+      await fresh.locator('#joinCodeInput').fill(code);await fresh.locator('#joinCodeBtn').click();
+    }
+    const freshGrid=fresh.locator('.join-avatar-grid[data-review-unified-library]');
+    await freshGrid.waitFor();
+    const allKeys=new Set();
+    for(let page=1;page<=6;page++){
+      assert.equal(await fresh.locator('#reviewAvatarPage').textContent(),'Page '+page+' / 6');
+      const keys=await freshGrid.locator('[data-join-avatar]').evaluateAll(nodes=>nodes.map(n=>n.dataset.joinAvatar));
+      assert.equal(keys.length,page===6?20:30);
+      for(const key of keys){assert.ok(!allKeys.has(key));allKeys.add(key);}
+      if(page<6)await fresh.locator('#reviewAvatarNext').click();
+    }
+    assert.equal(allKeys.size,170);assert.ok(allKeys.has('custom_cinematic_170'));
+    assert.equal(await fresh.locator('#reviewAvatarNext').isDisabled(),true);
+  }finally{await freshContext.close();}
   assert.deepEqual(errors,[]);
   console.log('PASS Mission Control review: controls, alerts, avatar persistence and paginated student grid');
  }catch(e){await teacher.screenshot({path:shots+'/teacher-failure.png',fullPage:true}).catch(()=>{});await student.screenshot({path:shots+'/student-failure.png',fullPage:true}).catch(()=>{});throw e}finally{await browser.close()}
