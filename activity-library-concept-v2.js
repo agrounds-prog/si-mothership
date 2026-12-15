@@ -199,13 +199,13 @@
   function rememberBridge(){
    const id=state.activeApp;if(!bridgeApps.has(id))return;
    const fields=[...get("activityGrid").querySelectorAll("input:not([type=file]),select,textarea")];
-   drafts.set(id,fields.map(el=>({id:el.id,name:el.name,value:el.value,checked:el.checked,seat:el.dataset.filSeat??null})));
+   drafts.set(id,fields.map(el=>({id:el.id,name:el.name,value:el.value,checked:el.checked,seat:el.dataset.filSeat??null,member:el.dataset.ssMember??null})));
   }
   function restoreBridge(id){
    if(!drafts.has(id))return;
    const fields=[...get("activityGrid").querySelectorAll("input:not([type=file]),select,textarea")];
    for(const record of drafts.get(id)){
-    const el=fields.find(e=>record.id?e.id===record.id:record.seat!==null?e.dataset.filSeat===record.seat:record.name&&e.name===record.name&&e.value===record.value);
+    const el=fields.find(e=>record.id?e.id===record.id:record.seat!==null?e.dataset.filSeat===record.seat:record.member!==null?e.dataset.ssMember===record.member:record.name&&e.name===record.name&&e.value===record.value);
     if(!el)continue;
     if(el.type==="radio"||el.type==="checkbox")el.checked=record.checked;
     else el.value=record.value;
@@ -272,11 +272,11 @@
    });
   }
   function refresh(){
-   const active=state.activeApp&&!state.activityRun&&!state.assigningSlot&&state.screen==="activities";
+   const active=state.activeApp&&!state.activityRun&&state.assigningSlot==null&&state.screen==="activities";
    const setup=!!active;
    panel.classList.toggle("si-r41-workspace",setup);
    if(setup){
-    const app=typeof appById==="function"?appById(state.activeApp):null;
+    const app=(typeof appById==="function"?appById(state.activeApp):null)||({"four-in-line":{id:"four-in-line",name:"FOUR IN LINE",subtitle:"Cosmic strategy · Two players or teams"},"signal-sequence":{id:"signal-sequence",name:"SIGNAL SEQUENCE",subtitle:"Watch · Remember · Repeat"}})[state.activeApp];
     const button=head.querySelector("#backToAppsBtn,#filBackToLibrary,#ssBack,.si-r41-return");
     if(button)decorate(button);else makeButton(head);
     const title=get("activitiesTitle"),sub=get("activitiesSubtitle");
@@ -290,7 +290,13 @@
      const src="/activity-library-v3-art/"+slug+".svg";
      if(art.getAttribute("src")!==src){art.hidden=false;art.src=src;}
     }
-   }else panel.querySelector(".si-r41-app-art")?.remove();
+   }else {
+    panel.querySelector(".si-r41-app-art")?.remove();
+    for(const button of panel.querySelectorAll(".fil-open,.ss-open")){
+     if(button.dataset.siR41Open==="1")continue;
+     button.dataset.siR41Open="1";button.onclick=()=>openApp(button.dataset.openApp);
+    }
+   }
    const editor=get("presentationBuilderPanel");
    if(state.presentationEditor&&editor&&!editor.classList.contains("hidden")){
     const host=editor.querySelector(".builder-top-actions");
