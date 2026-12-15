@@ -9,6 +9,13 @@ on:
       - student-companion.js
       - teacher-login-keypad.js
       - dashboard-polish.css
+      - activity-library-concept-v2.js
+      - activity-library-concept-v2.css
+      - four-in-line-bridge.js
+      - signal-sequence-bridge.js
+      - randomizer.html
+      - aac-plus-teacher.html
+      - aac-plus.js
       - scripts/release_gate.py
       - tests/test_mission_review_browser.cjs
       - .github/workflows/mission-review-browser.yml
