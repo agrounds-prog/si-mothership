@@ -14941,7 +14941,7 @@ body.role-student #student .join-confirm-hero{background:linear-gradient(140deg,
 <style id="mission-review-docking-art">body.role-student{--review-docking-emblem:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22m%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%238caaba%22%2F%3E%3Cstop%20offset%3D%22.3%22%20stop-color%3D%22%23365061%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2314232e%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M18%203h64l15%2015v64L82%2097H18L3%2082V18Z%22%20fill%3D%22url(%23m)%22%20stroke%3D%22%23a3c4d1%22%20stroke-width%3D%222%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2238%22%20fill%3D%22%23102c3c%22%20stroke%3D%22%2381cddd%22%20stroke-width%3D%222%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2231%22%20fill%3D%22%230a1c28%22%20stroke%3D%22%23356579%22%20stroke-dasharray%3D%223%205%22%2F%3E%3Cpath%20d%3D%22M50%2019%2064%2040v19L50%2072%2036%2059V40Z%22%20fill%3D%22%235e9bad%22%20stroke%3D%22%23d1f5ff%22%20stroke-width%3D%222%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2245%22%20r%3D%227%22%20fill%3D%22%2312384b%22%20stroke%3D%22%23a8e8ef%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M36%2048%2025%2063v10l14-9M64%2048l11%2015v10l-14-9M45%2073l5%2014%205-14%22%20fill%3D%22%2366d6df%22%20stroke%3D%22%23a7f7ff%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}</style>
 <style id="mission-review-avatar-library">
 #teacher #customRosterPanel:not(.hidden){position:fixed!important;z-index:10070!important;inset:50% auto auto 50%!important;transform:translate(-50%,-50%)!important;width:min(980px,calc(100vw - 24px))!important;max-width:980px!important;max-height:calc(100dvh - 24px)!important;overflow:auto!important;box-sizing:border-box!important;padding:16px!important;background:linear-gradient(145deg,#293d4b,#0b1924)!important;border:1px solid #7093a4!important;border-radius:12px!important;box-shadow:0 0 0 100vmax #020914b8,0 14px 50px #000b!important}
-#teacher .review-library-summary{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0;color:#bce5eb}
+#teacher .review-library-summary{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:10px 0;color:#bce5eb}
 #teacher .review-library-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,220px);gap:12px}
 #teacher .review-library-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;max-height:55dvh;overflow:auto;align-content:start;padding:4px;min-width:0}
 #teacher .review-library-tile{display:grid;justify-items:center;gap:2px;padding:5px;min-width:0;border:1px solid #536e7b;border-radius:8px;background:#152935;color:#e8f5f7}
@@ -18630,6 +18630,38 @@ async function refreshReviewAvatarRecords(){
     }
   }catch(e){}
 }
+/* Review 40: one-file cinematic pack import. Reuse all 96 built-in keys,
+   add deterministic new keys, preserve teacher overrides and visibility.
+   Validate the entire file before doing the existing single server save. */
+async function readReviewCinematicPack(file){
+  if(!file||file.size>8*1024*1024)throw Error('Choose the cinematic avatar pack JSON under 8 MB.');
+  let pack;try{pack=JSON.parse(await file.text())}catch(e){throw Error('This is not a valid avatar pack JSON.')}
+  if(pack?.format!=='si-mothership-avatar-pack-v1'||!Array.isArray(pack.portraits)||pack.portraits.length!==170)throw Error('The pack must contain exactly 170 cinematic portraits.');
+  const images=pack.portraits.map(p=>p?.image);
+  if(new Set(images).size!==170)throw Error('The pack contains duplicate portraits.');
+  const prefix='data:image/webp;base64,';
+  for(const image of images){
+    if(typeof image!=='string'||image.length>150000||!/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(image))throw Error('Every portrait must be a valid WebP image.');
+    const bytes=atob(image.slice(prefix.length));
+    if(bytes.slice(0,4)!=='RIFF'||bytes.slice(8,12)!=='WEBP')throw Error('A portrait has an invalid WebP header.');
+  }
+  for(let i=0;i<images.length;i+=12){
+    await Promise.all(images.slice(i,i+12).map(src=>new Promise((resolve,reject)=>{
+      const img=new Image();
+      img.onload=()=>img.naturalWidth===img.naturalHeight&&img.naturalWidth>=64&&img.naturalWidth<=512?resolve():reject(Error('All portraits must be square, 64–512 pixels.'));
+      img.onerror=()=>reject(Error('A portrait could not be decoded.'));
+      img.src=src;
+    })));
+  }
+  const records=new Map(customAvatarAssets.filter(a=>a&&typeof a.key==='string').map(a=>[a.key,a]));
+  images.forEach((image,i)=>{
+    const built=BUILTIN_AVATARS[i],key=built?.key||'custom_cinematic_'+String(i+1).padStart(3,'0');
+    const previous=records.get(key)||{key};
+    if(previous.image&&previous.pack!=='cinematic-170-v1')return;
+    records.set(key,{...previous,key,...(!built&&!previous.name?{name:'Crew '+String(i+1).padStart(3,'0')}:{ }),image,source:'custom',pack:'cinematic-170-v1'});
+  });
+  return [...records.values()];
+}
 function renderCustomRoster(){
   const panel=$('#customRosterPanel');if(!panel)return;
   const show=SESSION_ROLE==='teacher'&&state.customRosterOpen&&!state.ended;
@@ -18644,7 +18676,7 @@ function renderCustomRoster(){
   const oldScroll=panel.querySelector('#reviewAvatarGrid')?.scrollTop||0;
   panel.innerHTML=`
     <div class="custom-roster-top"><div><span class="eyebrow">CREW MANAGEMENT</span><h2>Avatar Library</h2><p>One library for every class. Select a portrait to replace, hide or move it.</p></div><button id="closeCustomRoster" class="custom-roster-close">Close</button></div>
-    <div class="review-library-summary"><b>${visible} available · ${assets.length-visible} hidden</b><button id="reviewAvatarAdd" ${reviewAvatarSaving?'disabled':''}>＋ Add avatar</button><input hidden id="reviewAvatarAddFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
+    <div class="review-library-summary"><b>${visible} available · ${assets.length-visible} hidden</b><button id="reviewAvatarImportPack" ${reviewAvatarSaving?'disabled':''} title="Install the 170 cinematic portraits; keeps existing avatar IDs and teacher replacements">Install 170-Avatar Pack</button><input hidden id="reviewAvatarPackFile" type="file" accept=".json,application/json"><button id="reviewAvatarAdd" ${reviewAvatarSaving?'disabled':''}>＋ Add avatar</button><input hidden id="reviewAvatarAddFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
     <div class="review-library-layout"><div id="reviewAvatarGrid" class="review-library-grid">${assets.map((a,i)=>`<button class="review-library-tile ${a.hidden?'is-hidden':''}" type="button" data-review-avatar="${esc(a.key)}" aria-pressed="${a.key===reviewAvatarSelected}" aria-label="Portrait ${i+1}${a.hidden?' (hidden)':''}">${avatarTileArt(a)}${a.hidden?'<small>Hidden</small>':''}</button>`).join('')}</div>
     <section class="review-avatar-editor">${selected?`<div class="review-avatar-preview">${avatarTileArt(selected)}</div><button id="reviewAvatarReplace">Replace picture</button><input hidden id="reviewAvatarReplaceFile" type="file" accept="image/png,image/jpeg,image/webp"><button id="reviewAvatarHide">${selected.hidden?'Show in student library':'Hide from student library'}</button><div class="review-library-move"><button id="reviewAvatarEarlier" ${assets[0].key===selected.key?'disabled':''}>← Earlier</button><button id="reviewAvatarLater" ${assets[assets.length-1].key===selected.key?'disabled':''}>Later →</button></div>${BUILTIN_AVATARS.some(a=>a.key===selected.key)&&selected.image?'<button id="reviewAvatarRestore">Restore original picture</button>':''}<small>Existing student names and avatar IDs are preserved. Hidden portraits stay available to existing students.</small>`:''}<p id="reviewAvatarMessage" role="status">${reviewAvatarSaving?'Saving avatar library…':''}</p></section></div>`;
   panel.querySelector('#reviewAvatarGrid').scrollTop=oldScroll;
@@ -18659,11 +18691,13 @@ function renderCustomRoster(){
   };
   const edit=(key,changes)=>{const records=customAvatarAssets.filter(a=>a&&a.key!==key);const previous=customAvatarAssets.find(a=>a?.key===key)||{key};return [...records,{...previous,...changes,key}]};
   const imageFor=async file=>{if(!file||!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>12*1024*1024)throw Error('Choose a PNG, JPEG or WebP image under 12 MB.');return normalizeAvatarImage(file)};
+  $('#reviewAvatarImportPack').onclick=()=>$('#reviewAvatarPackFile').click();
+  $('#reviewAvatarPackFile').onchange=e=>{const file=e.target.files[0];if(file)run(()=>readReviewCinematicPack(file))};
   $('#reviewAvatarAdd').onclick=()=>$('#reviewAvatarAddFile').click();
   $('#reviewAvatarAddFile').onchange=e=>{const file=e.target.files[0];if(!file)return;run(async()=>{const image=await imageFor(file),key=newCustomAvatarKey('portrait');reviewAvatarSelected=key;return edit(key,{image,source:'custom'})})};
   if(!selected)return;
   $('#reviewAvatarReplace').onclick=()=>$('#reviewAvatarReplaceFile').click();
-  $('#reviewAvatarReplaceFile').onchange=e=>{const file=e.target.files[0];if(file)run(async()=>edit(selected.key,{image:await imageFor(file)}))};
+  $('#reviewAvatarReplaceFile').onchange=e=>{const file=e.target.files[0];if(file)run(async()=>edit(selected.key,{image:await imageFor(file),pack:null}))};
   $('#reviewAvatarHide').onclick=()=>{if(!selected.hidden&&visible<=1)return toast('Keep at least one avatar available');run(()=>edit(selected.key,{hidden:!selected.hidden}))};
   const move=dir=>{const keys=assets.map(a=>a.key),i=keys.indexOf(selected.key),j=i+dir;if(j<0||j>=keys.length)return;[keys[i],keys[j]]=[keys[j],keys[i]];run(()=>{const map=new Map(customAvatarAssets.filter(a=>a&&a.key).map(a=>[a.key,a]));keys.forEach((key,order)=>map.set(key,{...map.get(key),key,order}));return [...map.values()]})};
   $('#reviewAvatarEarlier').onclick=()=>move(-1);$('#reviewAvatarLater').onclick=()=>move(1);
