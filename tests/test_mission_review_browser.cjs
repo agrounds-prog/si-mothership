@@ -209,7 +209,7 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
   await teacher.locator('#openCustomRoster').click();
   const library=teacher.locator('#customRosterPanel');
   await library.waitFor();
-  assert.equal(await library.locator('[data-review-avatar]').count(),60);
+  assert.equal(await library.locator('[data-review-avatar]').count(),96);
   const first=library.locator('[data-review-avatar]').first();
   const key=await first.getAttribute('data-review-avatar');
   assert.equal(await library.locator('#reviewAvatarName').count(),0);
@@ -234,15 +234,28 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
   const grid=student.locator('.join-avatar-grid[data-review-unified-library]');
   await grid.waitFor();
   await student.waitForFunction(()=>document.querySelector('.join-avatar-grid')?.dataset.siAvatarEnhanced==='1');
-  assert.equal(await grid.locator('[data-join-avatar]').count(),59);
-  assert.equal(await grid.locator('[data-join-avatar]:not([hidden])').count(),59,'Full library is scrollable, not paginated');
-  assert.equal(await student.locator('.si-avatar-page-buttons').isVisible(),false);
+  assert.equal(await grid.locator('[data-join-avatar]').count(),30);
+  assert.equal(await student.locator('#reviewAvatarPage').textContent(),'Page 1 / 4');
+  assert.equal(await student.locator('#reviewAvatarPrev').isDisabled(),true);
   assert.equal(await grid.locator('[data-join-avatar="'+key+'"]').count(),0);
+  const seen=new Set();
+  for(let page=0;page<4;page++){
+    const keys=await grid.locator('[data-join-avatar]').evaluateAll(nodes=>nodes.map(n=>n.dataset.joinAvatar));
+    assert.equal(keys.length,page===3?5:30);
+    for(const avatar of keys){assert.ok(!seen.has(avatar));seen.add(avatar);}
+    if(page<3)await student.locator('#reviewAvatarNext').click();
+  }
+  assert.equal(seen.size,95);assert.ok(seen.has('builtin_crew_96'));
+  assert.equal(await student.locator('#reviewAvatarNext').isDisabled(),true);
+  await student.locator('#reviewAvatarPrev').click();
+  assert.equal(await student.locator('#reviewAvatarPage').textContent(),'Page 3 / 4');
+  await student.locator('#reviewAvatarPrev').click();
+  await student.locator('#reviewAvatarPrev').click();
   await student.screenshot({path:shots+'/student-440.png',fullPage:true});
   await library.locator('#reviewAvatarHide').click();
   await teacher.waitForFunction(()=>document.querySelector('#reviewAvatarMessage')?.textContent==='Avatar library saved');
-  await student.waitForFunction(()=>document.querySelectorAll('.join-avatar-grid [data-join-avatar]:not([hidden])').length===60,null,{timeout:15000});
-  assert.equal(await student.locator('.si-avatar-navigator').count(),0,'No name search or pager');
+  await student.waitForFunction(k=>!!document.querySelector('.join-avatar-grid [data-join-avatar="'+k+'"]'),key,{timeout:15000});
+  assert.equal(await grid.locator('[data-join-avatar]').count(),30);
   assert.equal(await grid.locator('[data-join-avatar] strong').count(),0,'No avatar name labels');
   await grid.locator('[data-join-avatar]').first().click();
   const name=student.locator('#joinStudentName');
@@ -299,6 +312,6 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
   assert.equal(await teacher.locator('#attentionSummary').isVisible(),false);
   await teacher.keyboard.press('Escape');
   assert.deepEqual(errors,[]);
-  console.log('PASS Mission Control review: controls, alerts, avatar persistence and full student grid');
+  console.log('PASS Mission Control review: controls, alerts, avatar persistence and paginated student grid');
  }catch(e){await teacher.screenshot({path:shots+'/teacher-failure.png',fullPage:true}).catch(()=>{});await student.screenshot({path:shots+'/student-failure.png',fullPage:true}).catch(()=>{});throw e}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
