@@ -916,50 +916,45 @@ function installReview28ActivityArt(){
  }).catch(()=>{/* No asset pack: existing graphics and all controls remain available. */});
 }
 
-/* Review 35: keep the alert rail compact and surface raised hands in the
-   existing Buzz Queue without merging their underlying classroom state. */
-function installReview36HandNotifications(){
+/* Review 37: use the former Class Alerts slot as a dedicated raised-hand
+   inbox. Keep the native drawer lifecycle and the other three queues intact. */
+function installReview37RaisedHands(){
  if(!isReview())return;
  const teacher=$('#teacher'),summary=$('#attentionSummary');
- if(!teacher||!summary||document.getElementById('siR36HandNotifications'))return;
+ if(!teacher||!summary||document.getElementById('siR37HandList'))return;
  const scope='body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher';
- const style=document.createElement('style');style.id='mission-review-36-notifications';
+ const style=document.createElement('style');style.id='mission-review-37-raised-hands';
  style.textContent=`
- ${scope} .mission-grid.si-bridge-rebuild #teacherControlBar .mission-context-title::after{content:"ARTWORK REVIEW 36"!important}
+ ${scope} .mission-grid.si-bridge-rebuild #teacherControlBar .mission-context-title::after{content:"ARTWORK REVIEW 37"!important}
  ${scope} #attentionSummary#attentionSummary#attentionSummary[hidden]{display:none!important}
  ${scope} #attentionSummary#attentionSummary#attentionSummary.review-open:not([hidden]){
   position:fixed!important;inset:var(--si-review-menu-top,110px) 16px auto auto!important;
   width:min(400px,calc(100vw - 32px))!important;max-height:calc(100dvh - var(--si-review-menu-top,110px) - 16px)!important;
   overflow:auto!important;z-index:10060!important;box-sizing:border-box!important;
  }
- ${scope} #attentionSummary .attention-summary-chips{display:grid!important;grid-template-columns:1fr!important;gap:6px!important}
- ${scope} #attentionSummary .attention-summary-chips .attention-chip{display:flex!important;justify-content:space-between!important;align-items:center!important;font-size:13px!important;padding:6px 10px!important}
- ${scope} #siR36HandNotifications[hidden]{display:none!important}
- ${scope} #siR36HandNotifications{
-  position:fixed!important;right:var(--si-r36-right,20px)!important;bottom:var(--si-r36-bottom,135px)!important;
-  width:min(290px,calc(100vw - 32px))!important;max-height:35dvh!important;overflow:auto!important;
-  z-index:10055!important;display:grid!important;gap:7px!important;padding:0!important;
-  background:none!important;pointer-events:none;
- }
- ${scope} #siR36HandNotifications .si-r36-notification{
-  display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:10px;
-  background:linear-gradient(145deg,#192f3b,#0b1b28);color:#fff;
-  border:1px solid #e7bd73;border-left:4px solid #f4c56d;border-radius:9px;
-  padding:12px;box-shadow:0 5px 18px #0009;pointer-events:auto;
- }
- ${scope} .si-r36-notification .si-r36-hand-icon{font-size:25px;line-height:1}
- ${scope} .si-r36-notification .si-r36-message{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
- ${scope} .si-r36-notification .si-r36-message small{color:#f6d79c;font-size:11px;font-weight:800;letter-spacing:.06em}
- ${scope} .si-r36-notification .si-r36-message b{font-size:14px;line-height:1.3}
- ${scope} .si-r36-notification button{border:1px solid #91b4bd;border-radius:6px;background:#173847;color:#fff;min-width:36px;min-height:36px;font-size:20px;cursor:pointer}
- ${scope} .si-r36-notification button:focus-visible{outline:2px solid #fff;outline-offset:2px}
- @media(max-width:1219px){${scope} #siR36HandNotifications{right:12px!important;bottom:12px!important}}
+ ${scope} #attentionSummary .attention-summary-copy,${scope} #attentionSummary .attention-summary-chips{display:none!important}
+ ${scope} #siR37HandList{display:grid;gap:8px;clear:both;margin-top:12px}
+ ${scope} #siR37HandList .si-r37-hand-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(145deg,#192f3b,#0b1b28);color:#fff;border:1px solid #527b88;border-radius:6px;padding:10px}
+ ${scope} #siR37HandList .si-r37-hand-row b{overflow-wrap:anywhere;min-width:0}
+ ${scope} #siR37HandList button{border:1px solid #91b4bd;border-radius:6px;background:#173847;color:#fff;min-width:36px;min-height:36px;font-size:20px;cursor:pointer}
+ ${scope} #siR37HandList button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+ ${scope} .review-alert-trigger[aria-controls="attentionSummary"][data-pending="true"]{box-shadow:inset 0 0 12px #efb95f55,0 0 8px #efb95f66!important}
+ ${scope} .review-alert-trigger[aria-controls="attentionSummary"] .review-signal-art{background:none!important}
  `;
  document.body.appendChild(style);
- const region=document.createElement('section');region.id='siR36HandNotifications';region.hidden=true;region.setAttribute('aria-label','Raised hand notifications');region.setAttribute('aria-live','polite');region.setAttribute('aria-atomic','false');teacher.appendChild(region);
- // The shell creates alert triggers separately. Do not abort notification
- // installation if the trigger is not present at this instant.
- let summaryTrigger=null,summaryObserver=null;
+ const heading=document.createElement('div');heading.className='section-heading';
+ const title=document.createElement('span');title.textContent='RAISED HANDS';heading.appendChild(title);
+ const list=document.createElement('div');list.id='siR37HandList';list.setAttribute('aria-label','Raised hands');list.setAttribute('aria-live','polite');
+ const empty=document.createElement('p');empty.className='empty';empty.textContent='No raised hands';list.appendChild(empty);
+ summary.append(heading,list);
+ let summaryTrigger=null,triggerObserver=null;
+ const cards=new Map();
+ const syncCounter=()=>{
+  if(!summaryTrigger)return;
+  const count=summaryTrigger.querySelector('b'),total=String(cards.size),pending=String(cards.size>0);
+  if(count&&count.textContent!==total)count.textContent=total;
+  if(summaryTrigger.dataset.pending!==pending)summaryTrigger.dataset.pending=pending;
+ };
  const syncSummary=()=>{
   const open=!!summaryTrigger&&summaryTrigger.getAttribute('aria-expanded')==='true'&&summary.classList.contains('review-open');
   if(summary.hidden===open)summary.hidden=!open;
@@ -968,16 +963,27 @@ function installReview36HandNotifications(){
  };
  const bindSummary=()=>{
   const trigger=teacher.querySelector('.review-alert-trigger[aria-controls="attentionSummary"]');
-  if(trigger!==summaryTrigger){summaryObserver?.disconnect();summaryTrigger=trigger;if(trigger){summaryObserver=new MutationObserver(syncSummary);summaryObserver.observe(trigger,{attributes:true,attributeFilter:['aria-expanded']})}}
-  syncSummary();
+  if(trigger!==summaryTrigger){
+   triggerObserver?.disconnect();summaryTrigger=trigger;
+   if(trigger){
+    const label=trigger.querySelector('span:not(.review-signal-art)');if(label)label.textContent='Raised Hands';
+    const art=trigger.querySelector('.review-signal-art');
+    if(art){
+     art.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-4l-3-5a1.6 1.6 0 0 1 2.6-1.8L8 14"/></svg>';
+     const img=new Image();img.className='si-r27-raster';img.alt='';
+     img.onload=()=>{if(art.isConnected){art.appendChild(img);art.classList.add('si-r27-image')}};
+     img.src='/dashboard-art/navigation_icons/raise_hand.png';
+    }
+    const close=summary.querySelector('.review-menu-close');if(close)close.setAttribute('aria-label','Close Raised Hands');
+    // The legacy shell still observes its hidden aggregate counts. Correct
+    // that slot before paint without modifying the other count sources.
+    triggerObserver=new MutationObserver(()=>{syncCounter();syncSummary()});
+    triggerObserver.observe(trigger,{attributes:true,attributeFilter:['aria-expanded','data-pending'],childList:true,characterData:true,subtree:true});
+   }
+  }
+  syncCounter();syncSummary();
  };
  new MutationObserver(syncSummary).observe(summary,{attributes:true,attributeFilter:['class','style','hidden']});
- for(const [id,label] of [['attentionHelpChip','Help requests'],['attentionBuzzChip','Buzz queue'],['attentionPhotoChip','Photos']]){
-  const chip=document.getElementById(id);if(!chip)continue;
-  for(const node of [...chip.childNodes])if(node.nodeType===3)node.remove();
-  chip.prepend(document.createTextNode(label+' '));
- }
- const cards=new Map();
  const syncHands=()=>{
   if(typeof state==='undefined')return;
   const connected=new Set((state.students||[]).filter(s=>!s.offline).map(s=>s.n));
@@ -985,27 +991,17 @@ function installReview36HandNotifications(){
   for(const [name,card] of cards){if(!active.has(name)){card.remove();cards.delete(name)}}
   for(const name of active){
    if(cards.has(name))continue;
-   const card=document.createElement('div');card.className='si-r36-notification';
-   const icon=document.createElement('span');icon.className='si-r36-hand-icon';icon.textContent='✋';icon.setAttribute('aria-hidden','true');
-   const message=document.createElement('span');message.className='si-r36-message';
-   const title=document.createElement('small');title.textContent='HAND RAISED';const student=document.createElement('b');student.textContent=name;message.append(title,student);
+   const card=document.createElement('div');card.className='si-r37-hand-row';
+   const student=document.createElement('b');student.textContent=name;
    const ack=document.createElement('button');ack.type='button';ack.textContent='✓';ack.title='Acknowledge';ack.setAttribute('aria-label','Acknowledge raised hand from '+name);
    ack.onclick=()=>{state.alerts=(state.alerts||[]).filter(a=>!(a.type==='hand'&&a.name===name));if(typeof render==='function')render();syncHands()};
-   card.append(icon,message,ack);cards.set(name,card);region.appendChild(card);
+   card.append(student,ack);cards.set(name,card);list.appendChild(card);
   }
-  region.hidden=!cards.size;
- };
- const position=()=>{
-  const rail=$('#siV85AlertStack'),dock=$('#appShortcutsPanel');
-  if(rail){const r=rail.getBoundingClientRect();region.style.setProperty('--si-r36-right',Math.max(12,innerWidth-r.right)+'px')}
-  if(dock){const r=dock.getBoundingClientRect();region.style.setProperty('--si-r36-bottom',Math.max(12,innerHeight-r.top+10)+'px')}
+  empty.hidden=cards.size>0;syncCounter();
  };
  let queued=false;
- const sync=()=>{queued=false;bindSummary();syncHands();position()};
+ const sync=()=>{queued=false;bindSummary();syncHands()};
  const schedule=()=>{if(!queued){queued=true;requestAnimationFrame(sync)}};
- // Observe the real roster redraw on incoming student state, independently
- // of any legacy renderRight overrides. The notification itself never opens
- // an alert drawer or writes to the actual buzz queue.
  const roster=$('#avatarLine'),rosterAlert=$('#rosterAlert'),stack=$('#siV85AlertStack');
  const observer=new MutationObserver(schedule);
  for(const root of [roster,rosterAlert,stack||$('.right-rail')].filter(Boolean))observer.observe(root,{childList:true,subtree:true,characterData:true});
@@ -1013,8 +1009,6 @@ function installReview36HandNotifications(){
   const original=renderRight;
   renderRight=function(){const result=original.apply(this,arguments);schedule();return result};
  }
- const resize=new ResizeObserver(schedule);for(const root of [stack,$('#appShortcutsPanel')].filter(Boolean))resize.observe(root);
- window.addEventListener('resize',schedule,{passive:true});
  sync();
 }
 
@@ -1465,7 +1459,7 @@ function init(){
  if(!installHeader())return;
  addTheme();tunePanels();installShortcutArtwork();installLibraryArtwork();installApprovedArtwork();
  document.body.classList.add('si-v80-dashboard');
- installOriginalReviewChrome();installAlertStack();installReview18ConsoleArt();installReview20Finish();installReview21Artwork();installReview22Bridge();installReview25InstrumentDeck();installReview26CockpitIllustration();installReview27Art();installReview28ActivityArt();installReview29Finish();installReview32VisibleArtwork();installReview33ConceptControls();installReview36HandNotifications();installClassroomTools();
+ installOriginalReviewChrome();installAlertStack();installReview18ConsoleArt();installReview20Finish();installReview21Artwork();installReview22Bridge();installReview25InstrumentDeck();installReview26CockpitIllustration();installReview27Art();installReview28ActivityArt();installReview29Finish();installReview32VisibleArtwork();installReview33ConceptControls();installReview37RaisedHands();installClassroomTools();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
 else init();
