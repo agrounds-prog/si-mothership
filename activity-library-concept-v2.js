@@ -308,7 +308,10 @@
   const originalOpen=openApp;
   openApp=function(id){
    if(["aac-plus","randomizer"].includes(id)&&!state.activityRun&&!state.ended)showLibrary();
-   const value=originalOpen.apply(this,arguments);
+   let value;
+   if(bridgeApps.has(id)&&!state.activityRun&&!state.ended){
+    state.activeApp=id;state.assigningSlot=null;state.presentationLibraryOpen=false;state.presentationEditor=null;state.screen="activities";render();
+   }else value=originalOpen.apply(this,arguments);
    if(id==="spotlight"){const overlay=get("spotlightWorkspaceOverlay");if(overlay)overlay.style.display="flex";}
    if(bridgeApps.has(id))restoreBridge(id);
    refresh();return value;
