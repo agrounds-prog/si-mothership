@@ -209,7 +209,11 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
   await teacher.locator('#openCustomRoster').click();
   const library=teacher.locator('#customRosterPanel');
   await library.waitFor();
-  assert.equal(await library.locator('[data-review-avatar]').count(),96);
+  assert.equal(await library.locator('[data-review-avatar]').count(),170);
+  assert.equal(await library.locator('[data-review-avatar] .avatar-art img').count(),170);
+  const urls=await library.locator('[data-review-avatar] .avatar-art img').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('src')));
+  assert.equal(new Set(urls).size,170);
+  assert.ok(urls.every(u=>u.startsWith('/cinematic-avatar-v40/')));
   const first=library.locator('[data-review-avatar]').first();
   const key=await first.getAttribute('data-review-avatar');
   assert.equal(await library.locator('#reviewAvatarName').count(),0);
@@ -235,22 +239,22 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
   await grid.waitFor();
   await student.waitForFunction(()=>document.querySelector('.join-avatar-grid')?.dataset.siAvatarEnhanced==='1');
   assert.equal(await grid.locator('[data-join-avatar]').count(),30);
-  assert.equal(await student.locator('#reviewAvatarPage').textContent(),'Page 1 / 4');
+  assert.equal(await student.locator('#reviewAvatarPage').textContent(),'Page 1 / 6');
   assert.equal(await student.locator('#reviewAvatarPrev').isDisabled(),true);
   assert.equal(await grid.locator('[data-join-avatar="'+key+'"]').count(),0);
   const seen=new Set();
-  for(let page=0;page<4;page++){
+  for(let page=0;page<6;page++){
     const keys=await grid.locator('[data-join-avatar]').evaluateAll(nodes=>nodes.map(n=>n.dataset.joinAvatar));
-    assert.equal(keys.length,page===3?5:30);
+    assert.equal(keys.length,page===5?19:30);
+    await student.waitForFunction(()=>[...document.querySelectorAll('.join-avatar-grid [data-join-avatar] img')].length===document.querySelectorAll('.join-avatar-grid [data-join-avatar]').length&&[...document.querySelectorAll('.join-avatar-grid [data-join-avatar] img')].every(img=>img.complete&&img.naturalWidth===160&&img.naturalHeight===160),null,{timeout:15000});
     for(const avatar of keys){assert.ok(!seen.has(avatar));seen.add(avatar);}
-    if(page<3)await student.locator('#reviewAvatarNext').click();
+    if(page<5)await student.locator('#reviewAvatarNext').click();
   }
-  assert.equal(seen.size,95);assert.ok(seen.has('builtin_crew_96'));
+  assert.equal(seen.size,169);assert.ok(seen.has('custom_cinematic_170'));assert.ok(seen.has('builtin_crew_96'));
   assert.equal(await student.locator('#reviewAvatarNext').isDisabled(),true);
   await student.locator('#reviewAvatarPrev').click();
-  assert.equal(await student.locator('#reviewAvatarPage').textContent(),'Page 3 / 4');
-  await student.locator('#reviewAvatarPrev').click();
-  await student.locator('#reviewAvatarPrev').click();
+  assert.equal(await student.locator('#reviewAvatarPage').textContent(),'Page 5 / 6');
+  for(let i=0;i<4;i++)await student.locator('#reviewAvatarPrev').click();
   // Review 39: measure actual portrait geometry at desktop sidecar and iPhone widths.
   for(const viewport of [{width:440,height:780},{width:390,height:650},{width:320,height:600}]){
    await student.setViewportSize(viewport);
@@ -339,7 +343,7 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
   const upload=async pack=>library.locator('#reviewAvatarPackFile').setInputFiles({name:'fixture.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(pack))});
   await upload({...fixture,portraits:fixture.portraits.slice(0,169)});
   await teacher.waitForFunction(()=>document.querySelector('#reviewAvatarMessage')?.textContent.includes('exactly 170'));
-  assert.equal(await library.locator('[data-review-avatar]').count(),96);
+  assert.equal(await library.locator('[data-review-avatar]').count(),170);
   await upload(fixture);
   await teacher.waitForFunction(()=>document.querySelector('#reviewAvatarMessage')?.textContent==='Avatar library saved',null,{timeout:30000});
   assert.equal(await library.locator('[data-review-avatar]').count(),170);
