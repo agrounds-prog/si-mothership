@@ -136,7 +136,9 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
   // looked for obsolete element IDs. Open via the same function shortcuts use.
   await teacher.waitForFunction(()=>!!window.__siReview41Navigation);
   for(const id of ['dominoes','word-grid','minefield','sketch','crew-survey','four-in-line','signal-sequence','bingo','si-plus']){
+   console.log("Review 41 opening "+id);
    await teacher.evaluate(id=>openApp(id),id);
+   await teacher.waitForFunction(id=>state.activeApp===id&&state.screen==="activities",id,{timeout:10000});
    const workspace=teacher.locator('#activitiesPanel.si-r41-workspace');
    const back=workspace.getByRole('button',{name:'Return to Activity Library',exact:true});
    await back.waitFor();
