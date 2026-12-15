@@ -6635,6 +6635,34 @@ def create_app() -> web.Application:
     review_console_art["activity-art.json"] = ROOT / "mothership-activity-art.json"
     app.router.add_get("/mission-review-art/{filename}", review_console_asset)
 
+    # Review 40: immutable, real WebP portraits. Load the six small JSON
+    # bundles once; do not place large data URLs into classroom snapshots.
+    cinematic_avatars = []
+    for part in range(1, 7):
+        bundle = json.loads((ROOT / "cinematic-avatar-art" / f"part-{part:02d}.json").read_text(encoding="utf-8"))
+        if not isinstance(bundle, list) or len(bundle) != (30 if part < 6 else 20):
+            raise RuntimeError("Invalid cinematic avatar bundle")
+        for encoded in bundle:
+            portrait = base64.b64decode(encoded, validate=True)
+            if portrait[:4] != b"RIFF" or portrait[8:12] != b"WEBP":
+                raise RuntimeError("Invalid cinematic WebP portrait")
+            cinematic_avatars.append(portrait)
+    if len(cinematic_avatars) != 170 or len(set(cinematic_avatars)) != 170:
+        raise RuntimeError("Cinematic avatar library must have 170 distinct portraits")
+
+    async def cinematic_avatar(request):
+        name = request.match_info["filename"]
+        if not re.fullmatch(r"[0-9]{3}\.webp", name):
+            raise web.HTTPNotFound()
+        number = int(name[:3])
+        if not 1 <= number <= len(cinematic_avatars):
+            raise web.HTTPNotFound()
+        return web.Response(body=cinematic_avatars[number - 1], content_type="image/webp",
+                            headers={"Cache-Control": "public, max-age=31536000, immutable"})
+
+    app.router.add_get("/cinematic-avatar-v40/{filename}", cinematic_avatar)
+
+
 
     # Dedicated decorative command deck graphics; only known files are exposed.
     deck_art_names = {"radar-scanner.svg", "alerts-monitor.svg", "holographic-action.svg", "panel-frame.svg", "deck-floor-trim.svg"}
