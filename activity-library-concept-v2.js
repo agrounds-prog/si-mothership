@@ -333,3 +333,28 @@
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
+
+/* Review 42.4: load the committed Review 28 illustrated asset pack, not missing SVG paths. */
+(()=>{
+ let artwork=null;
+ const panel=()=>document.getElementById("activitiesPanel");
+ function apply(){
+  const p=panel();if(!p||!artwork)return;
+  const slug=id=>({sketch:"sketch-signal",pixel:"pixel-reveal"})[id]||id;
+  for(const card of p.querySelectorAll(".real-app-card")){
+   const id=card.querySelector("[data-open-app]")?.dataset.openApp;
+   const well=card.querySelector(".act-icon"),src=artwork[slug(id)]||artwork[id];
+   if(!well||!src)continue;
+   let img=well.querySelector(".si-r424-art");
+   if(!img){img=document.createElement("img");img.className="si-r424-art";img.alt="";well.append(img);}
+   if(img.getAttribute("src")!==src)img.src=src;
+  }
+  const art=p.querySelector(".si-r41-app-art");
+  if(art&&typeof state!=="undefined"){
+   const src=artwork[slug(state.activeApp)]||artwork[state.activeApp];
+   if(src){let img=art.parentElement.querySelector(".si-r424-header-art");if(!img){img=document.createElement("img");img.className="si-r424-header-art";img.alt="";art.after(img);}if(img.getAttribute("src")!==src)img.src=src;}
+  }
+ }
+ function start(){const p=panel();if(!p)return;fetch("/mothership-activity-art.json").then(r=>{if(!r.ok)throw Error("Artwork unavailable");return r.json()}).then(a=>{artwork=a;apply();new MutationObserver(apply).observe(p,{childList:true,subtree:true});}).catch(()=>{});}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+})();
