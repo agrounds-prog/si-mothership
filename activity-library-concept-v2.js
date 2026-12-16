@@ -369,7 +369,7 @@
    function refresh(){
     const nav=host.querySelector(".si-r41-live-nav");
     if(!nav||typeof state==="undefined"||!state.activityRun)return;
-    const id=state.activityRun.appId||state.activityRun.app||state.activeApp;
+    const id=String(state.activityRun.activityId||state.activityRun.appId||state.activityRun.app||state.activeApp||"").replace(/-game$/,"");
     const key=({sketch:"sketch-signal",pixel:"pixel-reveal"})[id]||id;
     const src=art[key];
     let img=nav.querySelector(".si-r43-live-art");
