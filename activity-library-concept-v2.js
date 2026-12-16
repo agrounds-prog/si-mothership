@@ -390,7 +390,7 @@
 (()=>{
  function start(){
   fetch("/mothership-activity-art.json").then(r=>{if(!r.ok)throw Error("Artwork unavailable");return r.json()}).then(art=>{
-   const targets=[[".million-stage","million"],[".minefield-public","minefield"],[".student-game-card:has(.bingo-student-board)","bingo"],[".foundation-public:has(.match-public-status)","match"]];
+   const targets=[[".cc-table-head","cosmic-cards"],[".cc-device:not(.cc-spectator)","cosmic-cards"],[".million-stage","million"],[".minefield-public","minefield"],[".student-game-card:has(.bingo-student-board)","bingo"],[".foundation-public:has(.match-public-status)","match"]];
    function apply(){
     for(const [selector,key] of targets)for(const node of document.querySelectorAll(selector)){
      if(!art[key]||node.dataset.siR432===key)continue;
