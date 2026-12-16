@@ -585,3 +585,8 @@ body.si-v80-dashboard #teacher #activitiesPanel.si-v86-library.si-v2-library .ac
 #teacher #activityControllerPanel .si-r43-live-art{width:104px;height:72px;object-fit:cover;border-radius:8px;border:1px solid #7bd5eb;pointer-events:none}
 #teacher #activityControllerPanel .si-r41-live-nav .si-r41-return{min-height:48px!important}
 @media(max-width:680px){#teacher #activityControllerPanel .si-r43-live-art{width:72px;height:52px}}
+
+/* Review 43.2: game-specific illustrated surfaces; preserve state colors and grid geometry. */
+[data-si-r432]{background-image:linear-gradient(90deg,#07182ff5 0%,#07182fe8 58%,#07182fbf 100%),var(--si-r432-art)!important;background-size:cover, min(48%,320px) auto!important;background-position:center,right top!important;background-repeat:no-repeat!important}
+[data-si-r432="bingo"] .bingo-claim-button{min-height:48px!important;font-size:clamp(16px,4vw,22px)!important}
+[data-si-r432] button:focus-visible{outline:3px solid #ffe499!important;outline-offset:2px}
