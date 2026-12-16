@@ -612,3 +612,8 @@ body.si-v80-dashboard #teacher #activitiesPanel.si-v86-library.si-v2-library .ac
 :is(.dm-device-controls,.dm-pick-actions,.dm-teacher-moves,.wg-actions,.fil-actions,.ss-actions) button,
 button:is(.wg-action,.fil-action,.ss-action){min-height:48px!important;padding:9px 12px!important;font-size:14px!important;font-weight:700;border-radius:10px!important;max-width:100%;box-sizing:border-box}
 :is(.dm-device,.wg-student,.fil-student,.ss-student) button:focus-visible{outline:3px solid #ffe499!important;outline-offset:2px}
+
+/* Review 44.3: real illustrated header art, independent of the background gradient. */
+.si-r443-game-illustration{display:block;flex:0 0 auto;width:clamp(72px,12vw,144px);height:clamp(42px,7vw,82px);object-fit:contain;object-position:center;border-radius:8px;margin-inline-start:auto;pointer-events:none}
+:is(.cc-table-head,.dm-banner,.wg-heading,.fil-title,.ss-heading):has(>.si-r443-game-illustration){display:flex;align-items:center;gap:12px;flex-wrap:wrap;background-image:none!important}
+@media(max-width:520px){.si-r443-game-illustration{width:72px;height:44px}}
