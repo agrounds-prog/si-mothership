@@ -558,3 +558,15 @@ body.si-v80-dashboard #teacher #activitiesPanel.si-v86-library.si-v2-library .ac
 @media(max-width:680px){
  #teacher #activitiesPanel.si-r41-workspace .si-r41-app-art{width:72px;height:56px}
 }
+
+/* Review 42.3: reuse each game's illustrated plate as a decorative studio backdrop. */
+#teacher #activitiesPanel.si-r41-workspace:has(#activityGrid .dm-setup) .mode-title::before{background:linear-gradient(90deg,#07182ff5 0%,#07182fd9 48%,#07182f55 78%,#07182fe8 100%),url('/activity-library-v3-art/dominoes.svg') right center/auto 240% no-repeat!important;}
+#teacher #activitiesPanel.si-r41-workspace:has(#activityGrid .wg-setup) .mode-title::before{background:linear-gradient(90deg,#07182ff5 0%,#07182fd9 48%,#07182f55 78%,#07182fe8 100%),url('/activity-library-v3-art/word-grid.svg') right center/auto 240% no-repeat!important;}
+#teacher #activitiesPanel.si-r41-workspace:has(#activityGrid .minefield-setup) .mode-title::before{background:linear-gradient(90deg,#07182ff5 0%,#07182fd9 48%,#07182f55 78%,#07182fe8 100%),url('/activity-library-v3-art/minefield.svg') right center/auto 240% no-repeat!important;}
+#teacher #activitiesPanel.si-r41-workspace:has(#activityGrid .sketch-setup) .mode-title::before{background:linear-gradient(90deg,#07182ff5 0%,#07182fd9 48%,#07182f55 78%,#07182fe8 100%),url('/activity-library-v3-art/sketch-signal.svg') right center/auto 240% no-repeat!important;}
+#teacher #activitiesPanel.si-r41-workspace:has(#activityGrid .pixel-setup) .mode-title::before{background:linear-gradient(90deg,#07182ff5 0%,#07182fd9 48%,#07182f55 78%,#07182fe8 100%),url('/activity-library-v3-art/pixel-reveal.svg') right center/auto 240% no-repeat!important;}
+#teacher #activitiesPanel.si-r41-workspace:has(#activityGrid .cosmic-setup) .mode-title::before{background:linear-gradient(90deg,#07182ff5 0%,#07182fd9 48%,#07182f55 78%,#07182fe8 100%),url('/activity-library-v3-art/cosmic-cards.svg') right center/auto 240% no-repeat!important;}
+#teacher #activitiesPanel.si-r41-workspace:has(#activityGrid .fil-setup) .mode-title::before{background:linear-gradient(90deg,#07182ff5 0%,#07182fd9 48%,#07182f55 78%,#07182fe8 100%),url('/activity-library-v3-art/four-in-line.svg') right center/auto 240% no-repeat!important;}
+#teacher #activitiesPanel.si-r41-workspace:has(#activityGrid .ss-setup) .mode-title::before{background:linear-gradient(90deg,#07182ff5 0%,#07182fd9 48%,#07182f55 78%,#07182fe8 100%),url('/activity-library-v3-art/signal-sequence.svg') right center/auto 240% no-repeat!important;}
+#teacher #activitiesPanel.si-r41-workspace:has(#activityGrid .bingo-studio-shell) .mode-title::before{background:linear-gradient(90deg,#07182ff5 0%,#07182fd9 48%,#07182f55 78%,#07182fe8 100%),url('/activity-library-v3-art/bingo.svg') right center/auto 240% no-repeat!important;}
+#teacher #activitiesPanel.si-r41-workspace .mode-title{background-color:#08192e!important;}
