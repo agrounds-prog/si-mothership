@@ -385,3 +385,22 @@
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
+
+/* Review 43.2: decorative artwork on actual game surfaces; no cell or event changes. */
+(()=>{
+ function start(){
+  fetch("/mothership-activity-art.json").then(r=>{if(!r.ok)throw Error("Artwork unavailable");return r.json()}).then(art=>{
+   const targets=[[".million-stage","million"],[".minefield-public","minefield"],[".student-game-card:has(.bingo-student-board)","bingo"],[".foundation-public:has(.match-public-status)","match"]];
+   function apply(){
+    for(const [selector,key] of targets)for(const node of document.querySelectorAll(selector)){
+     if(!art[key]||node.dataset.siR432===key)continue;
+     node.dataset.siR432=key;
+     node.style.setProperty("--si-r432-art",'url("'+art[key]+'")');
+    }
+   }
+   let queued=false;const schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;apply()})};
+   new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});apply();
+  }).catch(()=>{});
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+})();
