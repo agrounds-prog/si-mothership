@@ -576,3 +576,12 @@ body.si-v80-dashboard #teacher #activitiesPanel.si-v86-library.si-v2-library .ac
 #teacher #activitiesPanel.si-r41-workspace .si-r424-header-art{grid-column:1;grid-row:1/span 3;width:112px;height:80px;object-fit:cover;border-radius:10px;border:1px solid #7bd5eb;z-index:1;}
 #teacher #activitiesPanel.si-r41-workspace .si-r41-app-art:has(+ .si-r424-header-art){display:none!important;}
 @media(max-width:680px){#teacher #activitiesPanel.si-r41-workspace .si-r424-header-art{width:72px;height:56px}}
+
+/* Review 43.1: live teacher toolbar only; never resize playable cells. */
+#teacher #activityControllerPanel .si-r41-live-nav:has(.si-r43-live-art){
+ display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+ padding:10px 14px;margin-bottom:12px;border:1px solid #5686a4;border-radius:12px;background:#0b2037;
+}
+#teacher #activityControllerPanel .si-r43-live-art{width:104px;height:72px;object-fit:cover;border-radius:8px;border:1px solid #7bd5eb;pointer-events:none}
+#teacher #activityControllerPanel .si-r41-live-nav .si-r41-return{min-height:48px!important}
+@media(max-width:680px){#teacher #activityControllerPanel .si-r43-live-art{width:72px;height:52px}}
