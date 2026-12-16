@@ -620,3 +620,7 @@ button:is(.wg-action,.fil-action,.ss-action){min-height:48px!important;padding:9
 
 /* Review 44.4: artwork around the board, not over interactive cells. */
 :is(.fil-board-wrap,.dm-board-shell)[data-si-r432]{background-image:linear-gradient(90deg,#07182fbb,#07182f66),var(--si-r432-art)!important;background-size:cover,cover!important;background-position:center!important;border:1px solid #5686a4;border-radius:16px;box-shadow:inset 0 0 0 3px #102b45,0 8px 20px #02081755}
+
+/* Review 44.5: illustrated broadcast side panels, clear board and sequence cues. */
+:is(.wg-public-side,.ss-broadcast-side)[data-si-r432]{background-image:linear-gradient(180deg,#07182ff2 0%,#07182fe8 60%,#07182f99 100%),var(--si-r432-art)!important;background-size:cover,100% auto!important;background-position:center,center bottom!important;border:1px solid #5686a4;border-radius:14px;padding:12px;box-sizing:border-box}
+.ss-enable-sound,.ss-audio-dock button{min-height:44px;max-width:100%;white-space:normal}
