@@ -534,3 +534,27 @@ body.si-v80-dashboard #teacher #activitiesPanel.si-v86-library.si-v2-library
 body.si-v80-dashboard #teacher #activitiesPanel.si-v86-library.si-v2-library .activity-catalog-grid .real-app-card .act-icon{
  box-shadow:inset 0 0 0 1px #91e9ff55,0 3px 9px #0008!important;
 }
+
+/* Review 42.2: SI+ inspired illustrated studio controls.
+   Presentation only; preserve compact utility controls and game boards. */
+#teacher #activitiesPanel.si-r41-workspace .mode-title{
+ min-height:112px!important;
+ background-image:linear-gradient(90deg,#08192e 0%,#102b45 65%,#08192e)!important;
+}
+#teacher #activitiesPanel.si-r41-workspace .si-r41-app-art{
+ width:112px;height:80px;object-fit:cover;
+}
+#teacher #activitiesPanel.si-r41-workspace #activityGrid :is(.dm-setup,.wg-setup,.minefield-setup,.sketch-setup,.vector-setup,.orbit-setup,.pixel-setup,.game-show-setup,.board-launch-panel,.calculator-setup-panel,.cosmic-setup,.fil-setup,.ss-setup) :is(button:not([disabled]):not([aria-pressed]):not([aria-label]),select){
+ min-height:44px;max-width:100%;font-size:14px;
+}
+#teacher #activitiesPanel.si-r41-workspace #activityGrid :is(.game-show-card,.vector-card,.orbit-card,.pixel-card,.sketch-teacher-card,.minefield-objective,.calculator-settings-card,.board-source-card,.dm-card,.wg-card,.fil-card,.ss-card){
+ background-image:linear-gradient(110deg,#0b2037e8,#0b2037f7),url('/activity-library-v2-art/card-frame.svg');
+ background-size:100% 100%;border-color:#5686a4;
+ box-shadow:inset 0 1px #a3d8ed33,0 5px 14px #0005;
+}
+#teacher #activitiesPanel.si-r41-workspace #activityGrid :is(.dm-setup,.wg-setup,.minefield-setup,.sketch-setup,.vector-setup,.orbit-setup,.pixel-setup,.game-show-setup,.board-launch-panel,.cosmic-setup,.fil-setup,.ss-setup) button:focus-visible{
+ outline:3px solid #ffe499;outline-offset:2px;
+}
+@media(max-width:680px){
+ #teacher #activitiesPanel.si-r41-workspace .si-r41-app-art{width:72px;height:56px}
+}
