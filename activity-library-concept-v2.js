@@ -349,12 +349,39 @@
    if(!img){img=document.createElement("img");img.className="si-r424-art";img.alt="";well.append(img);}
    if(img.getAttribute("src")!==src)img.src=src;
   }
+  if(!p.classList.contains("si-r41-workspace"))p.querySelectorAll(".si-r424-header-art").forEach(n=>n.remove());
   const art=p.querySelector(".si-r41-app-art");
   if(art&&typeof state!=="undefined"){
    const src=artwork[slug(state.activeApp)]||artwork[state.activeApp];
+   if(!src)art.parentElement.querySelector(".si-r424-header-art")?.remove();
    if(src){let img=art.parentElement.querySelector(".si-r424-header-art");if(!img){img=document.createElement("img");img.className="si-r424-header-art";img.alt="";art.after(img);}if(img.getAttribute("src")!==src)img.src=src;}
   }
  }
  function start(){const p=panel();if(!p)return;fetch("/mothership-activity-art.json").then(r=>{if(!r.ok)throw Error("Artwork unavailable");return r.json()}).then(a=>{artwork=a;apply();new MutationObserver(apply).observe(p,{childList:true,subtree:true});}).catch(()=>{});}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+})();
+
+/* Review 43.1: illustrated live teacher navigation, independent of game board. */
+(()=>{
+ function start(){
+  const host=document.getElementById("activityControllerPanel");if(!host)return;
+  fetch("/mothership-activity-art.json").then(r=>{if(!r.ok)throw Error("Artwork unavailable");return r.json()}).then(art=>{
+   function refresh(){
+    const nav=host.querySelector(".si-r41-live-nav");
+    if(!nav||typeof state==="undefined"||!state.activityRun)return;
+    const id=state.activityRun.appId||state.activityRun.app||state.activeApp;
+    const key=({sketch:"sketch-signal",pixel:"pixel-reveal"})[id]||id;
+    const src=art[key];
+    let img=nav.querySelector(".si-r43-live-art");
+    if(!src){img?.remove();return;}
+    if(!img){img=document.createElement("img");img.className="si-r43-live-art";img.alt="";nav.prepend(img);}
+    if(img.getAttribute("src")!==src)img.src=src;
+   }
+   let pending=false;
+   const schedule=()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;refresh()})};
+   new MutationObserver(schedule).observe(host,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+   refresh();
+  }).catch(()=>{});
+ }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
