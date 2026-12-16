@@ -288,6 +288,7 @@
      let art=titleGroup.querySelector(".si-r41-app-art");
      if(!art){art=document.createElement("img");art.className="si-r41-app-art";art.alt="";art.decoding="async";art.onerror=()=>{art.hidden=true};titleGroup.prepend(art);}
      const src="/activity-library-v3-art/"+slug+".svg";
+     if(titleGroup.querySelector(".si-r424-header-art")){art.hidden=true;}
      if(art.getAttribute("src")!==src){art.hidden=false;art.src=src;}
     }
    }else {
