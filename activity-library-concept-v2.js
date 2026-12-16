@@ -396,6 +396,9 @@
      if(!art[key]||node.dataset.siR432===key)continue;
      node.dataset.siR432=key;
      node.style.setProperty("--si-r432-art",'url("'+art[key]+'")');
+     if(node.matches(".cc-table-head,.dm-banner,.wg-heading,.fil-title,.ss-heading")){
+      const img=document.createElement("img");img.className="si-r443-game-illustration";img.alt="";img.decoding="async";img.src=art[key];node.append(img);
+     }
     }
    }
    let queued=false;const schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;apply()})};
