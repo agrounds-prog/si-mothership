@@ -404,3 +404,27 @@
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
+
+/* Review 43.4: illustrated game identity on the existing student action panel.
+   No private cards, turn state, or gameplay handlers are modified. */
+(()=>{
+ const games=new Set(["cosmic-cards","word-grid","dominoes","four-in-line","signal-sequence"]);
+ function start(){
+  if(typeof SESSION_ROLE==="undefined"||SESSION_ROLE!=="student")return;
+  fetch("/mothership-activity-art.json").then(r=>{if(!r.ok)throw Error("Artwork unavailable");return r.json()}).then(art=>{
+   function refresh(){
+    const id=typeof state!=="undefined"?String(state.activityRun?.activityId||"").replace(/-game$/,""):"";
+    const root=document.getElementById("student");
+    if(!root)return;
+    const zone=root.querySelector(".student-actions");
+    const host=zone?.parentElement;
+    for(const old of root.querySelectorAll(".si-r434-student-art"))if(!games.has(id)||old.dataset.game!==id||old.parentElement!==host)old.remove();
+    if(!host||!games.has(id)||!art[id]||host.querySelector(".si-r434-student-art"))return;
+    const img=document.createElement("img");img.className="si-r434-student-art";img.dataset.game=id;img.alt="";img.src=art[id];host.prepend(img);
+   }
+   let pending=false;const schedule=()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;refresh()})};
+   new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});refresh();
+  }).catch(()=>{});
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+})();
