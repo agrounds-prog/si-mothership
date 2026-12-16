@@ -605,3 +605,10 @@ body.si-v80-dashboard #teacher #activitiesPanel.si-v86-library.si-v2-library .ac
 .cc-device .cc-hand-heading{padding-block:8px}
 .cc-device .cc-help{line-height:1.45}
 @media(max-width:440px){.cc-device .cc-device-actions button{flex-basis:100%}}
+
+/* Review 44.2: dedicated arcade controls; do not alter board geometry or signal colors. */
+:is(.dm-banner,.wg-heading,.fil-title,.ss-heading)[data-si-r432]{border:1px solid #5686a4;border-radius:10px;padding:10px 12px;box-sizing:border-box}
+:is(.dm-device-controls,.dm-pick-actions,.wg-actions,.fil-actions,.ss-actions){gap:10px;flex-wrap:wrap}
+:is(.dm-device-controls,.dm-pick-actions,.dm-teacher-moves,.wg-actions,.fil-actions,.ss-actions) button,
+button:is(.wg-action,.fil-action,.ss-action){min-height:48px!important;padding:9px 12px!important;font-size:14px!important;font-weight:700;border-radius:10px!important;max-width:100%;box-sizing:border-box}
+:is(.dm-device,.wg-student,.fil-student,.ss-student) button:focus-visible{outline:3px solid #ffe499!important;outline-offset:2px}
