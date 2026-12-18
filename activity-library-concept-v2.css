@@ -442,3 +442,206 @@ body.si-v80-dashboard #teacher #activitiesPanel.si-v86-library.si-v2-library
     transition:none!important;
   }
 }
+
+
+/* Review 41 · Shared cinematic activity studio shell and return control. */
+.si-r41-return{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;
+ min-height:46px!important;max-width:100%!important;padding:10px 16px!important;box-sizing:border-box!important;
+ border:1px solid #69d8f5!important;border-radius:10px!important;color:#effbff!important;
+ background:linear-gradient(145deg,#1c526d,#0c2e49 52%,#0b2238)!important;
+ box-shadow:inset 0 1px 0 #b1f0ff30,0 3px 14px #0006!important;
+ font:750 13px/1.25 system-ui,sans-serif!important;letter-spacing:.015em!important;cursor:pointer!important;white-space:normal!important;
+}
+.si-r41-return svg{width:23px!important;height:23px!important;flex:0 0 23px!important;display:block!important;color:#8ee9ff!important}
+.si-r41-return:hover{background:linear-gradient(145deg,#246d8e,#123c5a)!important;border-color:#b5f1ff!important}
+.si-r41-return:focus-visible{outline:3px solid #f2e59a!important;outline-offset:3px!important}
+#teacher #activitiesPanel.si-r41-workspace #activitiesWorkspaceClose{display:none!important}
+#teacher #activitiesPanel.si-r41-workspace .mode-title{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:12px!important;
+ padding:12px 14px!important;margin:0 0 16px!important;min-height:82px!important;box-sizing:border-box!important;
+ border:1px solid #38627e!important;border-radius:12px!important;
+ background:linear-gradient(105deg,#152f4c,#0c1d32 65%,#102b44)!important;
+}
+#teacher #activitiesPanel.si-r41-workspace .mode-title>div:first-child{
+ display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;column-gap:13px!important;align-items:center!important;min-width:0!important;flex:1 1 290px!important;
+}
+#teacher #activitiesPanel.si-r41-workspace .mode-title .eyebrow,
+#teacher #activitiesPanel.si-r41-workspace #activitiesTitle,
+#teacher #activitiesPanel.si-r41-workspace #activitiesSubtitle{grid-column:2!important;margin:0!important;overflow-wrap:anywhere!important}
+#teacher #activitiesPanel.si-r41-workspace #activitiesTitle{font:850 clamp(23px,2.4vw,34px)/1.12 system-ui!important;color:#f0f9ff!important}
+#teacher #activitiesPanel.si-r41-workspace #activitiesSubtitle{font:500 13px/1.4 system-ui!important;color:#adc8df!important}
+.si-r41-app-art{grid-column:1;grid-row:1 / span 3;width:64px;height:64px;object-fit:contain;border-radius:10px;background:#0b1c2f;border:1px solid #335f80}
+.si-r41-app-art[hidden]{display:none!important}
+#teacher #activitiesPanel.si-r41-workspace #activitiesHeaderActions{display:flex!important;flex:0 1 auto!important;justify-content:flex-end!important;margin-left:auto!important;min-width:0!important;position:static!important}
+#teacher #activitiesPanel.si-r41-workspace #activityGrid{min-width:0!important;max-width:100%!important}
+#teacher #activitiesPanel.si-r41-workspace #activityGrid :is(.dm-setup,.wg-setup,.minefield-setup,.sketch-setup,.vector-setup,.orbit-setup,.pixel-setup,.game-show-setup,.board-launch-panel,.calculator-setup-panel,.cosmic-setup,.fil-setup,.ss-setup){
+ box-sizing:border-box;min-width:0;max-width:100%;border:1px solid #355d7a;border-radius:14px;
+ background:radial-gradient(ellipse at top left,#163c5880,transparent 65%),linear-gradient(145deg,#10283f,#08192e);
+ box-shadow:inset 0 1px 0 #c2eaff16,0 10px 30px #0003;
+}
+#teacher #activitiesPanel.si-r41-workspace #activityGrid :is(.game-show-card,.vector-card,.orbit-card,.pixel-card,.sketch-teacher-card,.minefield-objective,.calculator-settings-card,.board-source-card,.dm-card,.wg-card,.fil-card,.ss-card){
+ border-color:#3b6280;border-radius:11px;background-color:#0d2137;min-width:0;box-sizing:border-box;
+}
+#teacher #activitiesPanel.si-r41-workspace #activityGrid :is(.minefield-modes,.sketch-options,.vector-row,.board-source-grid,.game-show-setup-grid,.vector-setup-grid,.orbit-setup-grid,.pixel-setup-grid){gap:12px;min-width:0}
+.si-r41-live-nav{display:flex;justify-content:flex-end;align-items:center;padding:4px 0 12px;min-width:0}
+#presentationBuilderPanel .builder-top-actions{flex-wrap:wrap}
+@media(max-width:680px){
+ #teacher #activitiesPanel.si-r41-workspace .mode-title{padding:10px!important}
+ #teacher #activitiesPanel.si-r41-workspace #activitiesHeaderActions{flex:1 1 100%!important}
+ #teacher #activitiesPanel.si-r41-workspace #activitiesHeaderActions .si-r41-return{width:100%!important}
+ .si-r41-app-art{width:48px;height:48px}
+ #teacher #activitiesPanel.si-r41-workspace #activityGrid :is(.game-show-setup-grid,.vector-setup-grid,.orbit-setup-grid,.pixel-setup-grid){grid-template-columns:minmax(0,1fr)}
+}
+
+/* Review 41.5: constrain wide Bingo studio to the viewport, including padding. */
+#teacher #activitiesPanel.si-r41-workspace:has(.bingo-studio-shell){
+ box-sizing:border-box!important;
+ width:min(1550px,calc(100vw - 48px))!important;
+ max-width:calc(100vw - 48px)!important;
+}
+#teacher #activitiesPanel.si-r41-workspace #activitiesHeaderActions > .si-r41-return{
+ flex:0 1 auto!important;min-width:0!important;min-height:46px!important;height:auto!important;
+}
+#teacher #activitiesPanel.si-r41-workspace #activitiesHeaderActions > .si-r41-return span{
+ min-width:0;overflow-wrap:anywhere;
+}
+
+/* Review 42.1: carry the existing illustrated library art into the studio
+   header. Decorative only; retain all layout and navigation constraints. */
+#teacher #activitiesPanel.si-r41-workspace .mode-title{
+ position:relative!important;isolation:isolate;
+ background:linear-gradient(90deg,#07182f 0%,#102e49 55%,#07182f 100%)!important;
+ border-color:#62b7d4!important;
+ box-shadow:inset 0 0 0 3px #081a30,inset 0 0 0 4px #426d8655,0 6px 18px #0005!important;
+}
+#teacher #activitiesPanel.si-r41-workspace .mode-title::before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
+ background:linear-gradient(90deg,#07182fe8 5%,#07182f88 55%,#07182fe8),url('/activity-library-v2-art/library-header.svg') center/cover no-repeat;
+}
+#teacher #activitiesPanel.si-r41-workspace .si-r41-app-art{
+ border-color:#7bd5eb;box-shadow:0 0 0 3px #102b45,0 0 16px #45c9ef38;
+ object-fit:cover;
+}
+#teacher #activitiesPanel.si-r41-workspace #activitiesTitle{
+ letter-spacing:.035em;text-shadow:0 2px 5px #000,0 0 16px #62c7ef55;
+}
+#teacher #activitiesPanel.si-r41-workspace #activityGrid :is(.dm-setup,.wg-setup,.minefield-setup,.sketch-setup,.vector-setup,.orbit-setup,.pixel-setup,.game-show-setup,.board-launch-panel,.calculator-setup-panel,.cosmic-setup,.fil-setup,.ss-setup,.bingo-studio-shell){
+ border-color:#477c9b;
+ background-image:linear-gradient(135deg,#153b55aa,transparent 45%),linear-gradient(160deg,#102b43,#08182c);
+ box-shadow:inset 0 2px 0 #8bdaf32b,inset 0 -2px 0 #030d1d,0 8px 24px #0004;
+}
+body.si-v80-dashboard #teacher #activitiesPanel.si-v86-library.si-v2-library .activity-catalog-grid .real-app-card .act-icon{
+ box-shadow:inset 0 0 0 1px #91e9ff55,0 3px 9px #0008!important;
+}
+
+/* Review 42.2: SI+ inspired illustrated studio controls.
+   Presentation only; preserve compact utility controls and game boards. */
+#teacher #activitiesPanel.si-r41-workspace .mode-title{
+ min-height:112px!important;
+ background-image:linear-gradient(90deg,#08192e 0%,#102b45 65%,#08192e)!important;
+}
+#teacher #activitiesPanel.si-r41-workspace .si-r41-app-art{
+ width:112px;height:80px;object-fit:cover;
+}
+#teacher #activitiesPanel.si-r41-workspace #activityGrid :is(.dm-setup,.wg-setup,.minefield-setup,.sketch-setup,.vector-setup,.orbit-setup,.pixel-setup,.game-show-setup,.board-launch-panel,.calculator-setup-panel,.cosmic-setup,.fil-setup,.ss-setup) :is(button:not([disabled]):not([aria-pressed]):not([aria-label]),select){
+ min-height:44px;max-width:100%;font-size:14px;
+}
+#teacher #activitiesPanel.si-r41-workspace #activityGrid :is(.game-show-card,.vector-card,.orbit-card,.pixel-card,.sketch-teacher-card,.minefield-objective,.calculator-settings-card,.board-source-card,.dm-card,.wg-card,.fil-card,.ss-card){
+ background-image:linear-gradient(110deg,#0b2037e8,#0b2037f7),url('/activity-library-v2-art/card-frame.svg');
+ background-size:100% 100%;border-color:#5686a4;
+ box-shadow:inset 0 1px #a3d8ed33,0 5px 14px #0005;
+}
+#teacher #activitiesPanel.si-r41-workspace #activityGrid :is(.dm-setup,.wg-setup,.minefield-setup,.sketch-setup,.vector-setup,.orbit-setup,.pixel-setup,.game-show-setup,.board-launch-panel,.cosmic-setup,.fil-setup,.ss-setup) button:focus-visible{
+ outline:3px solid #ffe499;outline-offset:2px;
+}
+@media(max-width:680px){
+ #teacher #activitiesPanel.si-r41-workspace .si-r41-app-art{width:72px;height:56px}
+}
+
+/* Review 42.3: reuse each game's illustrated plate as a decorative studio backdrop. */
+#teacher #activitiesPanel.si-r41-workspace:has(#activityGrid .dm-setup) .mode-title::before{background:linear-gradient(90deg,#07182ff5 0%,#07182fd9 48%,#07182f55 78%,#07182fe8 100%),url('/activity-library-v3-art/dominoes.svg') right center/auto 240% no-repeat!important;}
+#teacher #activitiesPanel.si-r41-workspace:has(#activityGrid .wg-setup) .mode-title::before{background:linear-gradient(90deg,#07182ff5 0%,#07182fd9 48%,#07182f55 78%,#07182fe8 100%),url('/activity-library-v3-art/word-grid.svg') right center/auto 240% no-repeat!important;}
+#teacher #activitiesPanel.si-r41-workspace:has(#activityGrid .minefield-setup) .mode-title::before{background:linear-gradient(90deg,#07182ff5 0%,#07182fd9 48%,#07182f55 78%,#07182fe8 100%),url('/activity-library-v3-art/minefield.svg') right center/auto 240% no-repeat!important;}
+#teacher #activitiesPanel.si-r41-workspace:has(#activityGrid .sketch-setup) .mode-title::before{background:linear-gradient(90deg,#07182ff5 0%,#07182fd9 48%,#07182f55 78%,#07182fe8 100%),url('/activity-library-v3-art/sketch-signal.svg') right center/auto 240% no-repeat!important;}
+#teacher #activitiesPanel.si-r41-workspace:has(#activityGrid .pixel-setup) .mode-title::before{background:linear-gradient(90deg,#07182ff5 0%,#07182fd9 48%,#07182f55 78%,#07182fe8 100%),url('/activity-library-v3-art/pixel-reveal.svg') right center/auto 240% no-repeat!important;}
+#teacher #activitiesPanel.si-r41-workspace:has(#activityGrid .cosmic-setup) .mode-title::before{background:linear-gradient(90deg,#07182ff5 0%,#07182fd9 48%,#07182f55 78%,#07182fe8 100%),url('/activity-library-v3-art/cosmic-cards.svg') right center/auto 240% no-repeat!important;}
+#teacher #activitiesPanel.si-r41-workspace:has(#activityGrid .fil-setup) .mode-title::before{background:linear-gradient(90deg,#07182ff5 0%,#07182fd9 48%,#07182f55 78%,#07182fe8 100%),url('/activity-library-v3-art/four-in-line.svg') right center/auto 240% no-repeat!important;}
+#teacher #activitiesPanel.si-r41-workspace:has(#activityGrid .ss-setup) .mode-title::before{background:linear-gradient(90deg,#07182ff5 0%,#07182fd9 48%,#07182f55 78%,#07182fe8 100%),url('/activity-library-v3-art/signal-sequence.svg') right center/auto 240% no-repeat!important;}
+#teacher #activitiesPanel.si-r41-workspace:has(#activityGrid .bingo-studio-shell) .mode-title::before{background:linear-gradient(90deg,#07182ff5 0%,#07182fd9 48%,#07182f55 78%,#07182fe8 100%),url('/activity-library-v3-art/bingo.svg') right center/auto 240% no-repeat!important;}
+#teacher #activitiesPanel.si-r41-workspace .mode-title{background-color:#08192e!important;}
+
+/* Review 42.4: real illustrated assets take precedence over legacy thumbnails. */
+#teacher #activitiesPanel .act-icon .si-r424-art{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;z-index:9!important;pointer-events:none!important;}
+#teacher #activitiesPanel.si-r41-workspace .si-r424-header-art{grid-column:1;grid-row:1/span 3;width:112px;height:80px;object-fit:cover;border-radius:10px;border:1px solid #7bd5eb;z-index:1;}
+#teacher #activitiesPanel.si-r41-workspace .si-r41-app-art:has(+ .si-r424-header-art){display:none!important;}
+@media(max-width:680px){#teacher #activitiesPanel.si-r41-workspace .si-r424-header-art{width:72px;height:56px}}
+
+/* Review 43.1: live teacher toolbar only; never resize playable cells. */
+#teacher #activityControllerPanel .si-r41-live-nav:has(.si-r43-live-art){
+ display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+ padding:10px 14px;margin-bottom:12px;border:1px solid #5686a4;border-radius:12px;background:#0b2037;
+}
+#teacher #activityControllerPanel .si-r43-live-art{width:104px;height:72px;object-fit:cover;border-radius:8px;border:1px solid #7bd5eb;pointer-events:none}
+#teacher #activityControllerPanel .si-r41-live-nav .si-r41-return{min-height:48px!important}
+@media(max-width:680px){#teacher #activityControllerPanel .si-r43-live-art{width:72px;height:52px}}
+
+/* Review 43.2: game-specific illustrated surfaces; preserve state colors and grid geometry. */
+[data-si-r432]{background-image:linear-gradient(90deg,#07182ff5 0%,#07182fe8 58%,#07182fbf 100%),var(--si-r432-art)!important;background-size:cover, min(48%,320px) auto!important;background-position:center,right top!important;background-repeat:no-repeat!important}
+[data-si-r432="bingo"] .bingo-claim-button{min-height:48px!important;font-size:clamp(16px,4vw,22px)!important}
+[data-si-r432] button:focus-visible{outline:3px solid #ffe499!important;outline-offset:2px}
+
+/* Review 43.4: compact artwork banner, outside private game boards. */
+#student .si-r434-student-art{display:block;width:100%;height:clamp(48px,12vw,76px);object-fit:cover;object-position:center 45%;border-radius:9px;border:1px solid #5686a4;box-sizing:border-box;margin:0 0 8px;pointer-events:none}
+#student :has(> .si-r434-student-art) > .student-actions button:focus-visible{outline:3px solid #ffe499;outline-offset:2px}
+
+/* Review 44.1: Cosmic Cards dedicated control polish; retain card colors and turn cues. */
+.cc-table-head[data-si-r432="cosmic-cards"]{padding:10px 14px;border-radius:12px;border:1px solid #5686a4;min-height:54px;box-sizing:border-box}
+.cc-device .cc-device-actions{display:flex;flex-wrap:wrap;gap:10px}
+.cc-device .cc-device-actions button,.cc-device #cosmicCancelWild,.cc-teacher-actions>button{min-height:48px!important;padding:10px 14px!important;font-size:14px!important;font-weight:750;border-radius:10px!important}
+.cc-device .cc-device-actions button{flex:1 1 120px}
+.cc-device .cc-choose-color .cc-color-opt{min-height:48px!important;font-size:14px!important}
+.cc-device .cc-hand-button:focus-visible,.cc-teacher-actions button:focus-visible{outline:3px solid #ffe499!important;outline-offset:2px}
+.cc-device .cc-hand-heading{padding-block:8px}
+.cc-device .cc-help{line-height:1.45}
+@media(max-width:440px){.cc-device .cc-device-actions button{flex-basis:100%}}
+
+/* Review 44.2: dedicated arcade controls; do not alter board geometry or signal colors. */
+:is(.dm-banner,.wg-heading,.fil-title,.ss-heading)[data-si-r432]{border:1px solid #5686a4;border-radius:10px;padding:10px 12px;box-sizing:border-box}
+:is(.dm-device-controls,.dm-pick-actions,.wg-actions,.fil-actions,.ss-actions){gap:10px;flex-wrap:wrap}
+:is(.dm-device-controls,.dm-pick-actions,.dm-teacher-moves,.wg-actions,.fil-actions,.ss-actions) button,
+button:is(.wg-action,.fil-action,.ss-action){min-height:48px!important;padding:9px 12px!important;font-size:14px!important;font-weight:700;border-radius:10px!important;max-width:100%;box-sizing:border-box}
+:is(.dm-device,.wg-student,.fil-student,.ss-student) button:focus-visible{outline:3px solid #ffe499!important;outline-offset:2px}
+
+/* Review 44.3: real illustrated header art, independent of the background gradient. */
+.si-r443-game-illustration{display:block;flex:0 0 auto;width:clamp(72px,12vw,144px);height:clamp(42px,7vw,82px);object-fit:contain;object-position:center;border-radius:8px;margin-inline-start:auto;pointer-events:none}
+:is(.cc-table-head,.dm-banner,.wg-heading,.fil-title,.ss-heading):has(>.si-r443-game-illustration){display:flex;align-items:center;gap:12px;flex-wrap:wrap;background-image:none!important}
+@media(max-width:520px){.si-r443-game-illustration{width:72px;height:44px}}
+
+/* Review 44.4: artwork around the board, not over interactive cells. */
+:is(.fil-board-wrap,.dm-board-shell)[data-si-r432]{background-image:linear-gradient(90deg,#07182fbb,#07182f66),var(--si-r432-art)!important;background-size:cover,cover!important;background-position:center!important;border:1px solid #5686a4;border-radius:16px;box-shadow:inset 0 0 0 3px #102b45,0 8px 20px #02081755}
+
+/* Review 44.5: illustrated broadcast side panels, clear board and sequence cues. */
+:is(.wg-public-side,.ss-broadcast-side)[data-si-r432]{background-image:linear-gradient(180deg,#07182ff2 0%,#07182fe8 60%,#07182f99 100%),var(--si-r432-art)!important;background-size:cover,100% auto!important;background-position:center,center bottom!important;border:1px solid #5686a4;border-radius:14px;padding:12px;box-sizing:border-box}
+.ss-enable-sound,.ss-audio-dock button{min-height:44px;max-width:100%;white-space:normal}
+
+/* Review 46: use the approved raster artwork in activity workspace navigation.
+   The approved dashboard composition and game board geometry are unchanged. */
+body.mission-review-console:not(.role-student):not(.role-shared) #teacher #activitiesPanel.si-r41-workspace .mode-title::before{
+ background:linear-gradient(90deg,#07182ff2 0%,#07182fc9 50%,#07182fa8 100%),url('/mission-review-art/bridge.webp') center 57%/cover no-repeat!important;
+}
+body.mission-review-console:not(.role-student):not(.role-shared) #teacher #activitiesPanel.si-r41-workspace .mode-title,
+body.mission-review-console:not(.role-student):not(.role-shared) #teacher #activityControllerPanel .si-r41-live-nav{
+ border:8px solid transparent!important;border-image:url('/mission-review-art/chassis.png') 190 135 190 135 stretch!important;
+}
+body.mission-review-console:not(.role-student):not(.role-shared) .si-r41-return{
+ border:5px solid transparent!important;border-image:url('/mission-review-art/chassis.png') 190 135 190 135 stretch!important;
+ padding:7px 13px!important;min-height:46px!important;
+}
+#teacher #activitiesPanel.si-r41-workspace #activityGrid .starwheel-setup{
+ border:8px solid transparent!important;border-image:url('/mission-review-art/chassis.png') 190 135 190 135 stretch!important;background:linear-gradient(135deg,#173447,#081828 72%)!important;
+}
+#teacher #activitiesPanel.si-r41-workspace #activityGrid .starwheel-card{background:#0c1d2d!important;border-color:#426473!important}
+#teacher #activityGrid .si-r46-readiness{padding:10px 12px;margin:12px 0 0;border:1px solid #9b7943;border-radius:8px;background:#342716;color:#ffe2a5;font:650 13px/1.4 system-ui,sans-serif}
+#teacher #activityGrid .si-r46-readiness[data-ready="true"]{background:#103b32;border-color:#388d73;color:#b9f8d9}
+#teacher #activityGrid .starwheel-launch:focus-visible{outline:3px solid #ffe499!important;outline-offset:2px}

@@ -19,30 +19,92 @@ const BASE=process.env.LOCAL_URL||"http://127.0.0.1:8877";
   await page.evaluate(()=>{state.screen="activities";state.activeApp=null;state.assigningSlot=null;render()});
   await page.waitForSelector('#activityGrid [data-open-app="randomizer"]',{state:"attached"});
 
-  // Every formerly plain-symbol activity uses the same full-bleed illustrated
-  // card surface; legacy illustrated games retain their approved artwork.
-  const unfinished=["DOMINOES","WORD GRID","MINEFIELD","VECTOR","ORBIT",
-   "MILLION","SPOTLIGHT","SCIENTIFIC CALCULATOR","AAC+","RANDOMIZER"];
-  await page.waitForFunction(names=>{
-   const cards=[...document.querySelectorAll("#activityGrid .real-app-card")];
-   return names.every(name=>cards.some(card=>card.querySelector("h3")?.textContent?.trim()===name
-    &&card.querySelector(".act-icon .si-v90-graphic")));
-  },unfinished,{timeout:12000});
-  const artGeometry=await page.evaluate(names=>{
-   return names.map(name=>{
-    const card=[...document.querySelectorAll("#activityGrid .real-app-card")].find(c=>c.querySelector("h3")?.textContent?.trim()===name);
-    const slot=card.querySelector(".act-icon").getBoundingClientRect();
-    const art=card.querySelector(".act-icon .si-v90-graphic").getBoundingClientRect();
-    return {name,slotWidth:slot.width,artWidth:art.width,slotHeight:slot.height,artHeight:art.height};
-   });
-  },unfinished);
-  for(const art of artGeometry){
-   assert.ok(Math.abs(art.artWidth-art.slotWidth)<4,JSON.stringify(art));
-   assert.ok(Math.abs(art.artHeight-art.slotHeight)<4,JSON.stringify(art));
-  }
+  const review=await page.evaluate(()=>document.body.classList.contains("mission-review-console"));
+  if(review){
+   // The review deliberately replaces legacy graphic nodes with actual WebP
+   // images and paginates the catalog. Search each app to measure only the
+   // visible, loaded review artwork rather than hidden legacy decorations.
+   // Four In Line and Signal Sequence are decorator-added cards rather than
+   // APP_REGISTRY entries. Verify the actual catalog, including both.
+   const required=["dominoes","word-grid","si-plus","cosmic-cards","minefield","vector","board","sketch","orbit","pixel","starwheel","crew-survey","million","match","scenario-builder","spotlight","bingo","scientific-calculator","aac-plus","randomizer","four-in-line","signal-sequence"];
+   await page.waitForFunction(ids=>ids.every(id=>document.querySelector('#activityGrid .real-app-card [data-open-app="'+id+'"]')),required,{timeout:15000});
+   await page.waitForSelector(".si-v2-page-label",{state:"attached"});
+   const seen=new Set();
+   for(let i=0;i<5;i++){
+    const cards=page.locator("#activityGrid .activity-catalog-grid .real-app-card:visible");
+    const ids=await cards.locator("[data-open-app]").evaluateAll(nodes=>nodes.map(n=>n.dataset.openApp));
+    assert.ok(ids.length>0,"Catalog page contains activities");
+    for(const id of ids){
+     assert.ok(!seen.has(id),"Activity appears only once: "+id);seen.add(id);
+     const card=cards.filter({has:page.locator('[data-open-app="'+id+'"]')});
+     await page.waitForFunction(id=>{
+      const card=[...document.querySelectorAll("#activityGrid .real-app-card")].find(c=>c.querySelector("[data-open-app]")?.dataset.openApp===id);
+      return [...(card?.querySelectorAll(".act-icon img")||[])].some(img=>img.complete&&img.naturalWidth>0&&img.getBoundingClientRect().width>0&&getComputedStyle(img).visibility==="visible"&&getComputedStyle(img).opacity!=="0");
+     },id,{timeout:15000});
+     const geometry=await card.evaluate(el=>{
+      const slot=el.querySelector(".act-icon").getBoundingClientRect();
+      const images=[...el.querySelectorAll(".act-icon img")].filter(img=>img.complete&&img.naturalWidth>0&&getComputedStyle(img).visibility==="visible"&&getComputedStyle(img).opacity!=="0"&&img.getBoundingClientRect().width>0);
+      return {width:slot.width,height:slot.height,images:images.map(img=>{const r=img.getBoundingClientRect();return {width:r.width,height:r.height,left:r.left,top:r.top,src:img.className}}),left:slot.left,top:slot.top};
+     });
+     assert.ok(geometry.images.some(a=>geometry.width>0&&geometry.height>0&&Math.abs(geometry.width-a.width)<4&&Math.abs(geometry.height-a.height)<4),id+" "+JSON.stringify(geometry));
+    }
+    const next=page.locator(".si-v2-next");
+    if(!await next.isVisible()||!await next.isEnabled())break;
+    await next.click();
+   }
+   assert.deepEqual([...seen].sort(),required.slice().sort(),"All 22 activities are reachable through pagination");
+   console.log("PASS: all "+seen.size+" catalog illustrations and pagination");
+   // Scenario Builder is hosted separately: mock its iframe so the review
+   // test checks the actual Mothership wrapper without contacting production.
+   await page.route("https://scenario-builder-web-production.up.railway.app/**",route=>route.fulfill({status:200,contentType:"text/html",body:"<main>Isolated Scenario Builder fixture</main>"}));
+   await page.locator("#activityLibrarySearch").fill("Scenario Builder");
+   await page.locator('#activityGrid [data-open-app="scenario-builder"]').click();
+   const scenario=page.locator("#scenarioBuilderWorkspace");
+   await scenario.waitFor({state:"visible"});
+   await scenario.frameLocator("iframe").getByText("Isolated Scenario Builder fixture").waitFor();
+   await scenario.getByRole("button",{name:"Maximize workspace"}).click();
+   assert.equal(await scenario.evaluate(el=>el.classList.contains("sb-max")),true);
+   await scenario.getByRole("button",{name:"Return to Activity Library",exact:true}).click();
+   await scenario.waitFor({state:"hidden"});
+   // Return to Activity Library must reset the stale search and category.
+   await page.locator("#activityLibrarySearch").waitFor({state:"visible"});
+   await page.waitForFunction(()=>activityLibraryQuery===""&&activityLibraryCategory==="all"&&document.querySelector('#activityGrid [data-open-app="aac-plus"]'),null,{timeout:15000});
+   assert.equal(await page.locator("#activityLibrarySearch").inputValue(),"");
+   // Separately exercise the library's visible search / clear controls.
+   await page.locator("#activityLibrarySearch").fill("Scenario Builder");
+   await page.waitForFunction(()=>activityLibraryQuery==="Scenario Builder"&&document.querySelector('#activityGrid [data-open-app="scenario-builder"]'));
+   await page.locator("#activityLibrarySearchClear").click();
+   await page.waitForFunction(()=>activityLibraryQuery===""&&document.querySelector('#activityGrid [data-open-app="aac-plus"]'),null,{timeout:15000});
+   console.log("PASS: Scenario Builder wrapper return restores full catalog; native clear works");
+  }else{
+   // Every formerly plain-symbol activity uses the same full-bleed illustrated
+   // card surface; legacy illustrated games retain their approved artwork.
+   const unfinished=["DOMINOES","WORD GRID","MINEFIELD","VECTOR","ORBIT",
+    "MILLION","SPOTLIGHT","SCIENTIFIC CALCULATOR","AAC+","RANDOMIZER"];
+   await page.waitForFunction(names=>{
+    const cards=[...document.querySelectorAll("#activityGrid .real-app-card")];
+    return names.every(name=>cards.some(card=>card.querySelector("h3")?.textContent?.trim()===name
+     &&card.querySelector(".act-icon .si-v90-graphic")));
+   },unfinished,{timeout:12000});
+   const artGeometry=await page.evaluate(names=>{
+    return names.map(name=>{
+     const card=[...document.querySelectorAll("#activityGrid .real-app-card")].find(c=>c.querySelector("h3")?.textContent?.trim()===name);
+     const slot=card.querySelector(".act-icon").getBoundingClientRect();
+     const art=card.querySelector(".act-icon .si-v90-graphic").getBoundingClientRect();
+     return {name,slotWidth:slot.width,artWidth:art.width,slotHeight:slot.height,artHeight:art.height};
+    });
+   },unfinished);
+   for(const art of artGeometry){
+    assert.ok(Math.abs(art.artWidth-art.slotWidth)<4,JSON.stringify(art));
+    assert.ok(Math.abs(art.artHeight-art.slotHeight)<4,JSON.stringify(art));
+   }
+ 
+   }
 
+  await page.locator('#activityGrid [data-open-app="aac-plus"]').waitFor({state:"attached"});
   assert.equal(await page.locator('#activityGrid [data-open-app="aac-plus"]').count(),1);
   await page.locator('[data-activity-category="tools"]:visible').first().click();
+  await page.locator('#activityGrid [data-open-app="randomizer"]').waitFor({state:"visible"});
   assert.equal(await page.locator('#activityGrid [data-open-app="randomizer"]').isVisible(),true);
   assert.equal(await page.locator('#activityGrid [data-open-app="aac-plus"]').isVisible(),true);
   // AAC+ opens a reusable floating teacher Studio, leaving Mothership untouched.
@@ -108,6 +170,10 @@ const BASE=process.env.LOCAL_URL||"http://127.0.0.1:8877";
   await aacPopup.locator("#backLibrary").click();
   assert.equal(await aacPopup.locator("#libraryScreen").isVisible(),true);
   const closePromise=aacPopup.waitForEvent("close");
+  aacPopup.once("dialog",async dialog=>{
+   assert.match(dialog.message(),/Return to Activity Library/,"Warn before closing the studio");
+   await dialog.accept();
+  });
   await aacPopup.locator("#aacCloseWindow").click();
   await closePromise;
   assert.equal(page.isClosed(),false,"Mothership must remain open after AAC+ closes");

@@ -61,7 +61,7 @@ DATA_DIR.mkdir(parents=True, exist_ok=True)
 DB_PATH = DATA_DIR / "mothership_data.sqlite3"
 HOST = os.getenv("HOST", "0.0.0.0")
 PORT = int(os.getenv("PORT", "8877"))
-TEACHER_KEY = "5030"  # Pilot teacher login key; intentionally fixed for this build.
+TEACHER_KEY = os.getenv("MOTHERSHIP_TEACHER_KEY", "5030").strip() or "5030"  # Configurable for isolated review deployments.
 _EXPLICIT_PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "").strip().rstrip("/")
 _RAILWAY_PUBLIC_DOMAIN = os.getenv("RAILWAY_PUBLIC_DOMAIN", "").strip().strip("/")
 PUBLIC_BASE_URL = _EXPLICIT_PUBLIC_BASE_URL or (f"https://{_RAILWAY_PUBLIC_DOMAIN}" if _RAILWAY_PUBLIC_DOMAIN else "")
@@ -5433,7 +5433,21 @@ async def storage_write(request: web.Request) -> web.Response:
     if len(value.encode("utf-8")) > 24 * 1024 * 1024:
         raise web.HTTPRequestEntityTooLarge(max_size=24 * 1024 * 1024, actual_size=len(value.encode("utf-8")))
     save_teacher_storage(key, value)
+    # A portrait update is independent of classroom/game state. Notify clients only
+    # after the database write succeeds; they fetch the public avatar catalog.
+    if key == "siMothership.customAvatars.v1":
+        await broadcast({"type": "avatar_library_changed"})
     return web.json_response({"ok": True, "key": key})
+
+
+async def avatar_library_snapshot(request: web.Request) -> web.Response:
+    # This same catalog is already included in the public storage snapshot.
+    # Do not return any unrelated teacher records, even to signed-in browsers.
+    key = "siMothership.customAvatars.v1"
+    with db() as con:
+        row = con.execute("SELECT value FROM teacher_kv WHERE key=?", (key,)).fetchone()
+    return web.json_response({"value": row["value"] if row else "[]"},
+                             headers={"Cache-Control": "no-store"})
 
 
 async def storage_snapshot(request: web.Request) -> web.Response:
@@ -6601,6 +6615,55 @@ def create_app() -> web.Application:
         return web.FileResponse(asset, headers={"Cache-Control": "public, max-age=3600"})
     app.router.add_get("/dashboard-art/{kind}/{filename}", dashboard_art)
 
+    # Review console artwork: fixed allowlist; no runtime classroom data or arbitrary file reads.
+    review_console_art = {
+        "chassis.png": ROOT / "MATCH_PIXEL_REVEAL_Art_Pack_V1" / "implementation" / "shared" / "panels" / "large_ui_panel_frame.png",
+        "bridge.webp": ROOT / "assets" / "si-plus-teacher-v1" / "backgrounds" / "si_home_primary_1600x900.webp",
+    }
+    # Original concept crops uploaded for the teacher review build.
+    original_review_root = ROOT / "mothership-original-concept-assets" / "mission-review-art" / "original"
+    review_console_art.update({
+        name + ".png": original_review_root / (name + ".png")
+        for name in ("header-logo", "chassis-bottom", "si-plus", "star-wheel", "bingo",
+                     "board", "crew-survey", "cosmic-cards", "signal", "match", "pixel-reveal")
+    })
+    async def review_console_asset(request):
+        path = review_console_art.get(request.match_info["filename"])
+        if path is None or not path.is_file():
+            raise web.HTTPNotFound()
+        return web.FileResponse(path, headers={"Cache-Control": "public, max-age=3600"})
+    review_console_art["activity-art.json"] = ROOT / "mothership-activity-art.json"
+    app.router.add_get("/mission-review-art/{filename}", review_console_asset)
+
+    # Review 40: immutable, real WebP portraits. Load the six small JSON
+    # bundles once; do not place large data URLs into classroom snapshots.
+    cinematic_avatars = []
+    for part in range(1, 7):
+        bundle = json.loads((ROOT / "cinematic-avatar-art" / f"part-{part:02d}.json").read_text(encoding="utf-8"))
+        if not isinstance(bundle, list) or len(bundle) != (30 if part < 6 else 20):
+            raise RuntimeError("Invalid cinematic avatar bundle")
+        for encoded in bundle:
+            portrait = base64.b64decode(encoded, validate=True)
+            if portrait[:4] != b"RIFF" or portrait[8:12] != b"WEBP":
+                raise RuntimeError("Invalid cinematic WebP portrait")
+            cinematic_avatars.append(portrait)
+    if len(cinematic_avatars) != 170 or len(set(cinematic_avatars)) != 170:
+        raise RuntimeError("Cinematic avatar library must have 170 distinct portraits")
+
+    async def cinematic_avatar(request):
+        name = request.match_info["filename"]
+        if not re.fullmatch(r"[0-9]{3}\.webp", name):
+            raise web.HTTPNotFound()
+        number = int(name[:3])
+        if not 1 <= number <= len(cinematic_avatars):
+            raise web.HTTPNotFound()
+        return web.Response(body=cinematic_avatars[number - 1], content_type="image/webp",
+                            headers={"Cache-Control": "public, max-age=31536000, immutable"})
+
+    app.router.add_get("/cinematic-avatar-v40/{filename}", cinematic_avatar)
+
+
+
     # Dedicated decorative command deck graphics; only known files are exposed.
     deck_art_names = {"radar-scanner.svg", "alerts-monitor.svg", "holographic-action.svg", "panel-frame.svg", "deck-floor-trim.svg"}
     async def deck_art(request):
@@ -6886,6 +6949,7 @@ def create_app() -> web.Application:
     app.router.add_get("/api/teacher/status", teacher_status)
     app.router.add_post("/api/teacher/logout", teacher_logout)
     app.router.add_get("/api/storage", storage_snapshot)
+    app.router.add_get("/api/avatar-library", avatar_library_snapshot)
     app.router.add_post("/api/storage", storage_write)
     app.router.add_post("/api/session/new", new_session_handler)
     app.router.add_get("/ws", websocket_handler)
@@ -6920,7 +6984,7 @@ async def main() -> None:
     print(f" Teacher:       {PUBLIC_ORIGIN}/")
     print(f" Student:       {urls['student_url']}")
     print(f" 2nd Screen:    {urls['shared_url']}")
-    print(f" Teacher key:   {TEACHER_KEY}")
+    print(" Teacher key:   configured (not displayed)")
     print(f" Student code:  {CURRENT_JOIN_CODE}")
     print(f" Data file:     {DB_PATH.name}")
     print("\nHosted-ready session server. Use PUBLIC_BASE_URL behind HTTPS if your host does not forward headers.")

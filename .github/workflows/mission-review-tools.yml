@@ -1,0 +1,61 @@
+name: Mission Control review regression rechecks
+on:
+  push:
+    branches: [mission-control-overhaul-review]
+    paths:
+      - 'tests/test_activity_tools_browser.cjs'
+      - 'tests/test_student_companion_phase4s_browser.cjs'
+      - 'tests/test_projector_full_stage_browser.cjs'
+      - 'tests/test_multiplayer_phase4t_browser.cjs'
+      - 'tests/test_signal_sequence_modes_browser.cjs'
+      - '.github/workflows/mission-review-tools.yml'
+      - 'scripts/review_functional_audit.sh'
+      - 'activity-library-concept-v2.js'
+      - 'activity-library-concept-v2.css'
+      - 'dashboard-polish.js'
+      - 'index.html'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  recheck:
+    name: Recheck / ${{ matrix.group }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: tools-catalog
+            tests: test_activity_tools_browser.cjs
+          - group: student
+            tests: test_student_companion_phase4s_browser.cjs
+          - group: projector
+            tests: test_projector_full_stage_browser.cjs
+          - group: four-in-line
+            tests: test_multiplayer_phase4t_browser.cjs
+          - group: signal-sequence
+            tests: test_signal_sequence_modes_browser.cjs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: |
+          pip install -r requirements.txt
+          npm install --no-save --ignore-scripts playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Run targeted functional recheck
+        env:
+          AUDIT_CASES: ${{ matrix.tests }}
+          AUDIT_GROUP: ${{ matrix.group }}
+        run: bash scripts/review_functional_audit.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: review-recheck-${{ matrix.group }}
+          path: |
+            ${{ runner.temp }}/mothership-audit-${{ matrix.group }}
+            /tmp/aac-v4-screens
+          if-no-files-found: ignore

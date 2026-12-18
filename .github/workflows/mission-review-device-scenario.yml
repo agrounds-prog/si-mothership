@@ -1,0 +1,87 @@
+name: Mission Control device and Scenario Builder acceptance
+on:
+  push:
+    branches: [mission-control-overhaul-review]
+    paths:
+      - '.github/workflows/mission-review-device-scenario.yml'
+      - '.github/qa/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  device:
+    name: Student device / ${{ matrix.engine }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: |
+          pip install -r requirements.txt
+          npm install --no-save --ignore-scripts playwright@1.56.1
+          npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Real touch, join and game flow in disposable classroom
+        env:
+          MOTHERSHIP_NO_BROWSER: '1'
+          MOTHERSHIP_TEACHER_KEY: '5030'
+          PORT: '8877'
+          LOCAL_URL: http://127.0.0.1:8877
+          QA_ENGINE: ${{ matrix.engine }}
+          QA_OUT: ${{ runner.temp }}/device-qa
+        run: |
+          set -euo pipefail
+          mkdir -p "$QA_OUT"
+          MOTHERSHIP_DATA_DIR="$(mktemp -d "$RUNNER_TEMP/device-data-XXXXXX")" python server.py > "$QA_OUT/server.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do if curl -fsS "$LOCAL_URL/api/health" >/dev/null 2>&1; then break; fi; sleep 1; done
+          node .github/qa/review-device-release.cjs | tee "$QA_OUT/test.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: device-${{ matrix.engine }}-evidence
+          path: ${{ runner.temp }}/device-qa
+          if-no-files-found: ignore
+  scenario:
+    name: Scenario Builder review-source acceptance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: '0e4211200b389d1b85034741a8fe4cbc09dbfd3c'
+          path: scenario-source
+          sparse-checkout: scenario-builder
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: |
+          npm install --no-save --ignore-scripts playwright@1.56.1
+          npx playwright install --with-deps chromium
+          command -v ffmpeg && command -v ffprobe || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - name: Test actual editor, local saves and MP4 export without production data
+        env:
+          PORT: '8918'
+          SCENARIO_QA_URL: http://127.0.0.1:8918
+          QA_OUT: ${{ runner.temp }}/scenario-qa
+        run: |
+          set -euo pipefail
+          mkdir -p "$QA_OUT"
+          node scenario-source/scenario-builder/server.cjs > "$QA_OUT/server.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do if curl -fsS "$SCENARIO_QA_URL/health" >/dev/null 2>&1; then break; fi; sleep 1; done
+          node .github/qa/scenario-builder-release.cjs | tee "$QA_OUT/test.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scenario-editor-and-mp4-evidence
+          path: ${{ runner.temp }}/scenario-qa
+          if-no-files-found: ignore

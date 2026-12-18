@@ -2675,3 +2675,69 @@ body.role-shared #sharedContent :is(
   max-width:100%;
   overflow-wrap:anywhere;
 }
+
+
+/* Review 39: mobile safe areas, true square portrait rows and existing
+   Command Deck raster artwork. Presentation only; preserve native controls. */
+body.mission-review-console.role-student #student#student .device-head{
+ height:auto!important;min-height:calc(49px + env(safe-area-inset-top,0px))!important;
+ padding:calc(6px + env(safe-area-inset-top,0px)) 10px 6px!important;
+}
+body.mission-review-console.role-student #student#student .device-head .review-student-brand{
+ flex:1 1 auto!important;min-width:0!important;height:38px!important;
+ background:url('/mission-review-art/header-logo.png') left center/contain no-repeat!important;
+}
+body.mission-review-console.role-student #student#student .device-head .review-student-brand i{display:none!important}
+body.mission-review-console.role-student #student#student .device-head .review-student-brand b{opacity:0!important}
+body.mission-review-console.role-student #student#student #studentConnectionLabel{flex-shrink:0!important}
+body.mission-review-console.role-student #student#student #studentContent :is(input,textarea,select){font-size:16px!important}
+body.mission-review-console.role-student #student#student #studentContent .join-avatar-grid[data-review-unified-library]{
+ height:auto!important;max-height:none!important;grid-template-rows:none!important;
+ grid-auto-rows:auto!important;align-content:start!important;align-items:start!important;
+ gap:7px!important;overflow:visible!important;
+}
+body.mission-review-console.role-student #student#student #studentContent .join-avatar-grid[data-review-unified-library] .join-avatar-choice{
+ position:relative!important;display:block!important;box-sizing:border-box!important;
+ width:100%!important;height:auto!important;aspect-ratio:1!important;min-height:0!important;
+ max-height:none!important;min-width:0!important;overflow:hidden!important;margin:0!important;
+}
+body.mission-review-console.role-student #student#student #studentContent .join-avatar-grid[data-review-unified-library] .join-avatar-choice .avatar-art{
+ position:absolute!important;inset:4px!important;width:auto!important;height:auto!important;
+ max-width:none!important;max-height:none!important;margin:0!important;
+}
+body.mission-review-console.role-student #student#student #studentContent .join-avatar-grid[data-review-unified-library] .join-avatar-choice .avatar-art :is(svg,img){display:block!important;width:100%!important;height:100%!important;object-fit:contain!important}
+body.mission-review-console.role-student #student#student #studentContent .join-avatar-grid[data-review-unified-library] .join-avatar-choice[hidden]{display:none!important}
+body.mission-review-console.role-student #student#student .device-main:has(.cinematic-lobby){flex:1 1 auto!important;min-height:0!important;padding:8px!important}
+body.mission-review-console.role-student #student#student .student-prompt.activity-wait.cinematic-lobby{
+ flex:0 0 auto!important;align-self:start!important;min-height:0!important;height:auto!important;
+ width:100%!important;justify-content:flex-start!important;gap:6px!important;padding:14px!important;
+ background:linear-gradient(150deg,#091b28de,#071725b5),url('/mission-review-art/bridge.webp') center/cover no-repeat!important;
+ border:6px solid transparent!important;border-image:url('/mission-review-art/chassis.png') 190 135 190 135 stretch!important;
+}
+body.mission-review-console.role-student #student#student .cinematic-lobby .cinematic-pilot-card{margin:4px auto 0!important;padding:8px!important;width:min(100%,220px)!important}
+body.mission-review-console.role-student #student#student .cinematic-lobby .cinematic-pilot-card .student-avatar-mini{width:92px!important;height:92px!important}
+body.mission-review-console.role-student #student#student .cinematic-lobby .cinematic-horizon{display:none!important}
+body.mission-review-console.role-student #student#student .student-control-zone{padding:7px 9px max(8px,env(safe-area-inset-bottom,0px))!important}
+body.mission-review-console.role-student #student#student .device:has(.cinematic-lobby) .student-control-zone{max-height:45dvh!important}
+body.mission-review-console.role-student #student#student .student-actions.home-controls button[data-class-action]{
+ min-height:56px!important;gap:7px!important;position:relative!important;
+ background:linear-gradient(145deg,#1a384b,#091b2a)!important;border:1px solid #5287a0!important;
+ box-shadow:inset 0 1px 0 #a6daec44,0 2px 3px #0009!important;
+}
+body.mission-review-console.role-student #student#student .student-actions.home-controls button[data-class-action]::before,body.mission-review-console.role-student #student#student .student-actions.home-controls button[data-class-action]::after{content:none!important;display:none!important}
+body.mission-review-console.role-student #student#student .student-actions.home-controls button[data-class-action] .student-command-icon{
+ display:block!important;flex:0 0 38px!important;width:38px!important;height:38px!important;
+ font-size:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ background:var(--review-command-art) center/contain no-repeat!important;
+}
+body.mission-review-console.role-student #student#student .student-actions.home-controls button[data-class-action="ready"]{--review-command-art:url('/dashboard-art/navigation_icons/ready_check.png')}
+body.mission-review-console.role-student #student#student .student-actions.home-controls button[data-class-action="hand"]{--review-command-art:url('/dashboard-art/navigation_icons/raise_hand.png')}
+body.mission-review-console.role-student #student#student .student-actions.home-controls button[data-class-action="help"]{--review-command-art:url('/dashboard-art/navigation_icons/ask_for_help.png')}
+body.mission-review-console.role-student #student#student .student-actions.home-controls button[data-class-action="buzz"]{--review-command-art:url('/dashboard-art/navigation_icons/buzz.png')}
+body.mission-review-console.role-student #student#student .student-actions.home-controls button[data-class-action="picture"]{--review-command-art:url('/dashboard-art/navigation_icons/picture_prompt.png')}
+body.mission-review-console.role-student #student#student .student-actions.home-controls button[data-class-action] .student-command-copy b{color:#f2f8fc!important;font-size:13px!important}
+body.mission-review-console.role-student #student#student .student-actions.home-controls button[data-class-action] .student-command-copy small{color:#c2d5e2!important}
+body.mission-review-console.role-student #student#student .student-actions.home-controls button[data-class-action]:not(:disabled).on{border-color:#7ef5d1!important;box-shadow:inset 0 0 12px #70e7be44,0 0 7px #70e7be55!important}
+body.mission-review-console.role-student #student#student .student-actions.home-controls button[data-class-action]:disabled{opacity:.58!important;filter:grayscale(.65)!important;cursor:default!important}
+@media(max-width:350px){body.mission-review-console.role-student #student#student #studentContent .join-avatar-grid[data-review-unified-library]{gap:5px!important}body.mission-review-console.role-student #student#student #studentContent .join-avatar-grid[data-review-unified-library] .join-avatar-choice .avatar-art{inset:3px!important}}
+@media(forced-colors:active){body.mission-review-console.role-student #student#student .device-head .review-student-brand b{opacity:1!important}body.mission-review-console.role-student #student#student .student-actions.home-controls button[data-class-action] .student-command-icon{font-size:18px!important}}

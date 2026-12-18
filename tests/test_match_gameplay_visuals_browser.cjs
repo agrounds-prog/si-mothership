@@ -299,11 +299,13 @@ if(!/^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?\/?$/.test(BASE))
   }
   // Cosmetic reveal states are driven by real MATCH render markup, not
   // invented overlays detached from the engine's own match state.
-  await teacher.evaluate(()=>{
+  // Synthetic visual fixture: render locally in the projector, as with standings below.
+  // Live synchronization is independently exercised by the initial shared board wait.
+  await shared.evaluate(()=>{
    const m=state.activityRun.match;
    m.pendingResolution={result:'match'};
    m.message='The crew found a matching pair!';
-   render();
+   renderPublic();
   });
   // Capture one coherent projector render. Live synchronization may replace
   // the MATCH subtree between separate wait/evaluate calls.

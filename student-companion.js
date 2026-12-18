@@ -332,7 +332,7 @@
     // Phone-width classrooms have room for three rows of three avatars.
     // Short viewports scroll within the device instead of hiding row three.
     // Very narrow screens use the existing two-column fallback (three rows).
-    return window.innerWidth<360?6:9;
+    return document.querySelector(".join-avatar-grid[data-review-unified-library]")?Math.max(1,document.querySelectorAll(".join-avatar-grid [data-join-avatar]").length):window.innerWidth<360?6:9;
   }
   function paint(){
     if(!activeGrid||!activeGrid.isConnected)return;
@@ -364,8 +364,25 @@
     if(!grid){activeGrid=null;return;}
     if(grid===activeGrid&&grid.dataset.siAvatarEnhanced==="1")return;
     activeGrid=grid;
+    if(grid.hasAttribute("data-review-unified-library")){
+      // Portrait-only directory: no name search or paging. Keep keyboard navigation.
+      grid.dataset.siAvatarEnhanced="1";
+      grid.addEventListener("keydown",event=>{
+        if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+        const current=event.target.closest?.("[data-join-avatar]");
+        const options=[...grid.querySelectorAll("[data-join-avatar]:not([disabled])")];
+        const i=options.indexOf(current);if(i<0)return;
+        const columns=getComputedStyle(grid).gridTemplateColumns.split(" ").length||1;
+        const moves={ArrowLeft:-1,ArrowRight:1,ArrowUp:-columns,ArrowDown:columns,PageUp:-columns*3,PageDown:columns*3};
+        const next=event.key==="Home"?0:event.key==="End"?options.length-1:Object.prototype.hasOwnProperty.call(moves,event.key)?Math.max(0,Math.min(options.length-1,i+moves[event.key])):null;
+        if(next===null)return;
+        event.preventDefault();options[next]?.focus({preventScroll:true});options[next]?.scrollIntoView({block:"nearest",inline:"nearest"});
+      });
+      return;
+    }
     const nav=document.createElement("div");
     nav.className="si-avatar-navigator";
+    if(grid.hasAttribute("data-review-unified-library"))nav.classList.add("review-unified-avatar-search");
     nav.setAttribute("aria-label","Find or browse classroom avatars");
     nav.innerHTML='<label class="si-avatar-search"><span class="sr-only">Find avatar by name</span><input type="search" autocomplete="off" placeholder="Find an avatar…" aria-label="Find avatar by name"></label>'
       +'<div class="si-avatar-page-buttons"><button type="button" data-si-avatar-prev aria-label="Previous avatars">‹</button><output class="si-avatar-page-count" aria-live="polite" aria-label="Avatar page">1 / 1</output><button type="button" data-si-avatar-next aria-label="Next avatars">›</button></div>';
@@ -410,7 +427,7 @@
         !query||(el.textContent+" "+(el.dataset.joinAvatar||"")).toLocaleLowerCase().includes(query));
       const index=options.indexOf(current);
       if(index<0)return;
-      const columns=window.innerWidth<360?2:3,step=pageSize();
+      const columns=grid.hasAttribute("data-review-unified-library")?getComputedStyle(grid).gridTemplateColumns.split(" ").length:window.innerWidth<360?2:3,step=pageSize();
       const moves={ArrowRight:1,ArrowLeft:-1,ArrowDown:columns,ArrowUp:-columns,
         PageDown:step,PageUp:-step};
       let next;

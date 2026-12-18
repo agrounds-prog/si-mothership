@@ -1,0 +1,93 @@
+name: Mission Control release candidate functional audit
+on:
+  push:
+    branches: [mission-control-release-48]
+    paths:
+      - '.github/workflows/mission-review-functional-audit.yml'
+      - 'scripts/review_functional_audit.sh'
+      - 'scripts/verify_release_storage.py'
+      - 'tests/**'
+      - '**.js'
+      - '**.css'
+      - '**.html'
+      - '**.py'
+      - 'requirements.txt'
+      - 'mission-review-art/**'
+      - 'activity-library-v3-art/**'
+      - 'mothership-original-concept-assets/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release-gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: python scripts/release_gate.py --require-node
+  browser-audit:
+    name: Audit / ${{ matrix.group }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      max-parallel: 7
+      matrix:
+        include:
+          - group: core-navigation
+            tests: 'test_mission_review_browser.cjs test_teacher_game_setup_browser.cjs test_student_companion_phase4s_browser.cjs test_projector_full_stage_browser.cjs'
+          - group: multiplayer-live
+            tests: 'test_classroom_phase4x_multigame_transitions_browser.cjs test_classroom_phase4y_saved_game_recovery_browser.cjs test_multiplayer_phase4t_browser.cjs test_signal_sequence_modes_browser.cjs'
+          - group: game-studios
+            tests: 'test_teacher_multiplayer_setup_workflows_browser.cjs test_teacher_remaining_setup_workflows_browser.cjs test_word_grid_browser.cjs test_minefield_v2_browser.cjs'
+          - group: creative-learning
+            tests: 'test_bingo_image_upload_browser.cjs test_pixel_batch_browser.cjs test_orbit_classroom_browser.cjs test_quick_poll_projector_browser.cjs'
+          - group: si-plus
+            tests: 'test_si_plus_batch_browser.cjs test_si_plus_gif_browser.cjs test_si_plus_draft_recovery_browser.cjs test_si_plus_activity_break_browser.cjs test_si_plus_slide_sync_browser.cjs test_si_plus_spotlight_browser.cjs'
+          - group: tools
+            tests: 'test_activity_tools_browser.cjs test_aac_plus_compact_browser.cjs test_randomizer_browser.cjs'
+          - group: companion-layouts
+            tests: 'test_zoom_student_activities_browser.cjs test_zoom_student_bingo_starwheel_survey_browser.cjs test_zoom_student_remaining_browser.cjs test_match_gameplay_visuals_browser.cjs'
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Install browser and app dependencies
+        run: |
+          pip install -r requirements.txt
+          npm install --no-save --ignore-scripts playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Run each case with its own disposable classroom
+        env:
+          AUDIT_CASES: ${{ matrix.tests }}
+          AUDIT_GROUP: ${{ matrix.group }}
+        run: bash scripts/review_functional_audit.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: review-audit-${{ matrix.group }}
+          path: |
+            ${{ runner.temp }}/mothership-audit-*
+            /tmp/mission-review-shots
+            /tmp/aac-v4-screens
+          if-no-files-found: ignore
+
+  storage-upgrade-rollback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 1c609e6bed75b79ec156ad88e87809d38e423262
+          path: production-source
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -r requirements.txt
+      - run: python scripts/verify_release_storage.py production-source .

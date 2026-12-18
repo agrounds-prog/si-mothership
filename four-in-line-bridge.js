@@ -13,13 +13,13 @@ function notice(msg){if(typeof toast==="function")toast(msg)}
 function showSetup(){
  const root=document.getElementById("activityGrid")||document.querySelector("#activitiesPanel .activity-catalog-grid");
  if(!root)return;
- const title=document.getElementById("activityTitle"),sub=document.getElementById("activitySubtitle"),header=document.getElementById("activityHeader");
+ const title=document.getElementById("activitiesTitle"),sub=document.getElementById("activitiesSubtitle"),header=document.getElementById("activitiesHeaderActions");
  if(title)title.textContent="FOUR IN LINE";
  if(sub)sub.textContent="Cosmic strategy · 2 players or teams · Teacher-managed launch";
  if(header){header.innerHTML='<button id="filBackToLibrary">← Activity Library</button>';header.querySelector("#filBackToLibrary").onclick=()=>{state.activeApp=null;renderActivities()}}
  const joined=typeof connectedStudents==="function"?connectedStudents().map(s=>s.n):[];
  root.innerHTML=FourLine.setupHTML(joined);root.classList.remove("hidden");
- const picker=document.getElementById("savedActivityPicker");if(picker)picker.classList.add("hidden");
+ const picker=document.getElementById("savedPresentationPicker");if(picker)picker.classList.add("hidden");
  const launch=root.querySelector("#filLaunch");
  if(launch)launch.onclick=()=>{
   const first=root.querySelector("#filOne").value.trim(),second=root.querySelector("#filTwo").value.trim(),mode=root.querySelector("#filMode").value,size=root.querySelector("#filSize").value;
