@@ -12,8 +12,20 @@ if(!/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(BASE))throw Error('AA
  try{
   const login=await context.request.post(BASE+'/api/teacher/login',{data:{key:'5030'}});
   assert.equal(login.status(),200);
-  await page.goto(BASE+'/aac',{waitUntil:'domcontentloaded'});
-  await page.waitForFunction(()=>typeof document.getElementById('boardList')!=='undefined');
+  // Force the actual initial board-list request to wait. The Create Board
+  // button must be disabled until the app has installed its event handlers.
+  let releaseInitialList,held=false;
+  const initialListGate=new Promise(resolve=>releaseInitialList=resolve);
+  await page.route(BASE+'/api/aac/boards',async route=>{
+   if(!held&&route.request().method()==='GET'){held=true;await initialListGate}
+   await route.continue();
+  });
+  try{
+   await page.goto(BASE+'/aac',{waitUntil:'domcontentloaded'});
+   await page.locator('#newBoard').waitFor({state:'visible'});
+   assert.equal(await page.locator('#newBoard').isDisabled(),true,'New Board must not accept clicks before library initialization');
+  }finally{releaseInitialList()}
+  await page.waitForFunction(()=>{const b=document.querySelector('#newBoard');return b&&!b.disabled&&typeof b.onclick==='function'},null,{timeout:20000});
   await page.locator('#newBoard').click();
   await page.locator('#boardTitle').fill('Compact AAC+ Regression');
   await page.locator('#tileLabel').fill('Help');
