@@ -639,6 +639,7 @@ function installReview27ProjectorFit(){
  if(!isReview()||!document.body.classList.contains('role-shared'))return;
  const style=document.createElement('style');style.id='mission-review-27-projector';
  style.textContent=`
+ body.mission-review-console.role-shared #sharedContent .concept-welcome-stage{animation:none!important;transform:none!important}
  body.mission-review-console.role-shared #sharedContent .concept-welcome-stage:not(.concept-classroom-stage){
   box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;height:100%!important;max-height:100%!important;min-height:0!important;
   grid-template-columns:minmax(0,1fr) minmax(0,34%)!important;gap:2%!important;padding-inline:3%!important;

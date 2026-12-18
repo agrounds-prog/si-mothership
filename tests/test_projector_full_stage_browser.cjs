@@ -103,10 +103,11 @@ if(!/^http:\/\/(?:localhost|127\.0\.0\.1):\d+$/.test(BASE))
         const links=[...stage.querySelectorAll(".join-qr-link[href],.join-url a[href]")].map(a=>a.href);
         return {stage:{left:r.left,right:r.right,top:r.top,bottom:r.bottom},panel:p&&{left:p.left,right:p.right,top:p.top,bottom:p.bottom},
           qr:q&&{width:q.width,height:q.height,left:q.left,right:q.right,top:q.top,bottom:q.bottom},qrLoaded:qr?.complete&&qr.naturalWidth>0,
-          title:stage.querySelector(".concept-welcome-title")?.textContent,background:getComputedStyle(stage).backgroundImage,links,
+          title:stage.querySelector(".concept-welcome-title")?.textContent,background:getComputedStyle(stage).backgroundImage,links,animation:getComputedStyle(stage).animationName,transform:getComputedStyle(stage).transform,review:document.body.classList.contains("mission-review-console"),
           overflow:document.documentElement.scrollWidth-innerWidth};
       });
       assert.equal(geometry.title,"Welcome aboard");
+      if(geometry.review){assert.equal(geometry.animation,"none","Stationary QR welcome stage must not inherit game entrance motion");assert.equal(geometry.transform,"none");}
       assert.ok(geometry.background.includes("url("),"Illustrated welcome background");
       assert.ok(geometry.panel&&geometry.qr&&geometry.qrLoaded,"Live join QR loads: "+JSON.stringify(geometry));
       assert.equal(geometry.links.length,2);assert.equal(geometry.links[0],geometry.links[1]);
