@@ -19,27 +19,68 @@ const BASE=process.env.LOCAL_URL||"http://127.0.0.1:8877";
   await page.evaluate(()=>{state.screen="activities";state.activeApp=null;state.assigningSlot=null;render()});
   await page.waitForSelector('#activityGrid [data-open-app="randomizer"]',{state:"attached"});
 
-  // Every formerly plain-symbol activity uses the same full-bleed illustrated
-  // card surface; legacy illustrated games retain their approved artwork.
-  const unfinished=["DOMINOES","WORD GRID","MINEFIELD","VECTOR","ORBIT",
-   "MILLION","SPOTLIGHT","SCIENTIFIC CALCULATOR","AAC+","RANDOMIZER"];
-  await page.waitForFunction(names=>{
-   const cards=[...document.querySelectorAll("#activityGrid .real-app-card")];
-   return names.every(name=>cards.some(card=>card.querySelector("h3")?.textContent?.trim()===name
-    &&card.querySelector(".act-icon .si-v90-graphic")));
-  },unfinished,{timeout:12000});
-  const artGeometry=await page.evaluate(names=>{
-   return names.map(name=>{
-    const card=[...document.querySelectorAll("#activityGrid .real-app-card")].find(c=>c.querySelector("h3")?.textContent?.trim()===name);
-    const slot=card.querySelector(".act-icon").getBoundingClientRect();
-    const art=card.querySelector(".act-icon .si-v90-graphic").getBoundingClientRect();
-    return {name,slotWidth:slot.width,artWidth:art.width,slotHeight:slot.height,artHeight:art.height};
-   });
-  },unfinished);
-  for(const art of artGeometry){
-   assert.ok(Math.abs(art.artWidth-art.slotWidth)<4,JSON.stringify(art));
-   assert.ok(Math.abs(art.artHeight-art.slotHeight)<4,JSON.stringify(art));
-  }
+  const review=await page.evaluate(()=>document.body.classList.contains("mission-review-console"));
+  if(review){
+   // The review deliberately replaces legacy graphic nodes with actual WebP
+   // images and paginates the catalog. Search each app to measure only the
+   // visible, loaded review artwork rather than hidden legacy decorations.
+   const apps=await page.evaluate(()=>APP_REGISTRY.map(({id,name})=>({id,name})));
+   assert.ok(apps.length>=22,"Full review catalog is registered");
+   for(const app of apps){
+    await page.locator("#activityLibrarySearch").fill(app.name);
+    const card=page.locator("#activityGrid .real-app-card").filter({has:page.locator('[data-open-app="'+app.id+'"]')});
+    await card.waitFor({state:"visible"});
+    await page.waitForFunction(id=>{
+     const card=[...document.querySelectorAll("#activityGrid .real-app-card")].find(c=>c.querySelector("[data-open-app]")?.dataset.openApp===id);
+     const img=card?.querySelector(".act-icon .si-r28-image");
+     return !!img&&img.complete&&img.naturalWidth>0&&img.getBoundingClientRect().width>0;
+    },app.id,{timeout:15000});
+    const geometry=await card.evaluate(el=>{
+     const slot=el.querySelector(".act-icon").getBoundingClientRect();
+     const image=el.querySelector(".act-icon .si-r28-image");
+     const art=image.getBoundingClientRect();
+     return {width:slot.width,height:slot.height,artWidth:art.width,artHeight:art.height,naturalWidth:image.naturalWidth,visibility:getComputedStyle(image).visibility};
+    });
+    assert.ok(geometry.width>0&&geometry.height>0&&Math.abs(geometry.width-geometry.artWidth)<4&&Math.abs(geometry.height-geometry.artHeight)<4&&geometry.visibility==="visible",app.name+" "+JSON.stringify(geometry));
+   }
+   // Scenario Builder is hosted separately: mock its iframe so the review
+   // test checks the actual Mothership wrapper without contacting production.
+   await page.route("https://scenario-builder-web-production.up.railway.app/**",route=>route.fulfill({status:200,contentType:"text/html",body:"<main>Isolated Scenario Builder fixture</main>"}));
+   await page.locator("#activityLibrarySearch").fill("Scenario Builder");
+   await page.locator('#activityGrid [data-open-app="scenario-builder"]').click();
+   const scenario=page.locator("#scenarioBuilderWorkspace");
+   await scenario.waitFor({state:"visible"});
+   await scenario.frameLocator("iframe").getByText("Isolated Scenario Builder fixture").waitFor();
+   await scenario.getByRole("button",{name:"Maximize workspace"}).click();
+   assert.equal(await scenario.evaluate(el=>el.classList.contains("sb-max")),true);
+   await scenario.getByRole("button",{name:"Return to Activity Library",exact:true}).click();
+   await scenario.waitFor({state:"hidden"});
+   await page.locator("#activityLibrarySearch").fill("");
+   console.log("PASS: all "+apps.length+" review catalog artwork surfaces and Scenario Builder wrapper navigation");
+  }else{
+   // Every formerly plain-symbol activity uses the same full-bleed illustrated
+   // card surface; legacy illustrated games retain their approved artwork.
+   const unfinished=["DOMINOES","WORD GRID","MINEFIELD","VECTOR","ORBIT",
+    "MILLION","SPOTLIGHT","SCIENTIFIC CALCULATOR","AAC+","RANDOMIZER"];
+   await page.waitForFunction(names=>{
+    const cards=[...document.querySelectorAll("#activityGrid .real-app-card")];
+    return names.every(name=>cards.some(card=>card.querySelector("h3")?.textContent?.trim()===name
+     &&card.querySelector(".act-icon .si-v90-graphic")));
+   },unfinished,{timeout:12000});
+   const artGeometry=await page.evaluate(names=>{
+    return names.map(name=>{
+     const card=[...document.querySelectorAll("#activityGrid .real-app-card")].find(c=>c.querySelector("h3")?.textContent?.trim()===name);
+     const slot=card.querySelector(".act-icon").getBoundingClientRect();
+     const art=card.querySelector(".act-icon .si-v90-graphic").getBoundingClientRect();
+     return {name,slotWidth:slot.width,artWidth:art.width,slotHeight:slot.height,artHeight:art.height};
+    });
+   },unfinished);
+   for(const art of artGeometry){
+    assert.ok(Math.abs(art.artWidth-art.slotWidth)<4,JSON.stringify(art));
+    assert.ok(Math.abs(art.artHeight-art.slotHeight)<4,JSON.stringify(art));
+   }
+ 
+   }
 
   assert.equal(await page.locator('#activityGrid [data-open-app="aac-plus"]').count(),1);
   await page.locator('[data-activity-category="tools"]:visible').first().click();

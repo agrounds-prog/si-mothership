@@ -1,0 +1,42 @@
+name: Mission Control review tools
+on:
+  push:
+    branches: [mission-control-overhaul-review]
+    paths:
+      - 'tests/test_activity_tools_browser.cjs'
+      - '.github/workflows/mission-review-tools.yml'
+      - 'scripts/review_functional_audit.sh'
+      - 'activity-library-concept-v2.js'
+      - 'activity-library-concept-v2.css'
+      - 'dashboard-polish.js'
+      - 'index.html'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tools-catalog:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: |
+          pip install -r requirements.txt
+          npm install --no-save --ignore-scripts playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Verify illustrated catalog and tool launch UX
+        env:
+          AUDIT_CASES: test_activity_tools_browser.cjs
+          AUDIT_GROUP: tools-catalog
+        run: bash scripts/review_functional_audit.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: review-tools-catalog-evidence
+          path: |
+            ${{ runner.temp }}/mothership-audit-tools-catalog
+            /tmp/aac-v4-screens
+          if-no-files-found: ignore
