@@ -5,7 +5,15 @@ on:
     paths:
       - '.github/workflows/mission-review-functional-audit.yml'
       - 'scripts/review_functional_audit.sh'
-      - 'tests/test_review_*'
+      - 'tests/**'
+      - '**.js'
+      - '**.css'
+      - '**.html'
+      - '**.py'
+      - 'requirements.txt'
+      - 'mission-review-art/**'
+      - 'activity-library-v3-art/**'
+      - 'mothership-original-concept-assets/**'
   workflow_dispatch:
 permissions:
   contents: read
