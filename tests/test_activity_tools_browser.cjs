@@ -24,25 +24,36 @@ const BASE=process.env.LOCAL_URL||"http://127.0.0.1:8877";
    // The review deliberately replaces legacy graphic nodes with actual WebP
    // images and paginates the catalog. Search each app to measure only the
    // visible, loaded review artwork rather than hidden legacy decorations.
-   const apps=await page.evaluate(()=>APP_REGISTRY.map(({id,name})=>({id,name})));
-   assert.ok(apps.length>=22,"Full review catalog is registered");
-   for(const app of apps){
-    await page.locator("#activityLibrarySearch").fill(app.name);
-    const card=page.locator("#activityGrid .real-app-card").filter({has:page.locator('[data-open-app="'+app.id+'"]')});
-    await card.waitFor({state:"visible"});
-    await page.waitForFunction(id=>{
-     const card=[...document.querySelectorAll("#activityGrid .real-app-card")].find(c=>c.querySelector("[data-open-app]")?.dataset.openApp===id);
-     const img=card?.querySelector(".act-icon .si-r28-image");
-     return !!img&&img.complete&&img.naturalWidth>0&&img.getBoundingClientRect().width>0;
-    },app.id,{timeout:15000});
-    const geometry=await card.evaluate(el=>{
-     const slot=el.querySelector(".act-icon").getBoundingClientRect();
-     const image=el.querySelector(".act-icon .si-r28-image");
-     const art=image.getBoundingClientRect();
-     return {width:slot.width,height:slot.height,artWidth:art.width,artHeight:art.height,naturalWidth:image.naturalWidth,visibility:getComputedStyle(image).visibility};
-    });
-    assert.ok(geometry.width>0&&geometry.height>0&&Math.abs(geometry.width-geometry.artWidth)<4&&Math.abs(geometry.height-geometry.artHeight)<4&&geometry.visibility==="visible",app.name+" "+JSON.stringify(geometry));
+   // Four In Line and Signal Sequence are decorator-added cards rather than
+   // APP_REGISTRY entries. Verify the actual catalog, including both.
+   const required=["dominoes","word-grid","si-plus","cosmic-cards","minefield","vector","board","sketch","orbit","pixel","starwheel","crew-survey","million","match","scenario-builder","spotlight","bingo","scientific-calculator","aac-plus","randomizer","four-in-line","signal-sequence"];
+   await page.waitForFunction(ids=>ids.every(id=>document.querySelector('#activityGrid .real-app-card [data-open-app="'+id+'"]')),required,{timeout:15000});
+   await page.waitForSelector(".si-v2-page-label",{state:"attached"});
+   const seen=new Set();
+   for(let i=0;i<5;i++){
+    const cards=page.locator("#activityGrid .activity-catalog-grid .real-app-card:visible");
+    const ids=await cards.locator("[data-open-app]").evaluateAll(nodes=>nodes.map(n=>n.dataset.openApp));
+    assert.ok(ids.length>0,"Catalog page contains activities");
+    for(const id of ids){
+     assert.ok(!seen.has(id),"Activity appears only once: "+id);seen.add(id);
+     const card=cards.filter({has:page.locator('[data-open-app="'+id+'"]')});
+     await page.waitForFunction(id=>{
+      const card=[...document.querySelectorAll("#activityGrid .real-app-card")].find(c=>c.querySelector("[data-open-app]")?.dataset.openApp===id);
+      return [...(card?.querySelectorAll(".act-icon img")||[])].some(img=>img.complete&&img.naturalWidth>0&&img.getBoundingClientRect().width>0&&getComputedStyle(img).visibility==="visible"&&getComputedStyle(img).opacity!=="0");
+     },id,{timeout:15000});
+     const geometry=await card.evaluate(el=>{
+      const slot=el.querySelector(".act-icon").getBoundingClientRect();
+      const images=[...el.querySelectorAll(".act-icon img")].filter(img=>img.complete&&img.naturalWidth>0&&getComputedStyle(img).visibility==="visible"&&getComputedStyle(img).opacity!=="0"&&img.getBoundingClientRect().width>0);
+      return {width:slot.width,height:slot.height,images:images.map(img=>{const r=img.getBoundingClientRect();return {width:r.width,height:r.height,left:r.left,top:r.top,src:img.className}}),left:slot.left,top:slot.top};
+     });
+     assert.ok(geometry.images.some(a=>geometry.width>0&&geometry.height>0&&Math.abs(geometry.width-a.width)<4&&Math.abs(geometry.height-a.height)<4),id+" "+JSON.stringify(geometry));
+    }
+    const next=page.locator(".si-v2-next");
+    if(!await next.isVisible()||!await next.isEnabled())break;
+    await next.click();
    }
+   assert.deepEqual([...seen].sort(),required.slice().sort(),"All 22 activities are reachable through pagination");
+   console.log("PASS: all "+seen.size+" catalog illustrations and pagination");
    // Scenario Builder is hosted separately: mock its iframe so the review
    // test checks the actual Mothership wrapper without contacting production.
    await page.route("https://scenario-builder-web-production.up.railway.app/**",route=>route.fulfill({status:200,contentType:"text/html",body:"<main>Isolated Scenario Builder fixture</main>"}));
@@ -56,7 +67,7 @@ const BASE=process.env.LOCAL_URL||"http://127.0.0.1:8877";
    await scenario.getByRole("button",{name:"Return to Activity Library",exact:true}).click();
    await scenario.waitFor({state:"hidden"});
    await page.locator("#activityLibrarySearch").fill("");
-   console.log("PASS: all "+apps.length+" review catalog artwork surfaces and Scenario Builder wrapper navigation");
+   console.log("PASS: Scenario Builder wrapper navigation");
   }else{
    // Every formerly plain-symbol activity uses the same full-bleed illustrated
    // card surface; legacy illustrated games retain their approved artwork.

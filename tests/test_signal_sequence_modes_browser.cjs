@@ -28,9 +28,23 @@ const BASE=process.env.LOCAL_URL||"http://127.0.0.1:8877";
    clients.push({name,page:p,context:c});
   }
   const nova=clients[0].page,orbit=clients[1].page;
+  // The illustrated Activity Library now has pages; use its visible Next control
+  // rather than attempting to click the old second-page card while it is hidden.
+  async function openLibraryCard(selector){
+   const card=teacher.locator(selector);
+   await card.waitFor({state:"attached"});
+   await teacher.waitForFunction(()=>!document.querySelector("#activitiesPanel.si-v2-library")||!!document.querySelector(".si-v2-page-label"));
+   if(!(await card.isVisible())){
+    const previous=teacher.locator(".si-v2-prev");
+    while(await previous.isVisible()&&await previous.isEnabled())await previous.click();
+    const next=teacher.locator(".si-v2-next");
+    while(!(await card.isVisible())&&await next.isVisible()&&await next.isEnabled())await next.click();
+   }
+   await card.click();
+  }
   async function setup(mode,count){
    await teacher.evaluate(()=>{state.activityRun=null;state.screen="activities";state.activeApp=null;render()});
-   await teacher.locator("#activitiesPanel .ss-library-card .ss-open").click();
+   await openLibraryCard("#activitiesPanel .ss-library-card .ss-open");
    await teacher.locator("#ssMode").selectOption(mode);
    await teacher.locator("#ssSignals").selectOption(String(count));
    await teacher.locator("#ssSpeed").selectOption("fast");

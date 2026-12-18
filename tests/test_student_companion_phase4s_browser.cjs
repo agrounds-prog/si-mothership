@@ -22,11 +22,31 @@ const BASE=process.env.LOCAL_URL||"http://127.0.0.1:8891";
    await student.goto(BASE+"/?role=student&code="+encodeURIComponent(code)+
      "&sid="+encodeURIComponent(sid),{waitUntil:"domcontentloaded",timeout:40000});
    await student.waitForFunction(()=>networkHydrated===true&&
-     window.SIStudentConnection&&document.querySelector("#studentContent .si-avatar-navigator"),
+     window.SIStudentConnection&&document.querySelector("#studentContent .si-avatar-navigator, #studentContent .join-avatar-grid[data-review-unified-library][data-si-avatar-enhanced=\"1\"]"),
      null,{timeout:20000});
    assert.equal(await student.locator("#siStudentLaunchScreen").count(),0,
      "Phone/student compact experience should not create a desktop popup gate");
    const avatar=student.locator("#studentContent [data-join-avatar]:visible");
+   const review=await student.locator(".join-avatar-grid[data-review-unified-library]").count()>0;
+   if(review){
+     assert.equal(await avatar.count(),30,"Review page contains 30 portraits");
+     const keys=await avatar.evaluateAll(nodes=>nodes.map(x=>x.dataset.joinAvatar));
+     const columns=await student.locator(".join-avatar-grid").evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length);
+     const focus=()=>student.evaluate(()=>document.activeElement?.dataset.joinAvatar);
+     await avatar.first().focus();
+     await student.keyboard.press("ArrowRight");assert.equal(await focus(),keys[1]);
+     await student.keyboard.press("ArrowDown");assert.equal(await focus(),keys[1+columns]);
+     await student.keyboard.press("End");assert.equal(await focus(),keys.at(-1));
+     await student.keyboard.press("Home");assert.equal(await focus(),keys[0]);
+     assert.equal(await student.locator("#reviewAvatarPage").textContent(),"Page 1 / 6");
+     await student.locator("#reviewAvatarNext").click();
+     assert.equal(await student.locator("#reviewAvatarPage").textContent(),"Page 2 / 6");
+     assert.equal(await avatar.count(),30);
+     assert.ok(!(await avatar.evaluateAll(nodes=>nodes.map(x=>x.dataset.joinAvatar))).some(key=>keys.includes(key)));
+     await student.locator("#reviewAvatarPrev").click();
+     assert.equal(await student.locator("#reviewAvatarPage").textContent(),"Page 1 / 6");
+     assert.equal(await avatar.first().getAttribute("data-join-avatar"),keys[0]);
+   }else{
    assert.equal(await avatar.count(),9,"Three rows remain available on 440px screens");
    await avatar.first().focus();
    const keys=await student.evaluate(()=>[...document.querySelectorAll(
@@ -54,6 +74,7 @@ const BASE=process.env.LOCAL_URL||"http://127.0.0.1:8891";
    await search.press("Escape");
    assert.equal(await search.inputValue(),"","Escape clears an avatar filter");
    assert.equal(await student.locator("#studentContent [data-join-avatar]:visible").count(),9);
+   }
    await avatar.first().click();
    await student.locator("#joinStudentName").waitFor({state:"visible",timeout:10000});
    await student.locator("#joinStudentName").fill("Phase 4S Test Student");

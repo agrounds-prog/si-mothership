@@ -90,7 +90,29 @@ if(!/^http:\/\/(?:localhost|127\.0\.0\.1):\d+$/.test(BASE))
     }
    }
   }
-  await checkCinematicScene("lobby");
+  if(await projector.locator("#sharedContent > .concept-welcome-stage").count()){
+    for(const [width,height] of sizes){
+      await projector.setViewportSize({width,height});
+      const geometry=await projector.locator("#sharedContent > .concept-welcome-stage").evaluate(stage=>{
+        const panel=stage.querySelector(".concept-join-panel"),qr=panel?.querySelector(".join-qr");
+        const r=stage.getBoundingClientRect(),p=panel?.getBoundingClientRect(),q=qr?.getBoundingClientRect();
+        const links=[...stage.querySelectorAll(".join-qr-link[href],.join-url a[href]")].map(a=>a.href);
+        return {stage:{left:r.left,right:r.right,top:r.top,bottom:r.bottom},panel:p&&{left:p.left,right:p.right,top:p.top,bottom:p.bottom},
+          qr:q&&{width:q.width,height:q.height,left:q.left,right:q.right,top:q.top,bottom:q.bottom},qrLoaded:qr?.complete&&qr.naturalWidth>0,
+          title:stage.querySelector(".concept-welcome-title")?.textContent,background:getComputedStyle(stage).backgroundImage,links,
+          overflow:document.documentElement.scrollWidth-innerWidth};
+      });
+      assert.equal(geometry.title,"Welcome aboard");
+      assert.ok(geometry.background.includes("url("),"Illustrated welcome background");
+      assert.ok(geometry.panel&&geometry.qr&&geometry.qrLoaded,"Live join QR loads: "+JSON.stringify(geometry));
+      assert.equal(geometry.links.length,2);assert.equal(geometry.links[0],geometry.links[1]);
+      assert.ok(geometry.qr.width>=145&&geometry.qr.height>=145,"Readable join QR");
+      assert.ok(geometry.stage.left>=-2&&geometry.stage.right<=width+2&&geometry.stage.top>=-2&&geometry.stage.bottom<=height+2);
+      assert.ok(geometry.panel.left>=geometry.stage.left-2&&geometry.panel.right<=geometry.stage.right+2&&geometry.panel.top>=geometry.stage.top-2&&geometry.panel.bottom<=geometry.stage.bottom+2,"Join panel within welcome stage");
+      assert.ok(geometry.qr.left>=geometry.panel.left-2&&geometry.qr.right<=geometry.panel.right+2&&geometry.qr.top>=geometry.panel.top-2&&geometry.qr.bottom<=geometry.panel.bottom+2,"QR within join panel");
+      assert.ok(geometry.overflow<=3);
+    }
+  }else await checkCinematicScene("lobby");
   await checkFullStage("lobby");
   // Real teacher Activity Library command: projector must stay edge-to-edge.
   await teacher.locator('#teacherControlBar [data-control="activities"]').click();

@@ -31,7 +31,21 @@ const crew=[
    activityLibraryCategory="all";activityLibraryQuery="";
    render();
   },crew);
-  await teacher.locator("#activitiesPanel .fil-library-card .fil-open").click();
+  // The illustrated Activity Library now has pages; use its visible Next control
+  // rather than attempting to click the old second-page card while it is hidden.
+  async function openLibraryCard(selector){
+   const card=teacher.locator(selector);
+   await card.waitFor({state:"attached"});
+   await teacher.waitForFunction(()=>!document.querySelector("#activitiesPanel.si-v2-library")||!!document.querySelector(".si-v2-page-label"));
+   if(!(await card.isVisible())){
+    const previous=teacher.locator(".si-v2-prev");
+    while(await previous.isVisible()&&await previous.isEnabled())await previous.click();
+    const next=teacher.locator(".si-v2-next");
+    while(!(await card.isVisible())&&await next.isVisible()&&await next.isEnabled())await next.click();
+   }
+   await card.click();
+  }
+  await openLibraryCard("#activitiesPanel .fil-library-card .fil-open");
   await teacher.locator("#filLaunch").waitFor({state:"visible",timeout:15000});
   await teacher.locator('[data-fil-seat="4T Blue"]').selectOption("0");
   await teacher.locator('[data-fil-seat="4T Gold"]').selectOption("1");
