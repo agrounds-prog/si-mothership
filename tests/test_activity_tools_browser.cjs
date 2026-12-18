@@ -66,8 +66,13 @@ const BASE=process.env.LOCAL_URL||"http://127.0.0.1:8877";
    assert.equal(await scenario.evaluate(el=>el.classList.contains("sb-max")),true);
    await scenario.getByRole("button",{name:"Return to Activity Library",exact:true}).click();
    await scenario.waitFor({state:"hidden"});
-   await page.locator("#activityLibrarySearch").fill("");
-   console.log("PASS: Scenario Builder wrapper navigation");
+   // The return button restores the catalog asynchronously. Clear the
+   // persisted query with the native clear control after it is mounted.
+   await page.locator("#activityLibrarySearch").waitFor({state:"visible"});
+   const clear=page.locator("#activityLibrarySearchClear");
+   if(await clear.isVisible())await clear.click();
+   await page.waitForFunction(()=>activityLibraryQuery===""&&document.querySelector('#activityGrid [data-open-app="aac-plus"]'),null,{timeout:15000});
+   console.log("PASS: Scenario Builder wrapper navigation and clearing search");
   }else{
    // Every formerly plain-symbol activity uses the same full-bleed illustrated
    // card surface; legacy illustrated games retain their approved artwork.
@@ -93,8 +98,10 @@ const BASE=process.env.LOCAL_URL||"http://127.0.0.1:8877";
  
    }
 
+  await page.locator('#activityGrid [data-open-app="aac-plus"]').waitFor({state:"attached"});
   assert.equal(await page.locator('#activityGrid [data-open-app="aac-plus"]').count(),1);
   await page.locator('[data-activity-category="tools"]:visible').first().click();
+  await page.locator('#activityGrid [data-open-app="randomizer"]').waitFor({state:"visible"});
   assert.equal(await page.locator('#activityGrid [data-open-app="randomizer"]').isVisible(),true);
   assert.equal(await page.locator('#activityGrid [data-open-app="aac-plus"]').isVisible(),true);
   // AAC+ opens a reusable floating teacher Studio, leaving Mothership untouched.
