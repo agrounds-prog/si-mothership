@@ -346,6 +346,7 @@
    const id=card.querySelector("[data-open-app]")?.dataset.openApp;
    const well=card.querySelector(".act-icon"),src=artwork[slug(id)]||artwork[id];
    if(!well||!src)continue;
+   if(well.classList.contains("si-r28-art-ready")){well.querySelector(".si-r424-art")?.remove();continue;}
    let img=well.querySelector(".si-r424-art");
    if(!img){img=document.createElement("img");img.className="si-r424-art";img.alt="";well.append(img);}
    if(img.getAttribute("src")!==src)img.src=src;
@@ -358,7 +359,7 @@
    if(src){let img=art.parentElement.querySelector(".si-r424-header-art");if(!img){img=document.createElement("img");img.className="si-r424-header-art";img.alt="";art.after(img);}if(img.getAttribute("src")!==src)img.src=src;}
   }
  }
- function start(){const p=panel();if(!p)return;fetch("/mothership-activity-art.json").then(r=>{if(!r.ok)throw Error("Artwork unavailable");return r.json()}).then(a=>{artwork=a;apply();new MutationObserver(apply).observe(p,{childList:true,subtree:true});}).catch(()=>{});}
+ function start(){const p=panel();if(!p)return;fetch("/mission-review-art/activity-art.json").then(r=>{if(!r.ok)throw Error("Artwork unavailable");return r.json()}).then(a=>{artwork=a;apply();new MutationObserver(apply).observe(p,{childList:true,subtree:true});}).catch(()=>{});}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
 
@@ -366,7 +367,7 @@
 (()=>{
  function start(){
   const host=document.getElementById("activityControllerPanel");if(!host)return;
-  fetch("/mothership-activity-art.json").then(r=>{if(!r.ok)throw Error("Artwork unavailable");return r.json()}).then(art=>{
+  fetch("/mission-review-art/activity-art.json").then(r=>{if(!r.ok)throw Error("Artwork unavailable");return r.json()}).then(art=>{
    function refresh(){
     const nav=host.querySelector(".si-r41-live-nav");
     if(!nav||typeof state==="undefined"||!state.activityRun)return;
@@ -390,7 +391,7 @@
 /* Review 43.2: decorative artwork on actual game surfaces; no cell or event changes. */
 (()=>{
  function start(){
-  fetch("/mothership-activity-art.json").then(r=>{if(!r.ok)throw Error("Artwork unavailable");return r.json()}).then(art=>{
+  fetch("/mission-review-art/activity-art.json").then(r=>{if(!r.ok)throw Error("Artwork unavailable");return r.json()}).then(art=>{
    const targets=[[".wg-public-side","word-grid"],[".ss-broadcast-side","signal-sequence"],[".fil-board-wrap","four-in-line"],[".dm-board-shell","dominoes"],[".dm-banner","dominoes"],[".dm-device","dominoes"],[".wg-heading","word-grid"],[".wg-student","word-grid"],[".fil-title","four-in-line"],[".fil-student","four-in-line"],[".ss-heading","signal-sequence"],[".ss-student","signal-sequence"],[".cc-table-head","cosmic-cards"],[".cc-device:not(.cc-spectator)","cosmic-cards"],[".million-stage","million"],[".minefield-public","minefield"],[".student-game-card:has(.bingo-student-board)","bingo"],[".foundation-public:has(.match-public-status)","match"]];
    function apply(){
     for(const [selector,key] of targets)for(const node of document.querySelectorAll(selector)){
@@ -415,7 +416,7 @@
  const games=new Set(["cosmic-cards","word-grid","dominoes","four-in-line","signal-sequence"]);
  function start(){
   if(typeof SESSION_ROLE==="undefined"||SESSION_ROLE!=="student")return;
-  fetch("/mothership-activity-art.json").then(r=>{if(!r.ok)throw Error("Artwork unavailable");return r.json()}).then(art=>{
+  fetch("/mission-review-art/activity-art.json").then(r=>{if(!r.ok)throw Error("Artwork unavailable");return r.json()}).then(art=>{
    function refresh(){
     const id=typeof state!=="undefined"?String(state.activityRun?.activityId||"").replace(/-game$/,""):"";
     const root=document.getElementById("student");
@@ -435,3 +436,40 @@
 
 /* Review 45.2: actual Dec 14 artwork, embedded to avoid static route dependency. */
 (()=>{function apply(){const mark=document.querySelector("body.mission-review-console:not(.role-student):not(.role-shared) .topbar .brand-mark");if(!mark)return;mark.style.setProperty("background-image","url(\"data:image/webp;base64,UklGRrQFAABXRUJQVlA4IKgFAAAwGgCdASp4ADMAPv1mpk6rJSMiMPtMQWAfiWYAxfwwFLCTbuZ+vn//P/vpKvTMY/PX7flUk4b/8tl8J5r6T6a15ZLLe1NhlW7/+JxDnyrrnThKvVQ3zDZZOIqjlH7L4PV5udCX1SsaK5KAC3p8Z8Sbz2Is0iXnZlinHNpJwFEir03x+KrubCT08p30EV+E/TK8L9H3fQSorVRJqMtQyaEvJ2o4q1dCQzjfuL5puP9H5GDSJ3566pjJPaf0sxgtgDv89W4u8cVjtPdCyH1mggRz54VWjE+AfwasAAD+966OWyzrqLS+gFoI8hA7zuo6+2KPhAxttR15jT58+XwyUkxvozx8vZjnwghwv/dfX7uj+5QAtJCYg36f7bDSULOx1U+zPyCNAx2a4JA78LQ3Wa7TIpHL+0iflvEHStkcCQtKNTPa2DvkaWa2PhlsYozJdVhZDEuOdtuKIIbayVwhuHP412TO0jqpY4DYk7924VeKVKK257dlG1ON64B84g9uiiOYxbDoXFx+skCOwx0WJXXgiC0FQIdxvAilr08viLOuqAZxjPvSPp5h3wlJr0nrkJ2FZgvqy9YmJZWfLuirV0+RfnnaVFdYMsdTi7gU8koaZbLqDYiL2YVlOR/3eTr+8JdgNyAZhoLYyzQTdftvK41mn5owzwuVZBLKwXCO3AHDwbZnhHv6PxaAHfsYQmrQ4KbAtlTPpH3Q3S98N7R7Mx2aWzCQVFi+T18VZSlsNq9V30AG2WTdfKDvVC9wtstlrCJOWJ2YApveZIjYxyDUrB2k8MKEX403eR7eywBX5Fnz/CjBfWPL13/kGQo266V/86iGLJce9aD1pBHRxywihY8JT+qutkpbOz8blCWSOMAHTQb9LZjP7EP9Jt0EB6VlFpzMIuwKKWofP8n/VpggQJu2mYMyatDXYeC4O89P4WxodPuRKEyDHfp2QzJScXqYUR1xotdLrvOF2z49KQWe8IZ9/9OnzRnFncYZ0tLaSQ+9HgVx8r+kK/yH/R9EF35FSMMnSjytpK/jmOarmGTxMQDYsTZxh0goUIZ12TcOWZ3q/uZbeB4iEDfp0hQQsI8aAtOQOQb2c5eO9dSGsLi2mBDaVcWds+XgUEqV+lMdZ0ySORbMtnBupN2T+zocGCnQ6N1VvS9R2XbK2ZgRCborpqw2L4muycabhMO6SxapW4NHgae+F2geTDt/jJcZOaqV6TD8rGfTU1HpEf21s72VYM2QN+7UWlmkqqy4fXMbwprhCrhOsdSObcaoj24w/Z1Rv2wgdtC2Ll48CKj1wmS2cCcYHolCmQhMCOfc6DZJ8FssAb/0W6PQ5zDncQjspmubyyK22c1ce4pqGCWpvWF8/D10X3fpIUQ+ueLlT2DsdMr01p7vxaPZzO/sPtwNAb+kMjaC6gWeZOoOFQv1GLhud3/BV+g0TiDpiJ0rgPmXXdFktfZRkNvdMjMOghvMlY+R4ov3CQHjxHRCI2rEnILgn/hWKmitE3hAYNat0HmjeNPj92P5uPXglRsgIAAl0CNdqrJsqa2YhqA7aFIxx4atG/RXVjFY7ylSGa1WEygyPGzPs8toNWRKLkqBm4X9XmNGCz9okLo92+P0b+i5ODI2HE1Kd5Ts/ZhRQ+ZEXfqFwiu7c3a3T8D+AYZl2jBNcyPXAGunLfBsLxucB8wHcqTOlcLbxRlCSFyMRpdideXySdFJsg8JpbFmq8hyoFXbEtCEGWPr2lZYRTVZ5M6AQull8AXTDHdDBRSK8xyfvSJBr1ibMSQmt0yvPJygqVz7EgyjKiPgbqNNWipMHqkYWJEp7f1mJzedeRmlMyqlYlcc594CZXErXcy2rAw1GFikECwNVjEKZzz5LBjsKMR6YiVM8Q1OzJntqmNITzgdVRTextX1os/VHynWqMVJxf6DeME09mX+PY/wQSgAAA==\")","important");mark.style.setProperty("background-size","contain","important");mark.style.setProperty("background-repeat","no-repeat","important");mark.style.setProperty("background-position","center","important");}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",apply,{once:true});else apply();window.addEventListener("load",apply,{once:true});})();
+
+/* Review 46: explain Starwheel readiness in the real setup screen.
+   Preserve the native launch guard and classroom state. */
+(()=>{
+ "use strict";
+ function start(){
+  if(typeof SESSION_ROLE==="undefined"||SESSION_ROLE!=="teacher")return;
+  const grid=document.getElementById("activityGrid");if(!grid)return;
+  let pending=false;
+  function refresh(){
+   const launch=grid.querySelector("#launchStarwheelBtn");
+   if(!launch)return;
+   const answer=grid.querySelector("#starwheelAnswer");
+   const crew=typeof connectedStudents==="function"?connectedStudents().length:0;
+   const valid=!!answer&&/[A-Z]/.test(starwheelAnswer(answer.value));
+   let status=grid.querySelector("#siReviewStarwheelReadiness");
+   if(!status){
+    status=document.createElement("p");status.id="siReviewStarwheelReadiness";
+    status.setAttribute("role","status");status.className="si-r46-readiness";
+    launch.parentElement.before(status);
+   }
+   const ready=crew>0&&valid;
+   const message=crew===0
+    ?"Waiting for a student to join. Starwheel needs at least one connected student before loading."
+    :!valid?"Enter a puzzle answer before loading Starwheel."
+    :crew+" connected "+(crew===1?"student":"students")+" · Ready to load Starwheel.";
+   if(status.textContent!==message)status.textContent=message;
+   if(status.dataset.ready!==String(ready))status.dataset.ready=String(ready);
+   if(launch.getAttribute("aria-describedby")!==status.id)launch.setAttribute("aria-describedby",status.id);
+  }
+  function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;refresh()});}
+  new MutationObserver(schedule).observe(grid,{childList:true,subtree:true});
+  grid.addEventListener("input",e=>{if(e.target.id==="starwheelAnswer")refresh();});
+  refresh();
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+})();

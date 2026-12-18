@@ -135,7 +135,7 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
   // Review 41: actual app setup headers, including bridge apps which previously
   // looked for obsolete element IDs. Open via the same function shortcuts use.
   await teacher.waitForFunction(()=>!!window.__siReview41Navigation);
-  for(const id of ['dominoes','word-grid','minefield','sketch','crew-survey','four-in-line','signal-sequence','bingo','si-plus']){
+  for(const id of ['dominoes','word-grid','minefield','sketch','starwheel','crew-survey','four-in-line','signal-sequence','bingo','si-plus']){
    console.log("Review 41 opening "+id);
    await teacher.evaluate(id=>openApp(id),id);
    await teacher.waitForFunction(id=>state.activeApp===id&&state.screen==="activities",id,{timeout:10000});
@@ -148,6 +148,18 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
    await back.click();
    await teacher.waitForFunction(()=>state.screen==='activities'&&!state.activeApp&&document.querySelector('#activityLibrarySearch'));
   }
+  // Review 46: check the actual asset route and Starwheel's no-student guard.
+  const artworkResponse=await tc.request.get(BASE+'/mission-review-art/activity-art.json');
+  assert.equal(artworkResponse.status(),200);
+  assert.match((await artworkResponse.json()).starwheel,/^data:image\/webp;base64,/);
+  await teacher.evaluate(()=>openApp('starwheel'));
+  await teacher.locator('#siReviewStarwheelReadiness').waitFor();
+  await teacher.waitForFunction(()=>[...document.querySelectorAll('#activitiesPanel .si-r424-header-art')].some(img=>img.complete&&img.naturalWidth>0));
+  const starwheelReadiness=teacher.locator('#siReviewStarwheelReadiness');
+  assert.match(await starwheelReadiness.textContent(),/Waiting for a student to join/);
+  await teacher.locator('#launchStarwheelBtn').click();
+  assert.equal(await teacher.evaluate(()=>!!state.activityRun),false,'Starwheel cannot load with no connected students');
+  await teacher.locator('#activitiesPanel').getByRole('button',{name:'Return to Activity Library',exact:true}).click();
   await teacher.evaluate(()=>openApp('spotlight'));
   const spotlightReturn=teacher.locator('#spotlightWorkspaceOverlay').getByRole('button',{name:'Return to Activity Library',exact:true});
   await spotlightReturn.waitFor();await spotlightReturn.click();
@@ -352,6 +364,26 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
   await teacher.locator('#buzzPanel').waitFor();
   assert.equal(await teacher.locator('#attentionSummary').isVisible(),false);
   await teacher.keyboard.press('Escape');
+  // Review 46: with a real connected student, load, start, and return.
+  await teacher.evaluate(()=>openApp('starwheel'));
+  await teacher.locator('#starwheelAnswer').fill('');
+  assert.match(await starwheelReadiness.textContent(),/Enter a puzzle answer/);
+  await teacher.locator('#starwheelCategory').fill('Review puzzle');
+  await teacher.locator('#starwheelAnswer').fill('ORANGE PLANET');
+  await teacher.locator('[data-starwheel-mode="free"]').click();
+  await teacher.waitForFunction(()=>document.querySelector('#siReviewStarwheelReadiness')?.dataset.ready==='true');
+  await teacher.locator('#launchStarwheelBtn').click();
+  await teacher.waitForFunction(()=>state.activityRun?.activityId==='starwheel-game'&&state.activityRun.phase==='lobby');
+  await teacher.locator('#startActivityBtn').click();
+  await teacher.waitForFunction(()=>state.activityRun?.phase==='running');
+  await student.locator('#starwheelSpinBtn').waitFor({timeout:15000});
+  await teacher.waitForFunction(()=>[...document.querySelectorAll('#activityControllerPanel .si-r43-live-art')].some(img=>img.complete&&img.naturalWidth>0));
+  await teacher.screenshot({path:shots+'/starwheel-live.png',fullPage:true});
+  await student.screenshot({path:shots+'/starwheel-student.png',fullPage:true});
+  teacher.once('dialog',dialog=>dialog.accept());
+  await teacher.locator('#activityControllerPanel').getByRole('button',{name:'Return to Activity Library',exact:true}).click();
+  await teacher.waitForFunction(()=>!state.activityRun&&state.screen==='activities');
+  await teacher.evaluate(()=>{state.screen='classroom';render()});
   // Review 40: one atomic pack save, stable IDs, no duplicate import, six pages.
   await teacher.locator('#openCustomRoster').click();await library.waitFor();
   const legacyKeys=await teacher.evaluate(()=>BUILTIN_AVATARS.map(a=>a.key));
