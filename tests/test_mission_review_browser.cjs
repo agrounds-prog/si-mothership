@@ -376,7 +376,12 @@ if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(BASE))throw Error('Use 
   await teacher.waitForFunction(()=>state.activityRun?.activityId==='starwheel-game'&&state.activityRun.phase==='lobby');
   await teacher.locator('#startActivityBtn').click();
   await teacher.waitForFunction(()=>state.activityRun?.phase==='running');
-  await student.locator('#starwheelSpinBtn').waitFor({timeout:15000});
+  // The compact companion intentionally hides the redundant legacy footer
+  // button; the actual primary spin action is in the main response device.
+  const spin=student.locator('#studentContent [data-starwheel-spin]');
+  await spin.waitFor({timeout:15000});
+  await spin.click();
+  await teacher.waitForFunction(()=>Number(state.activityRun?.starwheel?.spinNonce||0)>0,null,{timeout:15000});
   await teacher.waitForFunction(()=>[...document.querySelectorAll('#activityControllerPanel .si-r43-live-art')].some(img=>img.complete&&img.naturalWidth>0));
   await teacher.screenshot({path:shots+'/starwheel-live.png',fullPage:true});
   await student.screenshot({path:shots+'/starwheel-student.png',fullPage:true});
