@@ -51,7 +51,19 @@ async function waitText(loc,re){await loc.page().waitForFunction(({selector,patt
   await p.waitForFunction(()=>document.querySelector('#progress').textContent==='2 / 2'&&document.querySelectorAll('#presentStage .bubble.playing').length===1,{},{timeout:8000});
   await p.screenshot({path:path.join(OUT,'preview-dialogue-b.png')});
   await p.waitForFunction(()=>document.querySelectorAll('#presentStage .bubble.playing').length===0,{},{timeout:8000});
-  await p.locator('#focusMode').click();assert.equal(await p.locator('#presentStage.focused').count(),1);await p.screenshot({path:path.join(OUT,'preview-focus.png')});
+  await p.locator('#focusMode').click();assert.equal(await p.locator('#presentStage.focused').count(),1);
+  await p.waitForTimeout(600);
+  await p.screenshot({path:path.join(OUT,'preview-focus.png')});
+  const focused=await p.evaluate(()=>{
+   const stage=document.querySelector('#presentStage').getBoundingClientRect(),layer=document.querySelector('#presentStage .stage-layer').getBoundingClientRect(),bubble=document.querySelector('#presentStage .bubble.selected');
+   const r=bubble.getBoundingClientRect();
+   return {stage:{w:stage.width,h:stage.height,left:stage.left,right:stage.right,top:stage.top,bottom:stage.bottom},layer:{w:layer.width,h:layer.height,left:layer.left,top:layer.top},bubble:{w:r.width,h:r.height,left:r.left,right:r.right,top:r.top,bottom:r.bottom},style:{x:parseFloat(bubble.style.left)/100,y:parseFloat(bubble.style.top)/100,w:parseFloat(bubble.style.width)/100,h:parseFloat(bubble.style.height)/100}};
+  });
+  assert.ok(Math.abs(focused.stage.w/focused.stage.h-16/9)<.03,JSON.stringify(focused));
+  assert.ok(focused.layer.w>focused.stage.w*1.5&&focused.layer.h>focused.stage.h*1.5,'Whole artwork layer zooms');
+  assert.ok(Math.abs(focused.bubble.left-(focused.layer.left+focused.style.x*focused.layer.w))<3&&Math.abs(focused.bubble.top-(focused.layer.top+focused.style.y*focused.layer.h))<3&&Math.abs(focused.bubble.w-focused.style.w*focused.layer.w)<3,'Bubble follows actual artwork transform');
+  assert.ok(focused.bubble.left>=focused.stage.left-2&&focused.bubble.right<=focused.stage.right+2&&focused.bubble.top>=focused.stage.top-2&&focused.bubble.bottom<=focused.stage.bottom+2,'Focused dialogue stays visible');
+  console.log('SCENARIO_FOCUS_PASS aligned overlay and 16:9 stage');
   await p.locator('#teacherTab').click();
   for(const mode of ['full','cinematic']){
    await p.locator('#cameraMode').selectOption(mode);
@@ -64,8 +76,15 @@ async function waitText(loc,re){await loc.page().waitForFunction(({selector,patt
   const fresh=await browser.newContext({viewport:{width:390,height:844}});
   const q=await fresh.newPage();await q.goto(BASE);await q.locator('#importProject').setInputFiles(jsonFile);await waitText(q.locator('#status'),/Scenario imported/);
   assert.equal(await q.locator('#bubbleList .item').count(),2);assert.equal(await q.locator('#scenarioTitle').inputValue(),'QA Release Scenario');
-  assert.ok(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Mobile editor horizontal overflow');
-  await q.screenshot({path:path.join(OUT,'mobile-editor.png'),fullPage:true});await fresh.close();
+  await q.locator('#bubbleList .item').first().click();
+  await q.screenshot({path:path.join(OUT,'mobile-editor.png'),fullPage:true});
+  const mobile=await q.evaluate(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth,stage:document.querySelector('#teacherStage').getBoundingClientRect().toJSON()}));
+  assert.ok(mobile.scroll<=mobile.viewport+2,'Mobile editor horizontal overflow '+JSON.stringify(mobile));
+  assert.ok(Math.abs(mobile.stage.width/mobile.stage.height-16/9)<.03,'Mobile canvas remains 16:9');
+  await q.locator('#presentTab').click();await q.locator('#focusMode').click();
+  await q.screenshot({path:path.join(OUT,'mobile-focus.png'),fullPage:true});
+  assert.ok(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Mobile preview horizontal overflow');
+  await fresh.close();
   assert.deepEqual(errors,[]);console.log('SCENARIO_EDITOR_PASS image marking, WAV uploads, fake mic recording, reorder, save/reload, preview, export/import, full and cinematic MP4');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

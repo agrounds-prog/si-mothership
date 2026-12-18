@@ -50,14 +50,14 @@ jobs:
           path: ${{ runner.temp }}/device-qa
           if-no-files-found: ignore
   scenario:
-    name: Scenario Builder deployed-source acceptance
+    name: Scenario Builder review-source acceptance
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
-          ref: 'bca01ae8b8fd02f10c98152ce31c1ab7ffbf7fa7'
+          ref: '0e4211200b389d1b85034741a8fe4cbc09dbfd3c'
           path: scenario-source
           sparse-checkout: scenario-builder
       - uses: actions/setup-node@v4
