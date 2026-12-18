@@ -73,7 +73,7 @@ function installReview18ConsoleArt(){
  const style=document.createElement("style");
  style.id="mission-review-18-console-art";
  style.textContent=`
- body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .mission-context-title::after{content:"ARTWORK REVIEW 19"!important}
+ body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .mission-context-title::after{content:none!important;display:none!important}
  body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar{
    background:linear-gradient(180deg,#07131b33,#07131b80),url('/command-deck-raster/deck-trim.png') center/100% 100% no-repeat!important;
    border-bottom:1px solid #7195a9!important;
@@ -116,7 +116,7 @@ function installReview20Finish(){
  const style=document.createElement('style');
  style.id='mission-review-20-finish';
  style.textContent=`
- body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .mission-context-title::after{content:"ARTWORK REVIEW 20"!important}
+ body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .mission-context-title::after{content:none!important;display:none!important}
  body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar{
   background:linear-gradient(180deg,#132b3b,#091923 72%,#112b39)!important;
   border:1px solid #41677a!important;border-bottom:2px solid #2c93b0!important;
@@ -168,7 +168,7 @@ function installReview21Artwork(){
  const style=document.createElement('style');
  style.id='mission-review-21-artwork';
  style.textContent=`
- body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .mission-context-title::after{content:"ARTWORK REVIEW 21"!important}
+ body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .mission-context-title::after{content:none!important;display:none!important}
  body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #lobbyPanel .roster-inner{
   background-image:none!important;
  }
@@ -227,7 +227,7 @@ function installReview22Bridge(){
  const style=document.createElement('style');
  style.id='mission-review-22-bridge-layout';
  style.textContent=`
- ${scope} #teacherControlBar .mission-context-title::after{content:"ARTWORK REVIEW 24"!important}
+ ${scope} #teacherControlBar .mission-context-title::after{content:none!important;display:none!important}
  ${scope} .mission-grid.si-bridge-rebuild{
    position:relative!important;isolation:isolate;box-sizing:border-box!important;
    background:linear-gradient(180deg,#06121b33,#05131d90),url('/mission-review-art/bridge.webp') center/cover no-repeat!important;
@@ -481,7 +481,7 @@ function installReview25InstrumentDeck(){
  const style=document.createElement('style');
  style.id='mission-review-25-instrument-deck';
  style.textContent=`
- ${scope} #teacherControlBar .mission-context-title::after{content:"ARTWORK REVIEW 26"!important}
+ ${scope} #teacherControlBar .mission-context-title::after{content:none!important;display:none!important}
  @media(min-width:1220px){
   ${scope}{background:linear-gradient(180deg,#06121b18,#05131d50),url('/mission-review-art/bridge.webp') center/cover no-repeat!important}
   ${scope} .screen-dock{
@@ -598,7 +598,7 @@ function installReview27Art(){
  const scope='body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher .mission-grid.si-bridge-rebuild';
  const style=document.createElement('style');style.id='mission-review-27-raster';
  style.textContent=`
- ${scope} #teacherControlBar .mission-context-title::after{content:"ARTWORK REVIEW 27"!important}
+ ${scope} #teacherControlBar .mission-context-title::after{content:none!important;display:none!important}
  ${scope} #teacherControlBar .single-mission-controls .control .ico.si-r27-image,
  ${scope} #siV85AlertStack .review-alert-trigger .review-signal-art.si-r27-image{
   position:relative!important;background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important;
@@ -670,7 +670,7 @@ function installReview29Finish(){
  const deck=base+' .mission-grid.si-bridge-rebuild';
  const style=document.createElement('style');style.id='mission-review-29-finish';
  style.textContent=`
- ${deck} #teacherControlBar .mission-context-title::after{content:"ARTWORK REVIEW 31"!important}
+ ${deck} #teacherControlBar .mission-context-title::after{content:none!important;display:none!important}
  @media(min-width:1220px){
  ${base} #siV85AlertStack > .review-alert-content.review-open{
   inset:var(--si-review-menu-top,180px) 16px auto auto!important;
@@ -733,7 +733,7 @@ function installReview32VisibleArtwork(){
  const station=$('#teacher .mission-grid.si-bridge-rebuild .screen-dock');
  const style=document.createElement('style');style.id='mission-review-32-visible-art';
  style.textContent=`
- ${deck} #teacherControlBar .mission-context-title::after{content:"ARTWORK REVIEW 32"!important}
+ ${deck} #teacherControlBar .mission-context-title::after{content:none!important;display:none!important}
  ${deck} .screen-dock.si-r32-bridge-ready:not(#siV85AlertStack){
   background:linear-gradient(90deg,#07131e36,#07131e60 42%,#07131e60 58%,#07131e36),url('/mission-review-art/bridge.webp') center 57%/cover no-repeat!important;
  }
@@ -787,7 +787,7 @@ function installReview33ConceptControls(){
  const face=':is('+[nav,safety,display].join(',')+')';
  const style=document.createElement('style');style.id='mission-review-34-concept-controls';
  style.textContent=`
- ${body} #teacher .mission-grid.si-bridge-rebuild #teacherControlBar .mission-context-title::after{content:"ARTWORK REVIEW 34"!important}
+ ${body} #teacher .mission-grid.si-bridge-rebuild #teacherControlBar .mission-context-title::after{content:none!important;display:none!important}
  ${body} img.si-r33-face{display:none!important}
  @media(min-width:1220px) and (forced-colors:none){
   ${face}{
@@ -859,7 +859,7 @@ function installReview28ActivityArt(){
  }
  const style=document.createElement('style');style.id='mission-review-28-activity-art';
  style.textContent=`
- ${base} #teacherControlBar .mission-context-title::after{content:"ARTWORK REVIEW 28"!important}
+ ${base} #teacherControlBar .mission-context-title::after{content:none!important;display:none!important}
  ${base} :is(#activitiesPanel,#appShortcutsPanel) .si-r28-art-ready{
    position:relative!important;isolation:isolate!important;background:transparent!important;border:0!important;border-image:none!important;
    box-shadow:none!important;overflow:hidden!important;clip-path:none!important;
@@ -926,7 +926,7 @@ function installReview37RaisedHands(){
  const scope='body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher';
  const style=document.createElement('style');style.id='mission-review-37-raised-hands';
  style.textContent=`
- ${scope} .mission-grid.si-bridge-rebuild #teacherControlBar .mission-context-title::after{content:"ARTWORK REVIEW 37"!important}
+ ${scope} .mission-grid.si-bridge-rebuild #teacherControlBar .mission-context-title::after{content:none!important;display:none!important}
  ${scope} #attentionSummary#attentionSummary#attentionSummary[hidden]{display:none!important}
  ${scope} #attentionSummary#attentionSummary#attentionSummary.review-open:not([hidden]){
   position:fixed!important;inset:var(--si-review-menu-top,110px) 16px auto auto!important;
@@ -1023,7 +1023,7 @@ function installOriginalReviewChrome(){
  body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) .topbar.si-v80-topbar .brand .si-original-header-logo{display:block!important;width:clamp(132px,25vw,380px)!important;max-width:100%!important;height:auto!important;max-height:60px!important;object-fit:contain!important;object-position:left center!important}
  body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #appShortcutsPanel.si-original-chassis-ready{position:relative!important;padding-bottom:clamp(12px,1.9vw,28px)!important}
  body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #appShortcutsPanel>.si-original-chassis-bottom{position:absolute!important;left:0!important;bottom:0!important;width:100%!important;height:clamp(10px,1.65vw,23px)!important;object-fit:fill!important;display:block!important;pointer-events:none!important;z-index:1!important}
- body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .mission-context-title::after{content:"ORIGINAL ART REVIEW 15"!important}
+ body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #teacherControlBar .mission-context-title::after{content:none!important;display:none!important}
 
  /* Original PNG is the entire illustrated tile face, not a glyph layered on a CSS card. */
  body.mission-review-console.si-v80-dashboard:not(.role-student):not(.role-shared) #teacher #appShortcutsPanel #homeAppGrid .app-shortcut.si-original-tile-ready:not(.empty){background:none!important;border:0!important;box-shadow:none!important;clip-path:none!important;overflow:visible!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;padding:3px 2px!important;min-width:0!important}

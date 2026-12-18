@@ -1,10 +1,11 @@
-name: Mission Control functional audit
+name: Mission Control release candidate functional audit
 on:
   push:
-    branches: [mission-control-overhaul-review]
+    branches: [mission-control-release-48]
     paths:
       - '.github/workflows/mission-review-functional-audit.yml'
       - 'scripts/review_functional_audit.sh'
+      - 'scripts/verify_release_storage.py'
       - 'tests/**'
       - '**.js'
       - '**.css'
@@ -76,3 +77,17 @@ jobs:
             /tmp/mission-review-shots
             /tmp/aac-v4-screens
           if-no-files-found: ignore
+
+  storage-upgrade-rollback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 1c609e6bed75b79ec156ad88e87809d38e423262
+          path: production-source
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -r requirements.txt
+      - run: python scripts/verify_release_storage.py production-source .
