@@ -216,6 +216,10 @@
    if(state.ended||state.activityRun)return false;
    rememberBridge();
    state.screen="activities";state.customRosterOpen=false;
+   // Return is a predictable home action: discard the old search/category,
+   // including a filter that only contained the just-closed overlay app.
+   if(typeof activityLibraryQuery!=="undefined")activityLibraryQuery="";
+   if(typeof activityLibraryCategory!=="undefined")activityLibraryCategory="all";
    backToAppLibrary();
    panel.scrollTop=0;
    return true;

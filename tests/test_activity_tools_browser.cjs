@@ -66,13 +66,16 @@ const BASE=process.env.LOCAL_URL||"http://127.0.0.1:8877";
    assert.equal(await scenario.evaluate(el=>el.classList.contains("sb-max")),true);
    await scenario.getByRole("button",{name:"Return to Activity Library",exact:true}).click();
    await scenario.waitFor({state:"hidden"});
-   // The return button restores the catalog asynchronously. Clear the
-   // persisted query with the native clear control after it is mounted.
+   // Return to Activity Library must reset the stale search and category.
    await page.locator("#activityLibrarySearch").waitFor({state:"visible"});
-   const clear=page.locator("#activityLibrarySearchClear");
-   if(await clear.isVisible())await clear.click();
+   await page.waitForFunction(()=>activityLibraryQuery===""&&activityLibraryCategory==="all"&&document.querySelector('#activityGrid [data-open-app="aac-plus"]'),null,{timeout:15000});
+   assert.equal(await page.locator("#activityLibrarySearch").inputValue(),"");
+   // Separately exercise the library's visible search / clear controls.
+   await page.locator("#activityLibrarySearch").fill("Scenario Builder");
+   await page.waitForFunction(()=>activityLibraryQuery==="Scenario Builder"&&document.querySelector('#activityGrid [data-open-app="scenario-builder"]'));
+   await page.locator("#activityLibrarySearchClear").click();
    await page.waitForFunction(()=>activityLibraryQuery===""&&document.querySelector('#activityGrid [data-open-app="aac-plus"]'),null,{timeout:15000});
-   console.log("PASS: Scenario Builder wrapper navigation and clearing search");
+   console.log("PASS: Scenario Builder wrapper return restores full catalog; native clear works");
   }else{
    // Every formerly plain-symbol activity uses the same full-bleed illustrated
    // card surface; legacy illustrated games retain their approved artwork.
