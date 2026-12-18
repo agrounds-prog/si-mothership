@@ -170,6 +170,10 @@ const BASE=process.env.LOCAL_URL||"http://127.0.0.1:8877";
   await aacPopup.locator("#backLibrary").click();
   assert.equal(await aacPopup.locator("#libraryScreen").isVisible(),true);
   const closePromise=aacPopup.waitForEvent("close");
+  aacPopup.once("dialog",async dialog=>{
+   assert.match(dialog.message(),/Return to Activity Library/,"Warn before closing the studio");
+   await dialog.accept();
+  });
   await aacPopup.locator("#aacCloseWindow").click();
   await closePromise;
   assert.equal(page.isClosed(),false,"Mothership must remain open after AAC+ closes");
