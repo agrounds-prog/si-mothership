@@ -639,20 +639,20 @@ function installReview27ProjectorFit(){
  if(!isReview()||!document.body.classList.contains('role-shared'))return;
  const style=document.createElement('style');style.id='mission-review-27-projector';
  style.textContent=`
- body.mission-review-console.role-shared.si-welcome-bridge-ready .concept-welcome-stage:not(.concept-classroom-stage){
-  box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;
+ body.mission-review-console.role-shared #sharedContent .concept-welcome-stage:not(.concept-classroom-stage){
+  box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;height:100%!important;max-height:100%!important;min-height:0!important;
   grid-template-columns:minmax(0,1fr) minmax(0,34%)!important;gap:2%!important;padding-inline:3%!important;
  }
- body.mission-review-console.role-shared.si-welcome-bridge-ready .concept-welcome-stage:not(.concept-classroom-stage)>*{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
- body.mission-review-console.role-shared.si-welcome-bridge-ready .concept-join-panel{
+ body.mission-review-console.role-shared #sharedContent .concept-welcome-stage:not(.concept-classroom-stage)>*{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+ body.mission-review-console.role-shared #sharedContent .concept-join-panel{
   box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:clamp(8px,1.5vw,24px)!important;
   overflow-wrap:anywhere!important;
  }
- body.mission-review-console.role-shared.si-welcome-bridge-ready .concept-join-panel *{
+ body.mission-review-console.role-shared #sharedContent .concept-join-panel *{
   min-width:0!important;max-width:100%!important;box-sizing:border-box!important;overflow-wrap:anywhere!important;
  }
- body.mission-review-console.role-shared.si-welcome-bridge-ready .concept-join-panel :is(h1,h2,h3,p,a,span){white-space:normal!important}
- body.mission-review-console.role-shared.si-welcome-bridge-ready .concept-join-panel :is(img,canvas,svg){object-fit:contain!important;max-width:100%!important}
+ body.mission-review-console.role-shared #sharedContent .concept-join-panel :is(h1,h2,h3,p,a,span){white-space:normal!important}
+ body.mission-review-console.role-shared #sharedContent .concept-join-panel :is(img,canvas,svg){object-fit:contain!important;max-width:100%!important}
  `;
  document.body.appendChild(style);
 }
