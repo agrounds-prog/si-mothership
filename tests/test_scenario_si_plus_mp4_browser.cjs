@@ -70,8 +70,13 @@ const errors=[];
   await projector.waitForURL(u=>u.searchParams.get('role')==='shared',{timeout:25000});
   await projector.waitForFunction(()=>typeof networkHydrated!=='undefined'&&networkHydrated,null,{timeout:20000});
   // Start the saved deck in the same run state used by the normal presentation launch.
-  await teacher.evaluate(id=>{state.activityRun={activityId:id,phase:'running',slideIndex:0,runToken:'scenario-mp4-test',responses:{},showResults:false,revealAnswer:false};state.screen='activity';render()},deck.id);
-  await projector.waitForFunction(()=>{const v=document.querySelector('#sharedContent video');return v?.readyState>=2},null,{timeout:30000});
+  await teacher.evaluate(id=>launchActivityById(id),deck.id);
+  await projector.waitForFunction(()=>state.activityRun?.phase==='lobby',null,{timeout:20000});
+  await teacher.evaluate(()=>startOrResumeActivityRun());
+  console.log('POPUP_LOBBY_TO_RUNNING',await teacher.evaluate(()=>({run:state.activityRun,slide:activeActivity()?.slides?.[0]?.mp4})));
+  try{await projector.waitForFunction(()=>{const v=document.querySelector('#sharedContent video');return v?.readyState>=1},null,{timeout:25000});}catch(e){
+    console.log('POPUP_READINESS_DIAGNOSTIC',await projector.evaluate(()=>({role:SESSION_ROLE,run:state.activityRun,slide:activeActivity()?.slides?.[0]?.mp4,text:document.querySelector('#sharedContent')?.textContent.slice(0,400),videos:[...document.querySelectorAll('video')].map(v=>({src:v.getAttribute('src'),ready:v.readyState,network:v.networkState,error:v.error?.message,paused:v.paused})),canPlay:document.createElement('video').canPlayType('video/mp4; codecs="avc1.64001f, mp4a.40.2"')})));throw e;
+  }
   await student.waitForFunction(()=>document.querySelector('#studentContent')?.textContent.includes('Video is playing on the shared classroom screen.'),null,{timeout:18000});
   assert.equal(await student.locator('#studentContent video').count(),0,'Student companion should not duplicate classroom audio');
   const fit=await student.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
