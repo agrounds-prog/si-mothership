@@ -1,0 +1,26 @@
+name: Student portrait companion focused QA
+on:
+  push:
+    branches: [student-portrait-qa-51]
+permissions: {contents: read}
+jobs:
+  companion:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Install app dependencies
+        run: |
+          pip install -r requirements.txt
+          npm install --no-save --ignore-scripts playwright@1.56.1
+      - name: Install Chromium
+        run: npx playwright install chromium
+      - name: Test disposable classroom
+        env:
+          AUDIT_CASES: test_student_companion_browser.cjs
+          AUDIT_GROUP: portrait-companion
+        run: bash scripts/review_functional_audit.sh
