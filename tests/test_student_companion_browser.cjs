@@ -135,15 +135,25 @@ const BASE=process.env.LOCAL_URL||"http://127.0.0.1:8877";
     docOverflow:document.documentElement.scrollWidth-innerWidth
   }));
   assert.ok(joined.docOverflow<=2,JSON.stringify(joined));
-  assert.ok(joined.controlsHeight<=760*.4,JSON.stringify(joined));
-  assert.ok(joined.mainHeight>=180,JSON.stringify(joined));
+  // Review 39 deliberately caps the cinematic lobby footer at 45dvh to
+  // retain readable illustrated controls. Keep the main view substantial.
+  assert.ok(joined.controlsHeight<=760*.45+2,JSON.stringify(joined));
+  assert.ok(joined.mainHeight>=760*.45,JSON.stringify(joined));
   assert.equal(await student.locator("#studentConnectionLabel").textContent().then(s=>s.includes("Connected")),true);
 
 
   // In class, the footer remains reachable for home controls; game screens
   // that place responses above must not reserve an empty footer.
   assert.ok(await student.locator(".student-control-zone").isVisible());
-  assert.ok(await student.locator("#studentControls button").count()>0);
+  const homeActions=student.locator("#studentControls button[data-class-action]");
+  assert.equal(await homeActions.count(),5);
+  assert.deepEqual(await homeActions.evaluateAll(els=>els.map(e=>e.dataset.classAction)),["ready","hand","help","buzz","picture"]);
+  for(let i=0;i<5;i++){
+    const button=homeActions.nth(i);
+    await button.scrollIntoViewIfNeeded();
+    const r=await button.evaluate(e=>{const b=e.getBoundingClientRect(),z=e.closest(".student-control-zone").getBoundingClientRect();return {w:b.width,h:b.height,top:b.top,bottom:b.bottom,zoneTop:z.top,zoneBottom:z.bottom}});
+    assert.ok(r.w>=44&&r.h>=44&&r.top>=r.zoneTop-2&&r.bottom<=r.zoneBottom+2,JSON.stringify(r));
+  }
 
   // A student without a class code launches the sized window first and
   // enters the code INSIDE the device, never in the launcher tab.
