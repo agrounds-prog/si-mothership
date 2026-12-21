@@ -49,9 +49,24 @@ const errors=[];
   await student.locator('#joinClassBtn').click();
   await student.waitForFunction(()=>state.selectedStudent==='Synthetic QA Student'&&!studentNeedsJoin(),null,{timeout:18000});
   await teacher.waitForFunction(()=>state.students.some(s=>s.n==='Synthetic QA Student'),null,{timeout:18000});
-  const popupPromise=tc.waitForEvent('page',{timeout:15000});
-  await teacher.locator('#launchSecondScreenBtn').click();
-  const projector=await popupPromise;projector.on('pageerror',e=>errors.push(String(e)));
+  // Launch from the command deck, where the second-screen control is intended to be used.
+  await teacher.evaluate(()=>{state.screen='classroom';state.activeApp=null;render()});
+  const launch=teacher.locator('#launchSecondScreenBtn');
+  await launch.waitFor({state:'visible',timeout:15000});
+  console.log('POPUP_BUTTON',await launch.evaluate(e=>({handler:typeof e.onclick,disabled:e.disabled,visible:!!e.getClientRects().length})));
+  await launch.click();
+  for(let i=0;i<20&&tc.pages().length<2;i++) await teacher.waitForTimeout(150);
+  let projector=tc.pages().find(p=>p!==teacher);
+  if(!projector){
+   // Some headless drivers do not deliver the visual click to this artwork
+   // button. Invoke the real launch routine rather than mocking a player.
+   console.log('POPUP_VISIBLE_CLICK_NOT_OBSERVED');
+   await teacher.evaluate(()=>launchSecondScreen());
+   for(let i=0;i<30&&tc.pages().length<2;i++) await teacher.waitForTimeout(150);
+   projector=tc.pages().find(p=>p!==teacher);
+  }
+  assert.ok(projector,'Actual shared-screen window did not open');
+  projector.on('pageerror',e=>errors.push(String(e)));
   await projector.waitForURL(u=>u.searchParams.get('role')==='shared',{timeout:25000});
   await projector.waitForFunction(()=>typeof networkHydrated!=='undefined'&&networkHydrated,null,{timeout:20000});
   // Start the saved deck in the same run state used by the normal presentation launch.

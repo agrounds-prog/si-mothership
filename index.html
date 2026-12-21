@@ -17534,7 +17534,7 @@ function siPlusMp4ControlsMarkup(){
 }
 function siPlusMp4Players(){
  const videos=[...document.querySelectorAll('#mirrorContent video, #sharedContent video')];
- try{if(secondScreenWindow&&!secondScreenWindow.closed)videos.unshift(...secondScreenWindow.document.querySelectorAll('#secondContent video'))}catch(e){}
+ try{if(secondScreenWindow&&!secondScreenWindow.closed)videos.unshift(...secondScreenWindow.document.querySelectorAll('#secondContent video, #sharedContent video'))}catch(e){}
  return videos.filter(v=>v.closest('.si-plus-native-video-wrap'));
 }
 function siPlusMp4Play(v){try{const p=v.play();if(p)p.catch(()=>{});}catch(e){}}
@@ -17550,6 +17550,26 @@ function siPlusMp4AudioOwner(vs){
  vs.forEach(v=>{if(v!==primary)v.muted=true});
 }
 function siPlusMp4Refresh(){
+ // The hosted classroom display uses #sharedContent rather than the legacy
+ // popup's #secondContent. Notify the same-origin teacher after its async
+ // session render, so a freshly inserted player is included immediately.
+ if(SESSION_ROLE==='shared'){
+  const player=document.querySelector('#sharedContent .si-plus-native-video-wrap video');
+  if(!player)return;
+  try{
+   const owner=window.opener;
+   if(owner&&!owner.closed&&typeof owner.siPlusMp4Players==='function'&&owner.siPlusMp4Players().includes(player)){
+    owner.siPlusMp4Refresh();return;
+   }
+  }catch(e){}
+  // Standalone displays retain native playback controls; honor the slide's
+  // autoplay preference when the browser permits it.
+  if(!player.__siMp4Ready){
+   player.__siMp4Ready=true;
+   if(player.dataset.siAutoplay!=='off')siPlusMp4Play(player);
+  }
+  return;
+ }
  if(SESSION_ROLE!=='teacher')return;
  const vs=siPlusMp4Players();if(!vs.length)return;
  const primary=vs.find(v=>v.ownerDocument!==document)||vs.find(v=>v.closest('#sharedContent')&&v.getClientRects().length)||vs[0];
