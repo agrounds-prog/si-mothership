@@ -139,8 +139,8 @@ const base=process.env.LOCAL_URL||'http://127.0.0.1:8877';
    'Prominent teacher reveal action: '+JSON.stringify(phase3Visual));
   assert.equal(phase3Visual[0].actionCount,3,'Existing Reveal, Wrong, Next actions remain present');
   assert.ok(phase3Visual[0].lifelines>=8);
-  assert.match(phase3Visual[0].controlFrame,/mission-review-art\/chassis\.png/,'redesigned illustrated teacher chassis');
   console.log('MILLION_TEACHER_VISUAL',JSON.stringify(phase3Visual));
+  assert.match(phase3Visual[0].controlBackground,/gradient/);
   assert.ok(phase3Visual[1].questionFont>=28&&phase3Visual[1].answerFont>=17&&
    phase3Visual[1].minAnswerHeight>=73&&phase3Visual[1].visibleLadder>=160,
    'Projected MILLION stage, answers, ladder readable: '+JSON.stringify(phase3Visual));
