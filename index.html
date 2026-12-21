@@ -20238,7 +20238,13 @@ async function launchSecondScreen(){
     try{secondScreenWindow.document.open();secondScreenWindow.document.write('<!doctype html><title>SI Mothership</title><body style="margin:0;background:#061425;color:#dff8ff;font-family:system-ui;display:grid;place-items:center;min-height:100vh"><div style="text-align:center"><div style="font-size:32px">🚀</div><b>Loading current class lobby…</b></div></body>');secondScreenWindow.document.close()}catch(e){}
   }
   const info=NETWORK_SYNC?await refreshSessionInfo():null;
-  const target=info?.shared_url||SHARED_SCREEN_URL||(NETWORK_SYNC?`${PUBLIC_ORIGIN}/?role=shared${STUDENT_SESSION_ID?`&sid=${encodeURIComponent(STUDENT_SESSION_ID)}`:''}`:`${PREVIEW_BASE_URL}?role=shared`);
+  let target=info?.shared_url||SHARED_SCREEN_URL||(NETWORK_SYNC?`${PUBLIC_ORIGIN}/?role=shared${STUDENT_SESSION_ID?`&sid=${encodeURIComponent(STUDENT_SESSION_ID)}`:''}`:`${PREVIEW_BASE_URL}?role=shared`);
+  // The projector is opened in the teacher's browser, not on a remote student
+  // device. Retain the server-issued shared route/session while keeping its
+  // document same-origin with the teacher for native video controls.
+  if(NETWORK_SYNC&&/^https?:$/.test(location.protocol)){
+    try{const route=new URL(target,location.href);target=location.origin+route.pathname+route.search+route.hash}catch(e){}
+  }
   if(secondScreenWindow&&!secondScreenWindow.closed){
     try{secondScreenWindow.location.replace(target)}catch(e){try{secondScreenWindow.location.href=target}catch(err){}}
     try{secondScreenWindow.focus()}catch(e){}

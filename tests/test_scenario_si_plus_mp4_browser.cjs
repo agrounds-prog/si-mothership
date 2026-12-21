@@ -69,6 +69,7 @@ const errors=[];
   assert.ok(projector,'Actual shared-screen window did not open');
   projector.on('pageerror',e=>errors.push(String(e)));
   await projector.waitForURL(u=>u.searchParams.get('role')==='shared',{timeout:25000});
+  assert.equal(new URL(projector.url()).origin,new URL(teacher.url()).origin,'Popup must stay same-origin with teacher');
   await projector.waitForFunction(()=>typeof networkHydrated!=='undefined'&&networkHydrated,null,{timeout:20000});
   // Start the saved deck in the same run state used by the normal presentation launch.
   await teacher.evaluate(id=>launchActivityById(id),deck.id);
@@ -86,6 +87,7 @@ const errors=[];
   assert.equal(meta.w,1280);assert.equal(meta.h,720);assert.ok(meta.duration>5);assert.equal(meta.paused,true);
   console.log('INTEGRATION_PROJECTOR_STUDENT_RENDER_PASS',JSON.stringify(meta));
   // The real teacher controls should operate the actual hosted-route popup.
+  console.log('POPUP_PLAYER_CONTROL_TARGETS',await teacher.evaluate(()=>({count:siPlusMp4Players().length,popup:siPlusMp4Players().filter(v=>v.ownerDocument!==document).length,handler:typeof document.getElementById('siMp4Play')?.onclick})));
   await teacher.locator('#siMp4Play').click();
   await projector.waitForFunction(()=>{const v=document.querySelector('#sharedContent video');return v&&!v.paused&&v.currentTime>.15},null,{timeout:5000});
   await teacher.locator('#siMp4Pause').click();
