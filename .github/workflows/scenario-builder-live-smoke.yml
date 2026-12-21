@@ -1,0 +1,22 @@
+name: Scenario Builder live release smoke
+on:
+  push:
+    branches: [scenario-builder-live-smoke-49]
+    paths:
+      - '.github/workflows/scenario-builder-live-smoke.yml'
+      - 'scenario-builder/verify_live_export.py'
+permissions:
+  contents: read
+jobs:
+  live-synthetic-export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Ensure media decoder tools available
+        run: command -v ffmpeg && command -v ffprobe || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
+      - name: Test live health, exact editor and both MP4 exports
+        run: python scenario-builder/verify_live_export.py
