@@ -97,6 +97,7 @@ const BASE=process.env.LOCAL_URL||"http://127.0.0.1:8877";
    await page.locator('[data-sipreview="close"]').click();
    // Check the user-facing SI+ home, then saved library. No console setup shortcuts.
    await page.locator("#cancelPresentationEdit").click();
+   await page.locator('#activitiesPanel [data-open-app="si-plus"]:visible').click();
    await page.locator("#siPreviewLibraryBtn").waitFor({state:"visible"});
    await page.locator("#siPreviewLibraryBtn").click();
    await page.locator("#savedPresentationPicker .si-plus-saved-preview").first().waitFor({state:"visible"});

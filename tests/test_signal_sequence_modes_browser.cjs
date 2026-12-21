@@ -44,7 +44,8 @@ const BASE=process.env.LOCAL_URL||"http://127.0.0.1:8877";
   }
   async function setup(mode,count){
    await teacher.evaluate(()=>{state.activityRun=null;state.screen="activities";state.activeApp=null;render()});
-   await openLibraryCard("#activitiesPanel .ss-library-card .ss-open");
+   await teacher.locator("#activityLibrarySearch").fill("Signal Sequence");
+   await openLibraryCard('#activitiesPanel [data-open-app="signal-sequence"]');
    await teacher.locator("#ssMode").selectOption(mode);
    await teacher.locator("#ssSignals").selectOption(String(count));
    await teacher.locator("#ssSpeed").selectOption("fast");

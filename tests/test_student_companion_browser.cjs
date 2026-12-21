@@ -69,59 +69,50 @@ const BASE=process.env.LOCAL_URL||"http://127.0.0.1:8877";
     assert.ok(g.panel.width<=Math.min(width,442),JSON.stringify({width,g}));
     assert.ok(g.panel.bottom<=height+2&&g.panel.y>=-2,JSON.stringify({width,height,g}));
     assert.ok(g.docOverflow<=2,JSON.stringify({width,g}));
-    assert.ok(g.tiles>=12,"avatar grid remains populated");
-    assert.equal(g.cols,width<360?2:3,JSON.stringify({width,g}));
+    assert.equal(g.tiles,30,"approved portrait directory shows 30 portraits per page");
+    assert.equal(g.cols,width<=350?4:5,JSON.stringify({width,g}));
     assert.equal(g.controlDisplay,"none","Join mode hides non-functional controls");
     assert.ok(g.main.height>=200,JSON.stringify({width,height,g}));
     console.log("STUDENT COMPANION join geometry "+JSON.stringify({width,height,device:g.panel,columns:g.cols,mainScroll:g.mainScroll,mainHeight:g.mainHeight}));
   }
 
-  // Avatar navigation must avoid the former 24-tile vertical scroll.
-  // Search and pagination keep all original avatar buttons reachable.
+  // Approved unified portrait directory: 30 per page, no name search.
   await student.setViewportSize({width:440,height:760});
-  const avatarNav=student.locator("#studentContent .si-avatar-navigator");
+  const avatarNav=student.locator("#studentContent .review-avatar-pager");
   await avatarNav.waitFor({timeout:6000});
-  const allChoices=student.locator("#studentContent [data-join-avatar]");
-  assert.ok(await allChoices.count()>=12,"full class roster is still present");
-  await student.waitForFunction(() => document.querySelectorAll("#studentContent [data-join-avatar]:not([hidden])").length === 9, null, {timeout:5000});
-  assert.equal(await student.locator("#studentContent [data-join-avatar]:visible").count(),9,"regular companion uses three rows");
-  await avatarNav.locator("[data-si-avatar-next]").click();
-  assert.equal(await avatarNav.locator(".si-avatar-page-count").textContent().then(s=>s.trim().startsWith("2 /")),true);
-  assert.equal(await student.locator("#studentContent [data-join-avatar]:visible").count(),9);
-  await avatarNav.locator("[data-si-avatar-prev]").click();
-  const firstAvatarName=await allChoices.first().locator("strong").innerText();
-  const avatarSearch=avatarNav.locator("input[type=search]");
-  await avatarSearch.fill(firstAvatarName);
-  assert.ok(await student.locator("#studentContent [data-join-avatar]:visible").count()>=1,"filter matches a real avatar");
-  await avatarSearch.fill("zzzz-unlikely-avatar-99999");
-  assert.equal(await student.locator("#studentContent [data-join-avatar]:visible").count(),0);
-  assert.equal(await student.locator("#studentContent .si-avatar-no-match").isVisible(),true);
-  await avatarSearch.fill("");
-  assert.equal(await student.locator("#studentContent [data-join-avatar]:visible").count(),9);
-  for(const [w,h,expected] of [[390,670,9],[330,610,6],[320,580,6],[480,610,9],[440,760,9]]){
+  const allChoices=student.locator("#studentContent [data-join-avatar]:visible");
+  assert.equal(await allChoices.count(),30);
+  const firstPage=await allChoices.evaluateAll(els=>els.map(e=>e.dataset.joinAvatar));
+  assert.equal(new Set(firstPage).size,30);
+  assert.equal(await avatarNav.locator("#reviewAvatarPrev").isDisabled(),true);
+  assert.equal(await student.locator("#studentContent .si-avatar-search").count(),0);
+  await avatarNav.locator("#reviewAvatarNext").click();
+  assert.match(await avatarNav.locator("#reviewAvatarPage").innerText(),/^Page 2 \/ /);
+  const secondPage=await allChoices.evaluateAll(els=>els.map(e=>e.dataset.joinAvatar));
+  assert.equal(secondPage.length,30);
+  assert.ok(secondPage.every(key=>!firstPage.includes(key)),"second page contains different portraits");
+  await avatarNav.locator("#reviewAvatarPrev").click();
+  assert.deepEqual(await allChoices.evaluateAll(els=>els.map(e=>e.dataset.joinAvatar)),firstPage);
+  for(const [w,h] of [[390,670],[330,610],[320,580],[480,610],[440,760]]){
     await student.setViewportSize({width:w,height:h});
     const g=await student.evaluate(()=>({
       overflow:document.documentElement.scrollWidth-innerWidth,
       main:document.querySelector("#studentContent").clientHeight,
-      navigation:[...document.querySelectorAll(".si-avatar-page-buttons button")].map(b=>{
+      navigation:[...document.querySelectorAll(".review-avatar-pager button")].map(b=>{
         const r=b.getBoundingClientRect();return {width:r.width,height:r.height};
       })
     }));
     assert.ok(g.overflow<=2&&g.main>150,JSON.stringify({w,h,g}));
     assert.ok(g.navigation.length===2&&g.navigation.every(b=>b.width>=44&&b.height>=44),JSON.stringify({w,h,g}));
-    // The viewport resize event can arrive a frame after setViewportSize.
-    await student.waitForFunction(n=>document.querySelectorAll("#studentContent [data-join-avatar]:not([hidden])").length===n,expected,{timeout:4000});
-    assert.equal(await student.locator("#studentContent [data-join-avatar]:visible").count(),expected,"avatar page size stays compact");
-    const first=student.locator("#studentContent [data-join-avatar]:visible").first();
-    const box=await first.boundingBox();
-    assert.ok(box&&box.width>=80,JSON.stringify({w,h,box}));
+    assert.equal(await allChoices.count(),30,"portrait page size remains consistent");
+    const box=await allChoices.first().boundingBox();
+    assert.ok(box&&box.width>=44&&box.height>=44,JSON.stringify({w,h,box}));
   }
-
-  await student.setViewportSize({width:440,height:760});
-  await avatarSearch.fill(firstAvatarName);
-  // In explicit "Use this tab" mode, Enter selects an avatar here rather
-  // than spawning another Chrome window.
-  await avatarSearch.press("Enter");
+  // Arrow keys move focus, Enter chooses the focused portrait in this tab.
+  await allChoices.first().focus();
+  await student.keyboard.press("ArrowRight");
+  assert.equal(await student.evaluate(()=>document.activeElement?.dataset.joinAvatar),firstPage[1]);
+  await student.keyboard.press("Enter");
   await student.locator("#joinStudentName").waitFor({timeout:15000});
   assert.equal(await student.locator("#siStudentWindowHandoff").count(),0);
   const confirmation=await student.evaluate(()=>({
@@ -192,7 +183,7 @@ const BASE=process.env.LOCAL_URL||"http://127.0.0.1:8877";
   const quickWait=quick.waitForEvent("popup",{timeout:10000});
   await quick.locator("#siStudentOpenCompact").click();
   const quickDevice=await quickWait;
-  await quickDevice.waitForSelector("#studentContent .si-avatar-search input",{timeout:15000});
+  await quickDevice.waitForSelector("#studentContent .join-avatar-grid[data-review-unified-library]",{timeout:15000});
   assert.equal(new URL(quickDevice.url()).searchParams.get("compact"),"1");
   assert.equal(await quick.locator("#siStudentWindowHandoff").count(),1);
   const quickGeom=await quickDevice.evaluate(()=>{
@@ -204,9 +195,9 @@ const BASE=process.env.LOCAL_URL||"http://127.0.0.1:8877";
   // Once in the device, paging must continue to work without another popup.
   // A student selecting an avatar on page two must see the Name stage from
   // the top rather than inheriting a stale avatar-list scroll position.
-  const deviceNext=quickDevice.locator("#studentContent [data-si-avatar-next]");
+  const deviceNext=quickDevice.locator("#studentContent #reviewAvatarNext");
   await deviceNext.click();
-  assert.ok((await quickDevice.locator("#studentContent .si-avatar-page-count").innerText()).trim().startsWith("2 /"));
+  assert.ok((await quickDevice.locator("#studentContent #reviewAvatarPage").innerText()).trim().startsWith("Page 2 /"));
   const secondPageChoice=quickDevice.locator("#studentContent [data-join-avatar]:visible").first();
   const secondPageAvatar=await secondPageChoice.getAttribute("data-join-avatar");
   await quickDevice.evaluate(()=>{document.querySelector("#studentContent").scrollTop=500});
