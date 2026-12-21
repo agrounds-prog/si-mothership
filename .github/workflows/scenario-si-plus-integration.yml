@@ -22,7 +22,8 @@ jobs:
         run: |
           pip install -r requirements.txt
           npm install --no-save --ignore-scripts playwright@1.56.1
-          npx playwright install --with-deps chromium
+          command -v google-chrome || npx playwright install chrome
+          google-chrome --version
           command -v ffmpeg && command -v ffprobe || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
       - name: Produce genuine scenario MP4 on localhost
         run: |

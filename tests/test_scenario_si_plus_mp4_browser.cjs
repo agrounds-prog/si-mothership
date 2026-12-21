@@ -7,11 +7,12 @@ if(!/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(BASE))throw Error('Use i
 const mp4=fs.readFileSync(process.env.SCENARIO_MP4);
 const errors=[];
 (async()=>{
- const browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--autoplay-policy=no-user-gesture-required']});
+ const browser=await chromium.launch({channel:'chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--autoplay-policy=no-user-gesture-required']});
  const tc=await browser.newContext({viewport:{width:1440,height:900}});
  const sc=await browser.newContext({viewport:{width:440,height:780},isMobile:true,hasTouch:true});
  const teacher=await tc.newPage(),student=await sc.newPage();
  for(const p of [teacher,student])p.on('pageerror',e=>errors.push(String(e)));
+ assert.ok(await teacher.evaluate(()=>document.createElement('video').canPlayType('video/mp4; codecs="avc1.64001f, mp4a.40.2"')),'Browser must support Scenario Builder H.264/AAC MP4');
  try{
   assert.equal((await tc.request.post(BASE+'/api/teacher/login',{data:{key:'5030'}})).status(),200);
   await teacher.goto(BASE+'/?role=teacher',{waitUntil:'domcontentloaded'});
