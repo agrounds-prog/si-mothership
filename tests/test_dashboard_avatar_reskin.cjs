@@ -82,17 +82,26 @@ const base=process.env.LOCAL_URL||"http://127.0.0.1:8877";
   for(const src of ["/mission-review-art/bridge.webp","/mission-review-art/chassis.png"]){
    assert.ok(await page.evaluate(src=>new Promise(resolve=>{const img=new Image();img.onload=()=>resolve(img.naturalWidth>0);img.onerror=()=>resolve(false);img.src=src}),src),"Approved artwork decodes: "+src);
   }
-  // Exercise the library's actual renderer. The cockpit button can bring
-  // back another remembered panel when the session has no active activity.
-  await page.evaluate(()=>{state.activeApp=null;state.screen="activities";render()});
-  await page.locator('#activitiesPanel .activity-catalog-grid .real-app-card').first().waitFor({state:"attached",timeout:10000});
+  // Open the workspace with the actual navigation button, not an internal
+  // renderer call that can leave the library attached but hidden.
+  await page.locator('#teacherControlBar [data-control="activities"]').click();
+  await page.locator('#activitiesPanel [data-activity-category="all"]').click();
+  await page.locator('#activitiesPanel .activity-catalog-grid .real-app-card').first().waitFor({state:"visible",timeout:10000});
   // The final art pass replaces the chassis border on image-ready cards.
   // Verify the actual decoded raster asset instead of the superseded frame CSS.
-  await page.waitForFunction(()=>["si-plus","four-in-line","signal-sequence"].every(id=>{
+  const expectedArt=["si-plus","four-in-line","signal-sequence"];
+  const artState=()=>page.evaluate(ids=>ids.map(id=>{
    const card=document.querySelector('#activitiesPanel .activity-catalog-grid .real-app-card:has([data-open-app="'+id+'"])');
-   const img=card?.querySelector(".act-icon img.si-r28-image");
-   return !!img&&img.complete&&img.naturalWidth>0&&img.getBoundingClientRect().width>0;
-  }),null,{timeout:15000});
+   const icon=card?.querySelector(".act-icon"),img=icon?.querySelector("img.si-r28-image");
+   return {id,card:!!card,iconClass:icon?.className,artWidth:img?.naturalWidth||0,visibleWidth:img?.getBoundingClientRect().width||0};
+  }),expectedArt);
+  try{
+   await page.waitForFunction(ids=>ids.every(id=>{
+    const card=document.querySelector('#activitiesPanel .activity-catalog-grid .real-app-card:has([data-open-app="'+id+'"])');
+    const img=card?.querySelector(".act-icon img.si-r28-image");
+    return !!img&&img.complete&&img.naturalWidth>0&&img.getBoundingClientRect().width>0;
+   }),expectedArt,{timeout:15000});
+  }finally{console.log("CATALOG ART",JSON.stringify(await artState()))}
   const lib=await page.evaluate(()=>{
    const root=document.querySelector("#activitiesPanel"),card=root?.querySelector(".activity-catalog-grid .real-app-card:has([data-open-app='si-plus'])"),
       icon=card?.querySelector(".act-icon"),cta=card?.querySelector(".real-app-actions [data-open-app='si-plus']");
