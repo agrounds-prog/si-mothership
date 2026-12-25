@@ -89,19 +89,22 @@ const base=process.env.LOCAL_URL||"http://127.0.0.1:8877";
   await page.locator('#activitiesPanel .activity-catalog-grid .real-app-card').first().waitFor({state:"visible",timeout:10000});
   // The final art pass replaces the chassis border on image-ready cards.
   // Verify the actual decoded raster asset instead of the superseded frame CSS.
-  const expectedArt=["si-plus","four-in-line","signal-sequence"];
-  const artState=()=>page.evaluate(ids=>ids.map(id=>{
-   const card=document.querySelector('#activitiesPanel .activity-catalog-grid .real-app-card:has([data-open-app="'+id+'"])');
-   const icon=card?.querySelector(".act-icon"),img=icon?.querySelector("img.si-r28-image");
-   return {id,card:!!card,iconClass:icon?.className,artWidth:img?.naturalWidth||0,visibleWidth:img?.getBoundingClientRect().width||0};
-  }),expectedArt);
-  try{
-   await page.waitForFunction(ids=>ids.every(id=>{
+  // The catalog is paginated: search each illustration to bring its card
+  // onto the visible page before measuring it. Off-page cards are inert.
+  for(const [id,query] of [["si-plus","SI+"],["four-in-line","Four In Line"],["signal-sequence","Signal Sequence"]]){
+   await page.locator("#activityLibrarySearch").fill(query);
+   const card=page.locator('#activitiesPanel .activity-catalog-grid .real-app-card:has([data-open-app="'+id+'"])');
+   await card.waitFor({state:"visible",timeout:10000});
+   await page.waitForFunction(id=>{
     const card=document.querySelector('#activitiesPanel .activity-catalog-grid .real-app-card:has([data-open-app="'+id+'"])');
     const img=card?.querySelector(".act-icon img.si-r28-image");
     return !!img&&img.complete&&img.naturalWidth>0&&img.getBoundingClientRect().width>0;
-   }),expectedArt,{timeout:15000});
-  }finally{console.log("CATALOG ART",JSON.stringify(await artState()))}
+   },id,{timeout:15000});
+   assert.ok(await card.locator('[data-open-app="'+id+'"]').isVisible(),"Launch button remains visible alongside the artwork");
+   console.log("CATALOG ART",id,"decoded and visible");
+  }
+  await page.locator("#activityLibrarySearch").fill("");
+  await page.waitForFunction(()=>document.querySelectorAll("#activitiesPanel .activity-catalog-grid .real-app-card").length>=16);
   const lib=await page.evaluate(()=>{
    const root=document.querySelector("#activitiesPanel"),card=root?.querySelector(".activity-catalog-grid .real-app-card:has([data-open-app='si-plus'])"),
       icon=card?.querySelector(".act-icon"),cta=card?.querySelector(".real-app-actions [data-open-app='si-plus']");
