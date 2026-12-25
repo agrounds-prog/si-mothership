@@ -1,0 +1,48 @@
+name: Scenario to SI+ integration audit
+on:
+  push:
+    branches: [si-plus-scenario-integration-49]
+permissions:
+  contents: read
+jobs:
+  classroom-integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 3cf2759d8f993c62100b4a32533cbe3c9b61ad3f
+          path: scenario-source
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Install test dependencies
+        run: |
+          pip install -r requirements.txt
+          npm install --no-save --ignore-scripts playwright@1.56.1
+          command -v google-chrome || npx playwright install chrome
+          google-chrome --version
+          command -v ffmpeg && command -v ffprobe || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
+      - name: Produce genuine scenario MP4 on localhost
+        run: |
+          PORT=8878 node scenario-source/scenario-builder/server.cjs > "$RUNNER_TEMP/scenario-server.log" 2>&1 &
+          p=$!
+          trap 'kill "$p" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8878/health && break || sleep 1; done
+          python scripts/scenario_mp4_fixture.py "$RUNNER_TEMP/scenario.mp4"
+      - name: Exercise disposable Mothership classroom
+        env:
+          AUDIT_CASES: test_scenario_si_plus_mp4_browser.cjs
+          AUDIT_GROUP: scenario-si-plus-integration
+          SCENARIO_MP4: ${{ runner.temp }}/scenario.mp4
+        run: bash scripts/review_functional_audit.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scenario-si-plus-qa-logs
+          path: |
+            ${{ runner.temp }}/mothership-audit-scenario-si-plus-integration
+            ${{ runner.temp }}/scenario-server.log
+          if-no-files-found: ignore

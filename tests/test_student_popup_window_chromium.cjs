@@ -108,7 +108,7 @@ const BASE=process.env.LOCAL_URL||"http://127.0.0.1:8877";
    const popup=await pending;
    popup.on("pageerror",err=>errors.push(String(err)));
    await popup.waitForLoadState("domcontentloaded");
-   await popup.waitForSelector("#studentContent .si-avatar-search input",{timeout:15000});
+   await popup.waitForSelector("#studentContent .join-avatar-grid[data-review-unified-library]",{timeout:15000});
    await popup.waitForFunction(()=>document.body.classList.contains("si-student-is-popout"),null,{timeout:5000});
    const outer=await popup.evaluate(()=>({
      name:window.name,
@@ -155,7 +155,7 @@ const BASE=process.env.LOCAL_URL||"http://127.0.0.1:8877";
   // A student may explicitly stay in their current tab (school popup policy).
   await page.locator("#siStudentLaunchContinue").click();
   assert.equal(await page.locator("#siStudentLaunchScreen").isVisible(),false);
-  assert.equal(await page.locator("#studentContent .si-avatar-search input").isVisible(),true);
+  assert.equal(await page.locator("#studentContent .join-avatar-grid[data-review-unified-library]").isVisible(),true);
   assert.equal(await page.evaluate(()=>document.querySelector("#student").inert),false);
   assert.deepEqual(errors,[]);
   console.log("HEADED CHROME real compact window + snapped desktop PASSED");

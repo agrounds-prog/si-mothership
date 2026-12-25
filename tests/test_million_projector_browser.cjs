@@ -103,7 +103,10 @@ const base=process.env.LOCAL_URL||'http://127.0.0.1:8877';
     choice:getComputedStyle(choice).backgroundImage,choiceRadius:getComputedStyle(choice).borderTopLeftRadius,
     badge:getComputedStyle(badge).backgroundImage,ladder:getComputedStyle(ladder).backgroundImage};
   });
-  assert.match(showArt.stage,/repeating-radial-gradient/,'quiz stage concentric lighting');
+  // Phase 5C-1 replaced the concentric stage with the layered blue projector finish.
+  assert.match(showArt.stage,/radial-gradient/,'quiz stage spotlight');
+  assert.match(showArt.stage,/linear-gradient/,'quiz stage layered blue finish');
+  console.log('MILLION_STAGE_ART',JSON.stringify(showArt));
   assert.match(showArt.question,/radial-gradient/,'lit oval question display');
   assert.ok(parseFloat(showArt.questionRadius)>=25,'question displayed in rounded stage frame');
   assert.ok(parseFloat(showArt.choiceRadius)>=100,'pill-shaped game show answers');
@@ -119,7 +122,7 @@ const base=process.env.LOCAL_URL||'http://127.0.0.1:8877';
       revealBackground:getComputedStyle(reveal).backgroundImage,
       actionCount:root.querySelectorAll('.million-teacher-actions button').length,
       lifelines:root.querySelectorAll('.million-teacher-lifelines button').length,
-      controlBackground:getComputedStyle(control).backgroundImage};
+      controlBackground:getComputedStyle(control).backgroundImage,controlFrame:getComputedStyle(control).borderImageSource};
    }),
    screen.evaluate(()=>{
      const game=document.querySelector('.million-public.big'),q=game.querySelector('.million-stage h3'),
@@ -136,6 +139,7 @@ const base=process.env.LOCAL_URL||'http://127.0.0.1:8877';
    'Prominent teacher reveal action: '+JSON.stringify(phase3Visual));
   assert.equal(phase3Visual[0].actionCount,3,'Existing Reveal, Wrong, Next actions remain present');
   assert.ok(phase3Visual[0].lifelines>=8);
+  console.log('MILLION_TEACHER_VISUAL',JSON.stringify(phase3Visual));
   assert.match(phase3Visual[0].controlBackground,/gradient/);
   assert.ok(phase3Visual[1].questionFont>=28&&phase3Visual[1].answerFont>=17&&
    phase3Visual[1].minAnswerHeight>=73&&phase3Visual[1].visibleLadder>=160,
