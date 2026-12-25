@@ -13,8 +13,16 @@ const hosts=[
  for(const [label,url] of hosts){
    for(const role of roles){
     const ctx=await browser.newContext({ignoreHTTPSErrors:false,viewport:{width:1440,height:900}});
-    // On the local QA run, no external media or third-party site traffic.
-    if(label==="local")await ctx.route("**/*",route=>new URL(route.request().url()).origin===new URL(url).origin?route.continue():route.abort());
+    // Both local and live boot checks block third-party media. The public
+    // probe tests unauthenticated HTTP startup only; all live transport and
+    // classroom mutations are exercised against the disposable local server.
+    await ctx.route("**/*",route=>{
+      const req=route.request();
+      if(new URL(req.url()).origin!==new URL(url).origin)return route.abort();
+      if(label==="production"&&!["GET","HEAD"].includes(req.method()))return route.abort();
+      return route.continue();
+    });
+    if(label==="production")await ctx.routeWebSocket("**/*",ws=>ws.close());
     const page=await ctx.newPage(),errors=[];
     page.on("pageerror",error=>errors.push(String(error.stack||error.message||error).slice(0,1900)));
     const target=url+(url.includes("?")?"&":"?")+"role="+role;
