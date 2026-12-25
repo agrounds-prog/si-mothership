@@ -2,9 +2,14 @@ name: Mothership Chromium Startup Smoke
 
 on:
   push:
-    branches: [main]
+    branches: [main, startup-smoke-isolation-54]
     paths:
       - 'tests/test_browser_boot_smoke.cjs'
+      - 'scripts/review_functional_audit.sh'
+      - 'tests/test_quick_poll.py'
+      - 'activity-library-concept-v2.js'
+      - 'teacher-unified-controls.js'
+      - 'student-companion.js'
       - '.github/workflows/browser-startup-smoke.yml'
       - 'server.py'
       - 'index.html'
@@ -52,7 +57,7 @@ permissions:
 jobs:
   startup-smoke:
     runs-on: ubuntu-24.04
-    timeout-minutes: 14
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -62,23 +67,30 @@ jobs:
         with:
           node-version: '22'
       - name: Install app and Chromium
+        id: dependencies
         run: |
           pip install -r requirements.txt
           npm install --no-save --ignore-scripts playwright@1.56.1
-          npx playwright install --with-deps chromium
-      - name: Start local Mothership in isolated storage
+          npx playwright install chromium
+      - name: Verify fresh Quick Poll assets and visible projector graphics
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        env:
+          MOTHERSHIP_NO_BROWSER: '1'
+          MOTHERSHIP_TEACHER_KEY: '5030'
+          PORT: '8877'
         run: |
-          mkdir -p /tmp/mothership-browser-smoke
-          MOTHERSHIP_NO_BROWSER=1 MOTHERSHIP_DATA_DIR=/tmp/mothership-browser-smoke PORT=8877 python server.py > /tmp/mothership-browser.log 2>&1 &
-          for i in $(seq 1 35); do
-            if curl -fsS http://127.0.0.1:8877/api/health >/dev/null; then exit 0; fi
+          set -euo pipefail
+          data_dir="$(mktemp -d "$RUNNER_TEMP/mothership-asset-data-XXXXXX")"
+          MOTHERSHIP_DATA_DIR="$data_dir" python server.py > "$RUNNER_TEMP/mothership-startup-assets.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
+          ready=0
+          for i in $(seq 1 60); do
+            if curl --max-time 2 -fsS http://127.0.0.1:8877/api/health >/dev/null 2>&1; then ready=1; break; fi
+            if ! kill -0 "$pid" 2>/dev/null; then break; fi
             sleep 1
           done
-          cat /tmp/mothership-browser.log
-          exit 1
-      - name: Verify fresh Quick Poll assets and visible projector graphics
-        run: |
-          set -e
+          if [[ "$ready" != "1" ]]; then cat "$RUNNER_TEMP/mothership-startup-assets.log"; exit 1; fi
           node --check quick-poll.js
           python -m py_compile server.py quick_poll_server.py
           python - <<'PY'
@@ -98,52 +110,52 @@ jobs:
                   assert marker in content,(kind,marker)
           print("Quick Poll JS and CSS loaded with matching SHA256 fingerprint",actual)
           PY
-      - name: Verify dashboard presentation JavaScript syntax
+      - name: Server, engine and JavaScript syntax regressions
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        env:
+          MOTHERSHIP_NO_BROWSER: '1'
+          MOTHERSHIP_TEACHER_KEY: '5030'
         run: |
-          node --check dashboard-polish.js
-          node --check million-studio.js
-      - name: WORD GRID gameplay, tile scoring, shared screen, and saved game browser regression
-        run: |
-          node --check word-grid.js
-          node tests/test_word_grid_engine.cjs
-          node tests/test_word_grid_browser.cjs
-      - name: Avatar-inspired Home and Activity Library layout fidelity
-        run: node tests/test_dashboard_avatar_reskin.cjs
-      - name: Dominoes student private hands, teacher controls and projector browser test
-        run: |
-          node --check dominoes.js
-          node tests/test_dominoes_engine.cjs
-          python -m unittest discover -s tests -p 'test_dominoes_server.py' -v
-          node tests/test_dominoes_browser.cjs
-      - name: FOUR IN LINE teacher, student controls and projector regression
-        run: |
-          node --check four-in-line.js
-          node --check four-in-line-bridge.js
-          node tests/test_four_in_line_engine.cjs
-          python -m unittest discover -s tests -p 'test_four_in_line_server.py' -v
-          node tests/test_four_in_line_browser.cjs
-      - name: SI+ shared video remains mounted during unrelated classroom updates
-        run: node tests/test_si_plus_video_stability.cjs
-      - name: SI+ media editor polish and stable YouTube projector visuals
-        run: |
-          node --check si-plus-polish.js
-          node tests/test_si_plus_polish_browser.cjs
-      - name: SI+ presentations and classroom libraries survive Reset Session
-        run: python -m unittest discover -s tests -p 'test_si_plus_persistence.py' -v
-      - name: Quick Poll server integration and vote lifecycle
-        run: python -m unittest discover -s tests -p 'test_quick_poll.py' -v
-      - name: Quick Poll four projector graphic layouts, shared reveal, mirror and Zoom resolutions
-        run: node tests/test_quick_poll_projector_browser.cjs
-      - name: MILLION synthetic multiplayer and privacy rules
-        run: python -m unittest discover -s tests -p 'test_million_multiplayer.py' -v
-      - name: MILLION real multi-client WebSocket and reset test
-        run: python -m unittest discover -s tests -p 'test_million_websocket_live.py' -v
-      - name: MILLION local Chromium saved games and mobile controls
-        run: node tests/test_million_studio_browser.cjs
-      - name: Browser bootstrap on local and production
-        run: node tests/test_browser_boot_smoke.cjs
-      - name: MILLION five-question projector, Zoom resolutions and classic-risk game flow
-        run: node tests/test_million_projector_browser.cjs
-      - name: Print app startup diagnostics on failure
-        if: failure()
-        run: tail -80 /tmp/mothership-browser.log
+          export MOTHERSHIP_DATA_DIR="$(mktemp -d "$RUNNER_TEMP/mothership-unit-data-XXXXXX")"
+          failure=0
+          for script in dashboard-polish.js million-studio.js word-grid.js dominoes.js four-in-line.js four-in-line-bridge.js si-plus-polish.js; do
+            node --check "$script" || failure=1
+          done
+          for test in test_dominoes_server.py test_four_in_line_server.py test_si_plus_persistence.py test_quick_poll.py test_million_multiplayer.py test_million_websocket_live.py; do
+            echo "::group::$test"
+            python -m unittest discover -s tests -p "$test" -v || failure=1
+            echo "::endgroup::"
+          done
+          for test in test_word_grid_engine.cjs test_dominoes_engine.cjs test_four_in_line_engine.cjs; do
+            echo "::group::$test"
+            node "tests/$test" || failure=1
+            echo "::endgroup::"
+          done
+          exit "$failure"
+      - name: Run all startup browser cases in fresh classrooms
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        env:
+          AUDIT_CASES: >-
+            test_word_grid_browser.cjs
+            test_dashboard_avatar_reskin.cjs
+            test_dominoes_browser.cjs
+            test_four_in_line_browser.cjs
+            test_si_plus_video_stability.cjs
+            test_si_plus_polish_browser.cjs
+            test_quick_poll_projector_browser.cjs
+            test_million_studio_browser.cjs
+            test_browser_boot_smoke.cjs
+            test_million_projector_browser.cjs
+          AUDIT_GROUP: startup-official
+          # Candidate branches never contact production. Preserve the
+          # existing read-only public role boot probe on main.
+          MOTHERSHIP_LOCAL_ONLY: ${{ github.ref == 'refs/heads/main' && '0' || '1' }}
+        run: xvfb-run -a -s '-screen 0 1600x1100x24' bash scripts/review_functional_audit.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: startup-smoke-diagnostics
+          path: |
+            ${{ runner.temp }}/mothership-audit-startup-official
+            ${{ runner.temp }}/mothership-startup-assets.log
+          if-no-files-found: ignore
