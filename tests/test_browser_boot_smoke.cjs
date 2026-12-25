@@ -107,7 +107,7 @@ const hosts=[
           // images, category filter, pagination, launch actions and shortcuts.
           await page.evaluate(()=>{state.activityRun=null;state.screen='classroom';state.activeApp=null;state.ended=false;render()});
           await page.locator('#teacherControlBar [data-control="activities"]').click();
-          await page.locator('#activitiesPanel [data-activity-category="all"]').click();
+          await page.locator('#activitiesPanel .activity-library-filters button[data-activity-category="all"]').click();
           await page.waitForFunction(()=>{
             const panel=document.querySelector('#activitiesPanel');
             return panel?.classList.contains('si-v2-library')&&
@@ -132,7 +132,7 @@ const hosts=[
           if(!lib.visible||lib.allCards<18||lib.illustrated!==lib.allCards||
              lib.visibleCount<1||lib.visibleCount>=lib.allCards||lib.iconHeight<60||lib.fontSize<12||
              lib.columns<3||!lib.search||lib.filters!==5||lib.primaryActions!==lib.allCards||!lib.pagination||errors.length)failures++;
-          await page.locator('#activitiesPanel [data-activity-category="games"]').click();
+          await page.locator('#activitiesPanel .activity-library-filters button[data-activity-category="games"]').click();
           await page.waitForFunction(()=>[...document.querySelectorAll('#activitiesPanel .activity-catalog-grid .real-app-card:has([data-open-app])')].every(c=>c.dataset.activityCategory==='games'));
           const gameFilter=await page.evaluate(()=>{
             const nodes=[...document.querySelectorAll('#activitiesPanel .activity-catalog-grid .real-app-card:has([data-open-app])')];
@@ -141,7 +141,7 @@ const hosts=[
           });
           console.log(JSON.stringify({label,role:'activity-library-filter',...gameFilter}));
           if(gameFilter.count<13||gameFilter.icons!==gameFilter.count||gameFilter.categories.some(x=>x!=='games'))failures++;
-          await page.locator('#activitiesPanel [data-activity-category="all"]').click();
+          await page.locator('#activitiesPanel .activity-library-filters button[data-activity-category="all"]').click();
           await page.locator('#toggleShortcutManagerBtn').click();
           const manager=await page.evaluate(()=>({
             open:document.querySelector('#activitiesPanel')?.classList.contains('shortcut-manager-view'),
