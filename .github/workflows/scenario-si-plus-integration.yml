@@ -1,19 +1,70 @@
 name: Scenario to SI+ integration audit
 on:
   push:
-    branches: [si-plus-scenario-integration-49]
+    branches: [main]
+    paths:
+      - '.github/workflows/scenario-si-plus-integration.yml'
+      - 'scripts/scenario_mp4_fixture.py'
+      - 'scripts/review_functional_audit.sh'
+      - 'tests/test_scenario_si_plus_mp4_browser.cjs'
+      - 'tests/test_si_plus_video_server.py'
+      - 'si_plus_video_server.py'
+      - 'si-plus-*.js'
+      - 'si-plus-*.css'
+      - 'server.py'
+      - 'index.html'
+      - 'student-companion.js'
+      - 'teacher-unified-controls.js'
+      - 'activity-library-concept-v2.js'
+      - 'requirements.txt'
+      - 'Dockerfile'
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/scenario-si-plus-integration.yml'
+      - 'scripts/scenario_mp4_fixture.py'
+      - 'scripts/review_functional_audit.sh'
+      - 'tests/test_scenario_si_plus_mp4_browser.cjs'
+      - 'tests/test_si_plus_video_server.py'
+      - 'si_plus_video_server.py'
+      - 'si-plus-*.js'
+      - 'si-plus-*.css'
+      - 'server.py'
+      - 'index.html'
+      - 'student-companion.js'
+      - 'teacher-unified-controls.js'
+      - 'activity-library-concept-v2.js'
+      - 'requirements.txt'
+      - 'Dockerfile'
+  workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   classroom-integration:
+    name: Scenario to SI+ (${{ matrix.camera }})
     runs-on: ubuntu-24.04
     timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        camera: [full, cinematic]
+    env:
+      SCENARIO_MODE: ${{ matrix.camera }}
+      # Never use live classroom URLs, storage or sessions in this workflow.
+      MOTHERSHIP_LOCAL_ONLY: '1'
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/checkout@v4
         with:
+          # Last approved standalone Scenario Builder production revision.
+          # Update this pin after an approved renderer release.
           ref: 3cf2759d8f993c62100b4a32533cbe3c9b61ad3f
           path: scenario-source
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - uses: actions/setup-node@v4
@@ -25,24 +76,35 @@ jobs:
           command -v google-chrome || npx playwright install chrome
           google-chrome --version
           command -v ffmpeg && command -v ffprobe || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
-      - name: Produce genuine scenario MP4 on localhost
+      - name: Produce and decode genuine scenario MP4 on localhost
         run: |
+          set -euo pipefail
+          echo "Scenario source: $(git -C scenario-source rev-parse HEAD)"
+          if curl -fsS --max-time 2 http://127.0.0.1:8878/health >/dev/null 2>&1; then
+            echo 'Scenario test port is already occupied'; exit 1
+          fi
           PORT=8878 node scenario-source/scenario-builder/server.cjs > "$RUNNER_TEMP/scenario-server.log" 2>&1 &
           p=$!
-          trap 'kill "$p" 2>/dev/null || true' EXIT
-          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8878/health && break || sleep 1; done
-          python scripts/scenario_mp4_fixture.py "$RUNNER_TEMP/scenario.mp4"
+          trap 'kill "$p" 2>/dev/null || true; wait "$p" 2>/dev/null || true' EXIT
+          ready=0
+          for i in $(seq 1 30); do
+            if ! kill -0 "$p" 2>/dev/null; then break; fi
+            if curl -fsS --max-time 2 http://127.0.0.1:8878/health >/dev/null 2>&1; then ready=1; break; fi
+            sleep 1
+          done
+          if [[ "$ready" != "1" ]]; then cat "$RUNNER_TEMP/scenario-server.log"; exit 1; fi
+          python scripts/scenario_mp4_fixture.py "$RUNNER_TEMP/scenario.mp4" --mode "$SCENARIO_MODE"
       - name: Exercise disposable Mothership classroom
         env:
           AUDIT_CASES: test_scenario_si_plus_mp4_browser.cjs
-          AUDIT_GROUP: scenario-si-plus-integration
+          AUDIT_GROUP: scenario-si-plus-integration-${{ matrix.camera }}
           SCENARIO_MP4: ${{ runner.temp }}/scenario.mp4
         run: bash scripts/review_functional_audit.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: scenario-si-plus-qa-logs
+          name: scenario-si-plus-qa-logs-${{ matrix.camera }}
           path: |
-            ${{ runner.temp }}/mothership-audit-scenario-si-plus-integration
+            ${{ runner.temp }}/mothership-audit-scenario-si-plus-integration-${{ matrix.camera }}
             ${{ runner.temp }}/scenario-server.log
           if-no-files-found: ignore
