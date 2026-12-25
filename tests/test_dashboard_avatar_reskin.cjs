@@ -104,7 +104,11 @@ const base=process.env.LOCAL_URL||"http://127.0.0.1:8877";
    console.log("CATALOG ART",id,"decoded and visible");
   }
   await page.locator("#activityLibrarySearch").fill("");
-  await page.waitForFunction(()=>document.querySelectorAll("#activitiesPanel .activity-catalog-grid .real-app-card").length>=16);
+  await page.waitForFunction(()=>{
+   const root=document.querySelector("#activitiesPanel .activity-catalog-grid");
+   const img=root?.querySelector(".real-app-card:has([data-open-app='si-plus']) .act-icon img.si-r28-image");
+   return root?.querySelectorAll(".real-app-card").length>=16&&img?.naturalWidth>0;
+  });
   const lib=await page.evaluate(()=>{
    const root=document.querySelector("#activitiesPanel"),card=root?.querySelector(".activity-catalog-grid .real-app-card:has([data-open-app='si-plus'])"),
       icon=card?.querySelector(".act-icon"),cta=card?.querySelector(".real-app-actions [data-open-app='si-plus']");
