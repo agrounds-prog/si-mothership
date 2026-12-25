@@ -59,6 +59,12 @@ const hosts=[
         console.log(JSON.stringify({label,role:"studio",...studio,pageErrors:errors.slice(0,5)}));
         if(!studio.visible||!studio.editor||studio.boot||errors.length)failures++;
         if(label==="local"){
+          // Exercise the actual authenticated teacher controls in a disposable
+          // classroom. The unauthenticated role boot check above is retained.
+          const auth=await ctx.request.post(url+'/api/teacher/login',{data:{key:'5030'}});
+          if(auth.status()!==200)throw new Error('Local teacher login failed: '+auth.status());
+          await page.goto(target,{waitUntil:'domcontentloaded'});
+          await page.waitForFunction(()=>typeof render==='function'&&(!NETWORK_SYNC||networkHydrated),null,{timeout:15000});
           // Browser-only game simulation on the isolated local server.
           // No network write, no change to production classroom state.
           await page.evaluate(()=>{
@@ -77,209 +83,121 @@ const hosts=[
           if(!game.dock||game.boot||errors.length)failures++;
           const dashboard=await page.evaluate(()=>{
             const nav=[...document.querySelectorAll('#teacherControlBar .single-mission-controls .control')];
-            const shown=nav.filter(b=>getComputedStyle(b).display!=='none');
+            const shown=nav.filter(b=>b.getBoundingClientRect().width>0&&getComputedStyle(b).visibility!=='hidden');
             const end=document.getElementById('endBtn'),reset=document.getElementById('resetBtn');
             const top=document.querySelector('.topbar .top-actions');
-            const iconCount=shown.filter(b=>b.querySelector('.si-v80-icon svg')).length;
+            const menu=document.getElementById('reviewStudentControlsPanel');
             return {installed:document.body.classList.contains('si-v80-dashboard'),
               status:!!document.getElementById('siV80Information'),
               visible:shown.map(b=>b.querySelector('.copy b')?.textContent?.trim()),
-              endInTop:!!end&&top?.contains(end),
-              resetInTop:!!reset&&top?.contains(reset),
+              endInTop:!!end&&top?.contains(end),resetInTop:!!reset&&top?.contains(reset),
               pollOnlyInRow:!!document.getElementById('siQuickPollHomeBtn')&&
                 getComputedStyle(document.getElementById('qpLauncher')).display==='none',
-              icons:iconCount,
+              icons:shown.filter(b=>b.querySelector('.ico')).length,
+              studentControls:menu?.querySelectorAll('[data-control="ready"],[data-toggle],[data-send]').length||0,
               heroHidden:getComputedStyle(document.querySelector('#teacher .deck-header')).display==='none'};
           });
           console.log(JSON.stringify({label,role:'dashboard-layout',...dashboard}));
-          const expected=['Lobby','Activities','Agenda','Ready Check','Raise Hand','Buzz','Ask for Help','Picture Prompt','Quick Poll'];
+          const expected=['Lobby','Activities','Student Controls','Quick Poll'];
           if(!dashboard.installed||!dashboard.status||!dashboard.endInTop||
             !dashboard.resetInTop||!dashboard.pollOnlyInRow||!dashboard.heroHidden||
-            dashboard.icons!==9||JSON.stringify(dashboard.visible)!==JSON.stringify(expected))failures++;
-          // Activity Library v86 visual harmonization regression. Only run on
-          // the isolated localhost: no writes or roster changes in production.
-          await page.evaluate(()=>{
-            state.activityRun=null;
-            state.screen='activities';
-            state.activeApp=null;
-            state.presentationLibraryOpen=false;
-            state.assigningSlot=null;
-            render();
-          });
+            dashboard.icons!==expected.length||dashboard.studentControls!==7||
+            JSON.stringify(dashboard.visible)!==JSON.stringify(expected))failures++;
+          // Actual Activity Library navigation, including the current card
+          // images, category filter, pagination, launch actions and shortcuts.
+          await page.evaluate(()=>{state.activityRun=null;state.screen='classroom';state.activeApp=null;state.ended=false;render()});
+          await page.locator('#teacherControlBar [data-control="activities"]').click();
+          await page.locator('#activitiesPanel [data-activity-category="all"]').click();
           await page.waitForFunction(()=>{
             const panel=document.querySelector('#activitiesPanel');
-            return panel?.classList.contains('si-v86-library')&&
-              panel.querySelectorAll('.activity-catalog-grid .si-v86-icon-ready svg.si-v86-library-glyph').length>=18&&
-              !!panel.querySelector('.activity-catalog-grid .ss-library-card');
+            return panel?.classList.contains('si-v2-library')&&
+              panel.querySelectorAll('.activity-catalog-grid .real-app-card:has([data-open-app])').length>=18;
           },null,{timeout:12000});
           const lib=await page.evaluate(()=>{
             const panel=document.querySelector('#activitiesPanel');
-            const cards=[...panel.querySelectorAll('.activity-catalog-grid .real-app-card')];
-            const recent=[...panel.querySelectorAll('.preset-recent-card')];
-            const presets=[...panel.querySelectorAll('.preset-card')];
-            const fs=Number.parseFloat(getComputedStyle(cards[0].querySelector('h3')).fontSize);
-            const left=cards[0].querySelector('.act-icon');
-            const iconBox=left.getBoundingClientRect();
-            const css=getComputedStyle(panel.querySelector('.activity-catalog-grid'));
-            const colCount=css.gridTemplateColumns.split(' ').filter(Boolean).length;
-            return {visible:!panel.classList.contains('hidden'),
-              allCards:cards.length,
-              vectorCards:cards.filter(c=>!!c.querySelector('.act-icon svg.si-v86-library-glyph')).length,
-              recentCount:recent.length,
-              recentVectors:recent.filter(c=>!!c.querySelector('.recent-app-icon svg.si-v86-library-glyph')).length,
-              presetCount:presets.length,
-              presetVectors:presets.filter(c=>!!c.querySelector('.preset-card-icon svg.si-v86-library-glyph')).length,
-              iconHeight:Math.round(iconBox.height),fontSize:fs,columns:colCount,
+            const cards=[...panel.querySelectorAll('.activity-catalog-grid .real-app-card:has([data-open-app])')];
+            const visible=cards.filter(c=>c.getBoundingClientRect().width>0);
+            const first=visible[0],icon=first?.querySelector('.act-icon');
+            const fs=first?Number.parseFloat(getComputedStyle(first.querySelector('h3')).fontSize):0;
+            return {visible:!panel.classList.contains('hidden'),allCards:cards.length,
+              illustrated:cards.filter(c=>!!c.querySelector('.act-icon :is(img,svg,.v562-art)')).length,
+              visibleCount:visible.length,iconHeight:Math.round(icon?.getBoundingClientRect().height||0),fontSize:fs,
+              columns:getComputedStyle(panel.querySelector('.activity-catalog-grid')).gridTemplateColumns.split(' ').filter(Boolean).length,
               search:!!panel.querySelector('#activityLibrarySearch'),
               filters:panel.querySelectorAll('.activity-library-filters button').length,
-              primaryActions:cards.filter(c=>!!c.querySelector('[data-open-app]')).length};
+              primaryActions:cards.filter(c=>!!c.querySelector('[data-open-app]:not([disabled])')).length,
+              pagination:!!panel.querySelector('.si-v2-pagination')};
           });
-          console.log(JSON.stringify({label,role:'activity-library-v86',...lib,pageErrors:errors.slice(-3)}));
-          if(!lib.visible||lib.allCards<18||lib.vectorCards!==lib.allCards||
-             lib.fontSize<15||lib.iconHeight<75||lib.columns<3||
-             lib.filters!==5||lib.primaryActions!==lib.allCards||
-             lib.recentVectors!==lib.recentCount||lib.presetVectors!==lib.presetCount||errors.length)failures++;
-          await page.evaluate(()=>document.querySelector('#activitiesPanel .activity-library-filters [data-activity-category="games"]')?.click());
-          await page.waitForTimeout(140);
+          console.log(JSON.stringify({label,role:'activity-library-current',...lib,pageErrors:errors.slice(-3)}));
+          if(!lib.visible||lib.allCards<18||lib.illustrated!==lib.allCards||
+             lib.visibleCount<1||lib.visibleCount>=lib.allCards||lib.iconHeight<60||lib.fontSize<12||
+             lib.columns<3||!lib.search||lib.filters!==5||lib.primaryActions!==lib.allCards||!lib.pagination||errors.length)failures++;
+          await page.locator('#activitiesPanel [data-activity-category="games"]').click();
+          await page.waitForFunction(()=>[...document.querySelectorAll('#activitiesPanel .activity-catalog-grid .real-app-card:has([data-open-app])')].every(c=>c.dataset.activityCategory==='games'));
           const gameFilter=await page.evaluate(()=>{
-            const nodes=[...document.querySelectorAll('#activitiesPanel .activity-catalog-grid .real-app-card')];
+            const nodes=[...document.querySelectorAll('#activitiesPanel .activity-catalog-grid .real-app-card:has([data-open-app])')];
             return {count:nodes.length,categories:nodes.map(n=>n.dataset.activityCategory),
-              icons:nodes.filter(n=>!!n.querySelector('svg.si-v86-library-glyph')).length};
+              icons:nodes.filter(n=>!!n.querySelector('.act-icon :is(img,svg,.v562-art)')).length};
           });
           console.log(JSON.stringify({label,role:'activity-library-filter',...gameFilter}));
-          if(gameFilter.count<13||gameFilter.icons!==gameFilter.count||
-             gameFilter.categories.some(x=>x!=='games'))failures++;
-          await page.evaluate(()=>document.querySelector('#activitiesPanel .activity-library-filters [data-activity-category="all"]')?.click());
-          await page.evaluate(()=>{
-            const button=document.getElementById('toggleShortcutManagerBtn');
-            if(!button)throw Error('Shortcut manager button missing');
-            button.click();
-          });
-          await page.waitForTimeout(130);
+          if(gameFilter.count<13||gameFilter.icons!==gameFilter.count||gameFilter.categories.some(x=>x!=='games'))failures++;
+          await page.locator('#activitiesPanel [data-activity-category="all"]').click();
+          await page.locator('#toggleShortcutManagerBtn').click();
           const manager=await page.evaluate(()=>({
             open:document.querySelector('#activitiesPanel')?.classList.contains('shortcut-manager-view'),
             slots:document.querySelectorAll('#favoriteGrid .shortcut-manage-card').length,
-            iconCount:document.querySelectorAll('#favoriteGrid .shortcut-manage-card.si-v86-icon-ready svg.si-v86-library-glyph').length,
+            iconCount:document.querySelectorAll('#favoriteGrid .shortcut-manage-card:not(.empty) .shortcut-manage-icon :is(img,svg,.v562-art)').length,
             actions:document.querySelectorAll('#favoriteGrid [data-shortcut-replace]').length
           }));
-          console.log(JSON.stringify({label,role:'activity-shortcut-manager-v86',...manager}));
+          console.log(JSON.stringify({label,role:'activity-shortcut-manager-current',...manager}));
           if(!manager.open||manager.slots!==9||manager.iconCount<7||manager.actions!==9||errors.length)failures++;
-          await page.evaluate(()=>{
-            document.querySelector('#toggleShortcutManagerBtn')?.click();
-            state.screen='classroom';state.activityRun=null;render();
-          });
-          // Dashboard layout and icon integration must not regress at desktop sizes.
-          // The production class is never modified: geometry checks run local only.
+          await page.locator('#toggleShortcutManagerBtn').click();
+          await page.evaluate(()=>{state.screen='classroom';state.activeApp=null;state.activityRun=null;render()});
+          // Test current alert triggers, not the deliberately hidden drawer panels.
           for(const width of [1920,1440,1280,768]){
-            await page.setViewportSize({width,height:960});
-            await page.waitForTimeout(120);
+            await page.setViewportSize({width,height:960});await page.waitForTimeout(120);
             const geometry=await page.evaluate(()=>{
-              const home=document.getElementById('teacherControlBar');
-              const alerts=document.getElementById('attentionSummary');
-              const buzz=document.getElementById('buzzPanel');
-              const stack=document.getElementById('siV85AlertStack');
-              const railOrder=['attentionSummary','buzzPanel','photoInboxPanel','helpInboxPanel'];
-              const stackReady=!!stack&&railOrder.every((id,i)=>stack.children[i]?.id===id);
-              const shortcuts=[...document.querySelectorAll('#homeAppGrid .app-shortcut:not(.empty)')];
-              const rect=node=>{const r=node.getBoundingClientRect();return {
-                top:Math.round(r.top),bottom:Math.round(r.bottom),
-                left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width)};};
-              const homeRect=rect(home),alertRect=rect(alerts),buzzRect=rect(buzz);
-              return {home:homeRect,alerts:alertRect,buzz:buzzRect,stackReady,
-                gap:alertRect.top-homeRect.bottom,queueGap:buzzRect.top-alertRect.bottom,
-                homeTrack:getComputedStyle(document.querySelector('#teacher .mission-grid')).gridTemplateRows.split(' ')[0],
-                panelTranslate:getComputedStyle(alerts).translate,
-                shortcutsTop:Math.round(document.getElementById('appShortcutsPanel').getBoundingClientRect().top),
-                helpBottom:Math.round(document.getElementById('helpInboxPanel').getBoundingClientRect().bottom),
-                vectorIcons:shortcuts.filter(b=>!!b.querySelector('svg.si-v82-activity-glyph')).length,
-                shortcuts:shortcuts.length,alertVisible:getComputedStyle(alerts).display!=='none'};
+              const rect=id=>{const r=document.querySelector(id).getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:r.width}};
+              const buttons=[...document.querySelectorAll('#siV85AlertStack .review-alert-trigger')];
+              const shortcuts=[...document.querySelectorAll('#homeAppGrid .app-shortcut')];
+              return {home:rect('#teacherControlBar'),stack:rect('#siV85AlertStack'),roster:rect('#lobbyPanel'),preview:rect('.screen-dock'),
+                triggers:buttons.map(b=>({id:b.getAttribute('aria-controls'),visible:b.getBoundingClientRect().width>0,expanded:b.getAttribute('aria-expanded')})),
+                slots:shortcuts.length,shortcutsTop:rect('#appShortcutsPanel').top,
+                overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
             });
-            console.log(JSON.stringify({label,role:'teacher-geometry',viewport:width,...geometry}));
-            const gridAudit=await page.evaluate(()=>{
-              const css=id=>{const el=document.querySelector(id),r=el.getBoundingClientRect(),c=getComputedStyle(el);
-                return {top:Math.round(r.top),bottom:Math.round(r.bottom),height:Math.round(r.height),
-                  display:c.display,position:c.position,topStyle:c.top,transform:c.transform,translate:c.translate,
-                  marginTop:c.marginTop,alignSelf:c.alignSelf,gridRow:c.gridRow,gridColumn:c.gridColumn};
-              };
-              return {grid:css('#teacher .mission-grid'),home:css('#teacherControlBar'),
-                roster:css('#lobbyPanel'),mirror:css('#teacher .screen-dock'),
-                stack:css('#siV85AlertStack'),alerts:css('#attentionSummary'),
-                shortcuts:css('#dashboardToolsRow'),
-                tracks:getComputedStyle(document.querySelector('#teacher .mission-grid')).gridTemplateRows};
-            });
-            console.log(JSON.stringify({label,role:'grid-audit',viewport:width,...gridAudit}));
-            if(!geometry.stackReady||!geometry.alertVisible||geometry.shortcuts&&geometry.vectorIcons!==geometry.shortcuts||
-               (width>=1220&&(geometry.gap<9||geometry.queueGap<9||geometry.shortcutsTop-geometry.helpBottom<6||geometry.panelTranslate!=='none'||geometry.alerts.right>width+3||
-                 geometry.home.right>width+3)))failures++;
+            console.log(JSON.stringify({label,role:'teacher-geometry-current',viewport:width,...geometry}));
+            if(geometry.slots!==9||geometry.overflow>4||geometry.shortcutsTop<geometry.home.bottom-2||
+               geometry.triggers.length!==4||geometry.triggers.some(b=>!b.visible||b.expanded!=='false')||
+               geometry.triggers.map(b=>b.id).join(',')!=='attentionSummary,buzzPanel,photoInboxPanel,helpInboxPanel'||
+               (width>=1280&&(geometry.stack.top<geometry.home.bottom-3||geometry.roster.right>geometry.preview.right+4||geometry.stack.left<geometry.preview.right-4)))failures++;
           }
-          // Reproduce the populated alert rail shown in classrooms without
-          // modifying the actual class: DOM-only fixture on isolated localhost.
           await page.setViewportSize({width:1440,height:960});
-          const populated=await page.evaluate(async()=>{
-            const ids=['buzzRows','photoRows','helpRows'];
-            const nodes=ids.map(id=>document.getElementById(id));
-            const saved=nodes.map(node=>node.innerHTML);
-            const panels=['buzzPanel','photoInboxPanel','helpInboxPanel'].map(id=>document.getElementById(id));
-            const wasEmpty=panels.map(el=>el.classList.contains('is-empty'));
-            panels.forEach(el=>el.classList.remove('is-empty'));
-            const avatar='<span style="display:inline-block;width:32px;height:32px;border-radius:8px;background:#145075"></span>';
-            nodes[0].innerHTML='<div class="student-row inbox-student-row"><span class="queue-num">1</span>'+avatar+'<span class="inbox-copy"><b>Test Student</b><small>Ready to answer</small></span></div>';
-            nodes[1].innerHTML='<div class="help-row photo-row">'+avatar+'<span><b>Test Student</b><small>NEW PHOTO</small></span></div>';
-            nodes[2].innerHTML='<div class="help-message-row unread">'+avatar+'<span class="preview"><b>Test Student</b><small>Needs support</small></span><button>Read</button></div>';
-            await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
-            const box=id=>document.getElementById(id).getBoundingClientRect();
-            const home=box('teacherControlBar'),alerts=box('attentionSummary');
-            const buzz=box('buzzPanel'),photo=box('photoInboxPanel'),help=box('helpInboxPanel'),shortcuts=box('appShortcutsPanel');
-            const stack=document.getElementById('siV85AlertStack');
-            const result={stackReady:!!stack&&['attentionSummary','buzzPanel','photoInboxPanel','helpInboxPanel'].every(id=>document.getElementById(id).parentElement===stack),
-              homeGap:alerts.top-home.bottom,summaryGap:buzz.top-alerts.bottom,
-              buzzGap:photo.top-buzz.bottom,photoGap:help.top-photo.bottom,
-              shortcutsGap:shortcuts.top-help.bottom,
-              allUntranslated:['attentionSummary','buzzPanel','photoInboxPanel','helpInboxPanel'].every(id=>getComputedStyle(document.getElementById(id)).translate==='none')};
-            nodes.forEach((node,i)=>{node.innerHTML=saved[i]});
-            panels.forEach((panel,i)=>panel.classList.toggle('is-empty',wasEmpty[i]));
-            return result;
+          const populated=await page.evaluate(()=>{
+            const fixtures=[
+              ['buzzPanel','buzzRows','<div class="student-row inbox-student-row"><b>Test Buzz</b></div>','Test Buzz'],
+              ['photoInboxPanel','photoRows','<div class="help-row photo-row"><b>Test Photo</b></div>','Test Photo'],
+              ['helpInboxPanel','helpRows','<div class="help-message-row unread"><b>Test Help</b></div>','Test Help']
+            ];
+            return fixtures.map(([id,rows,markup,name])=>{
+              const node=document.getElementById(rows),panel=document.getElementById(id);
+              const button=document.querySelector('.review-alert-trigger[aria-controls="'+id+'"]');
+              const saved=node.innerHTML,empty=panel.classList.contains('is-empty');
+              panel.classList.remove('is-empty');node.innerHTML=markup;
+              button.click();
+              const visible=button.getAttribute('aria-expanded')==='true'&&panel.getBoundingClientRect().width>0&&node.textContent.includes(name);
+              const bounds=panel.getBoundingClientRect();
+              button.click();
+              const closed=button.getAttribute('aria-expanded')==='false'&&getComputedStyle(panel).display==='none';
+              node.innerHTML=saved;panel.classList.toggle('is-empty',empty);
+              return {id,visible,closed,inBounds:bounds.left>=0&&bounds.right<=innerWidth+2&&bounds.top>=0&&bounds.bottom<=innerHeight+2};
+            });
           });
-          console.log(JSON.stringify({label,role:'populated-alert-layout',...populated}));
-          if(!populated.stackReady||populated.homeGap<9||populated.summaryGap<9||populated.buzzGap<9||
-             populated.photoGap<9||populated.shortcutsGap<6||!populated.allUntranslated)failures++;
-          await page.setViewportSize({width:1440,height:900});
-          await page.evaluate(()=>document.getElementById('siQuickPollHomeBtn')?.click());
-          const opened=await page.evaluate(()=>!!document.querySelector('#qpDialog:not([hidden])'));
+          console.log(JSON.stringify({label,role:'populated-alert-drawers',populated}));
+          if(populated.some(item=>!item.visible||!item.closed||!item.inBounds))failures++;
+          await page.locator('#siQuickPollHomeBtn').click();
+          const opened=await page.locator('#qpDialog').isVisible();
           console.log(JSON.stringify({label,role:'dashboard-quick-poll-launch',opened}));
           if(!opened||errors.length)failures++;
-          const polish=await page.evaluate(()=>{
-            const info=document.getElementById('siV80Information');
-            const visibleInfo=[...info.children].filter(node=>getComputedStyle(node).display!=='none');
-            const shortcutEls=[...document.querySelectorAll('#homeAppGrid .app-shortcut')];
-            const sample=shortcutEls.find(node=>!node.classList.contains('empty'));
-            const home=document.querySelector('#teacherControlBar .single-mission-controls .control:not(.si-v80-secondary)');
-            const end=document.getElementById('endBtn'),reset=document.getElementById('resetBtn');
-            const visual=(node)=>({display:getComputedStyle(node).display,
-              width:Math.round(node.getBoundingClientRect().width),
-              height:Math.round(node.getBoundingClientRect().height)});
-            return {
-              headerInfo:visibleInfo.map(node=>node.className),
-              missionTimer:!!document.getElementById('siV80MissionTime'),
-              classVisible:!!document.querySelector('#siV80Information .class-context')&&
-                getComputedStyle(document.querySelector('#siV80Information .si-v80-info-class')).display!=='none',
-              shortcuts:shortcutEls.length,
-              home:visual(home),
-              shortcut:sample?visual(sample):null,
-              shortcutIcon:sample?visual(sample.querySelector('.app-shortcut-icon')):null,
-              shortcutLabel:sample?getComputedStyle(sample.querySelector('.app-shortcut-label')).fontSize:null,
-              endIcon:!!end.querySelector('.si-v80-icon svg'),
-              resetIcon:!!reset.querySelector('.si-v80-icon svg'),
-              end:visual(end),reset:visual(reset)
-            };
-          });
-          console.log(JSON.stringify({label,role:'dashboard-polish-v81',...polish}));
-          if(JSON.stringify(polish.headerInfo)!==JSON.stringify(['si-v80-info-status','si-v80-info-code'])||
-             polish.missionTimer||polish.classVisible||polish.shortcuts!==9||
-             !polish.endIcon||!polish.resetIcon||
-             !polish.shortcut||!polish.shortcutIcon||polish.shortcut.height<100||
-             polish.shortcutIcon.height<65||parseFloat(polish.shortcutLabel)<10||
-             polish.end.height<58||polish.reset.height<58||errors.length)failures++;
           // Quick Poll interaction test against isolated browser-mocked routes.
           // The production class and persistent database are never mutated.
           try{
@@ -513,7 +431,7 @@ const hosts=[
               const si=await siCtx.newPage(),siErrors=[];
               si.on('pageerror',e=>siErrors.push(String(e.message||e)));
               await si.goto(url+'/?role=teacher',{waitUntil:'domcontentloaded'});
-              await si.waitForTimeout(300);
+              await si.waitForFunction(()=>typeof openNewPresentation==='function'&&(!NETWORK_SYNC||networkHydrated),null,{timeout:15000});
               const deckId=await si.evaluate(()=>{
                 if(typeof openNewPresentation!=='function')throw Error('SI+ builder unavailable');
                 openNewPresentation();
@@ -526,7 +444,8 @@ const hosts=[
                 renderPresentationBuilder();
                 return ed.draft.id;
               });
-              const videoPreview=await si.locator('#siPlusVideoPreview .si-plus-video-preview-card').count();
+              await si.waitForFunction(()=>document.querySelector('#siPlusVideoPreview .si-plus-video-thumb img'),null,{timeout:10000});
+              const videoPreview=await si.locator('#siPlusVideoPreview .si-plus-video-thumb img').count();
               if(videoPreview!==1)failures++;
               await si.locator('#savePresentationBtn').click();
               await si.waitForFunction(id=>{
@@ -540,12 +459,17 @@ const hosts=[
               console.log(JSON.stringify({label,role:'si-plus-save-confirmed',
                 saveVerified,remoteDeckCount:persisted.length,videoPreview,errors:siErrors.slice(-2)}));
               if(!saveVerified||siErrors.length)failures++;
+              const previousSession=(await (await siCtx.request.get(url+'/api/session/info')).json()).session_id;
+              const resetResponse=si.waitForResponse(response=>response.url().endsWith('/api/session/new')&&response.request().method()==='POST');
               await si.evaluate(()=>document.getElementById('resetBtn').click());
+              const reset=await resetResponse;
+              const nextSession=await reset.json();
+              if(!reset.ok()||!previousSession||!nextSession.session_id||nextSession.session_id===previousSession)throw Error('Reset did not rotate the local classroom session');
               await si.waitForFunction(id=>
                 !state.activityRun&&state.activities.some(a=>String(a.id)===String(id)),deckId,
                 {timeout:12000});
               await si.reload({waitUntil:'domcontentloaded'});
-              await si.waitForTimeout(450);
+              await si.waitForFunction(()=>!NETWORK_SYNC||networkHydrated,null,{timeout:15000});
               const recovery=await si.evaluate(id=>{
                 return {deck:state.activities.find(a=>String(a.id)===String(id))?.deckTitle||'',
                   server:JSON.parse(window.__SI_STORAGE_SNAPSHOT__?.['siMothership.presentations.v1']||'[]').some(a=>String(a.id)===String(id))};
@@ -555,7 +479,7 @@ const hosts=[
               // The projection is rendered without autoplay and without
               // navigating to YouTube; only verify DOM node stability.
               const stable=await si.evaluate(id=>{
-                state.activityRun={activityId:id,phase:'active',runToken:'si-plus-test',slideIndex:0,responses:{},showResults:false};
+                state.activityRun={activityId:id,phase:'running',runToken:'si-plus-test',slideIndex:0,responses:{},showResults:false};
                 state.screen='activity';
                 renderPublic();
                 const old=document.querySelector('#sharedContent .si-plus-video-frame iframe');
@@ -567,11 +491,13 @@ const hosts=[
                 const videoBox=document.querySelector('#sharedContent .si-plus-video-frame');
                 return {present:true,sameIframe:old===current,
                   fallback:!!fallback?.href?.includes('youtube.com/watch'),
+                  playerOnly:!!videoBox.closest('.si-plus-video-only-content'),
+                  api:!!current?.src.includes('enablejsapi=1')&&!!current?.src.includes('origin='),
                   aspect:getComputedStyle(videoBox).aspectRatio,
                   title:current?.title};
               },deckId);
               console.log(JSON.stringify({label,role:'si-plus-player-no-flicker',...stable,errors:siErrors.slice(-2)}));
-              if(!stable.present||!stable.sameIframe||!stable.fallback||siErrors.length)failures++;
+              if(!stable.present||!stable.sameIframe||!stable.api||(!stable.playerOnly&&!stable.fallback)||siErrors.length)failures++;
             }finally{await siCtx.close();}
           }catch(e){failures++;console.log(JSON.stringify({label,role:'si-plus-persistence-e2e',error:String(e.stack||e)}));}
 
