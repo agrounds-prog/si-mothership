@@ -6,7 +6,7 @@ const BASE=process.env.LOCAL_URL||"http://127.0.0.1:8877";
  const browser=await chromium.launch({headless:true,args:["--no-sandbox","--disable-dev-shm-usage"]});
  const page=await browser.newPage({viewport:{width:1440,height:960}}),errors=[];
  page.on("pageerror",e=>errors.push(String(e.message||e)));
- await page.route(/youtube\.com|youtu\.be|ytimg\.com/,r=>r.abort());
+ await page.route(/youtube\.com|youtube-nocookie\.com|youtu\.be|ytimg\.com|googlevideo\.com/,r=>r.abort());
  try{
   const login=await page.request.post(BASE+"/api/teacher/login",{data:{key:"5030"}});
   assert.equal(login.status(),200);
@@ -44,7 +44,7 @@ const BASE=process.env.LOCAL_URL||"http://127.0.0.1:8877";
   const invalid=await page.locator("#siPlusVideoSupport").getAttribute("data-state");
   assert.equal(invalid,"invalid");
   await page.evaluate(()=>{
-   Object.defineProperty(navigator,"clipboard",{configurable:true,value:{readText:async()=> "https://youtu.be/dQw4w9WgXcQ"}});
+   Object.defineProperty(navigator,"clipboard",{configurable:true,value:{readText:async()=> "https://youtu.be/QATestVid01"}});
    document.querySelector("#siPlusPasteVideo").click();
   });
   await page.waitForFunction(()=>document.querySelector("#siPlusVideoSupport")?.dataset.state==="valid",{timeout:5000});
@@ -54,13 +54,13 @@ const BASE=process.env.LOCAL_URL||"http://127.0.0.1:8877";
     img:!!document.querySelector("#siPlusVideoPreview .si-plus-video-thumb img"),
     clear:!document.querySelector("#siPlusClearVideo").disabled
   }));
-  assert.equal(pasted.input,"https://youtu.be/dQw4w9WgXcQ");assert.equal(pasted.model,pasted.input);
+  assert.equal(pasted.input,"https://youtu.be/QATestVid01");assert.equal(pasted.model,pasted.input);
   assert.equal(pasted.img,true);assert.equal(pasted.clear,true);
   await page.evaluate(()=>document.querySelector("#siPlusClearVideo").click());
   assert.equal(await page.locator("#slideYoutube").inputValue(),"");
   assert.equal(await page.evaluate(()=>state.presentationEditor.draft.slides[0].youtube),"");
   await page.evaluate(()=>{
-   document.querySelector("#slideYoutube").value="https://youtu.be/dQw4w9WgXcQ";
+   document.querySelector("#slideYoutube").value="https://youtu.be/QATestVid01";
    document.querySelector("#slideYoutube").dispatchEvent(new Event("input",{bubbles:true}));
    const deck=JSON.parse(JSON.stringify(state.presentationEditor.draft));
    state.activities=[deck,...state.activities.filter(x=>x.id!==deck.id)];

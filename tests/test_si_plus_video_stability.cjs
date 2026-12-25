@@ -9,7 +9,7 @@ const BASE=process.env.LOCAL_URL||"http://127.0.0.1:8877";
  const page=await browser.newPage({viewport:{width:1440,height:960}}),errors=[];
  page.on("pageerror",e=>errors.push(String(e.message||e)));
  // Exercise DOM stability, not a real network video player.
- await page.route(/youtube\.com|youtube-nocookie\.com|youtu\.be|ytimg\.com/,r=>r.abort());
+ await page.route(/youtube\.com|youtube-nocookie\.com|youtu\.be|ytimg\.com|googlevideo\.com/,r=>r.abort());
  try{
   const auth=await page.request.post(BASE+"/api/teacher/login",{data:{key:"5030"}});
   assert.equal(auth.status(),200);
@@ -21,7 +21,7 @@ const BASE=process.env.LOCAL_URL||"http://127.0.0.1:8877";
     const deck={id,type:"presentation",name:"SI+ stable video test",deckTitle:"SI+ stable video test",
       userCreated:true,slides:[{id:"si-slide-1",type:"instruction",title:"Video Example",
         text:"Keep the video playing",image:"",
-        youtube:"https://www.youtube.com/watch?v=dQw4w9WgXcQ",choices:[]}]};
+        youtube:"https://www.youtube.com/watch?v=QATestVid01",choices:[]}]};
     state.activities.push(deck);
     await persistPresentations();
     if(!state.activities.some(a=>a.id===id))state.activities.push(deck);
@@ -53,7 +53,7 @@ const BASE=process.env.LOCAL_URL||"http://127.0.0.1:8877";
   assert.equal(play.action,"play");
   assert.equal(play.token,"si-stability-browser");
   assert.equal(play.index,0);
-  assert.equal(play.videoId,"dQw4w9WgXcQ");
+  assert.equal(play.videoId,"QATestVid01");
   await page.locator('[data-si-video="pause"]').click();
   const paused=await page.evaluate(()=>state.activityRun.siPlusVideoControl);
   assert.equal(paused.action,"pause");
@@ -73,7 +73,7 @@ const BASE=process.env.LOCAL_URL||"http://127.0.0.1:8877";
   assert.ok(sid,"Synthetic classroom has a session identifier");
   const shared=await browser.newPage({viewport:{width:1280,height:720}});
   shared.on("pageerror",e=>errors.push(String(e.message||e)));
-  await shared.route(/youtube\.com|youtube-nocookie\.com|youtu\.be|ytimg\.com/,r=>r.abort());
+  await shared.route(/youtube\.com|youtube-nocookie\.com|youtu\.be|ytimg\.com|googlevideo\.com/,r=>r.abort());
   await shared.goto(BASE+"/?role=shared&sid="+encodeURIComponent(sid),
     {waitUntil:"domcontentloaded",timeout:40000});
   await shared.waitForFunction(()=>networkHydrated===true&&

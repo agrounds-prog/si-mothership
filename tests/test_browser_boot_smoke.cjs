@@ -4,7 +4,7 @@ const {chromium}=require("playwright");
 const roles=["teacher","student","shared"];
 const hosts=[
   ["local",process.env.LOCAL_URL||"http://127.0.0.1:8877"],
-  ["production",process.env.PUBLIC_URL||"https://mothership-web-production.up.railway.app"]
+  ...(process.env.MOTHERSHIP_LOCAL_ONLY==="1"?[]:[["production",process.env.PUBLIC_URL||"https://mothership-web-production.up.railway.app"]])
 ];
 (async()=>{
  const browser=await chromium.launch({headless:true,args:["--disable-dev-shm-usage","--no-sandbox"]});
@@ -13,6 +13,8 @@ const hosts=[
  for(const [label,url] of hosts){
    for(const role of roles){
     const ctx=await browser.newContext({ignoreHTTPSErrors:false,viewport:{width:1440,height:900}});
+    // On the local QA run, no external media or third-party site traffic.
+    if(label==="local")await ctx.route("**/*",route=>new URL(route.request().url()).origin===new URL(url).origin?route.continue():route.abort());
     const page=await ctx.newPage(),errors=[];
     page.on("pageerror",error=>errors.push(String(error.stack||error.message||error).slice(0,1900)));
     const target=url+(url.includes("?")?"&":"?")+"role="+role;
@@ -503,6 +505,7 @@ const hosts=[
           // isolated SQLite storage; never reset or save to live production.
           try{
             const siCtx=await browser.newContext({viewport:{width:1440,height:900}});
+            await siCtx.route("**/*",route=>new URL(route.request().url()).origin===new URL(url).origin?route.continue():route.abort());
             try{
               const auth=await siCtx.request.post(url+'/api/teacher/login',{
                 data:{key:'5030',remember:false}});
@@ -519,7 +522,7 @@ const hosts=[
                 ed.draft.name=ed.draft.deckTitle;
                 ed.draft.slides[0].title='YouTube Player Stability';
                 ed.draft.slides[0].text='Text stays legible during updates';
-                ed.draft.slides[0].youtube='https://youtu.be/dQw4w9WgXcQ';
+                ed.draft.slides[0].youtube='https://youtu.be/QATestVid01';
                 renderPresentationBuilder();
                 return ed.draft.id;
               });
@@ -580,5 +583,5 @@ const hosts=[
  }
  }finally{await browser.close();}
  if(failures){console.error("Browser startup failures:",failures);process.exitCode=1;}
- else console.log("Browser startup passed for teacher, student, shared roles on both hosts.");
+ else console.log("Browser startup passed for teacher, student, shared roles on "+hosts.map(([label])=>label).join(", ")+".");
 })().catch(e=>{console.error(e);process.exitCode=1;});

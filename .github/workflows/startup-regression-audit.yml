@@ -1,0 +1,65 @@
+name: Isolated startup regression coverage
+on:
+  push:
+    branches: [post-release-browser-qa-53]
+permissions: {contents: read}
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [test_word_grid_browser.cjs, test_dashboard_avatar_reskin.cjs, test_dominoes_browser.cjs, test_four_in_line_browser.cjs, test_si_plus_video_stability.cjs, test_si_plus_polish_browser.cjs, test_quick_poll_projector_browser.cjs, test_million_studio_browser.cjs, test_browser_boot_smoke.cjs, test_million_projector_browser.cjs]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Install browser and application dependencies
+        run: |
+          pip install -r requirements.txt
+          npm install --no-save --ignore-scripts playwright@1.56.1
+          npx playwright install chromium
+      - name: Isolated classroom test
+        env:
+          AUDIT_CASES: ${{ matrix.case }}
+          AUDIT_GROUP: startup
+          MOTHERSHIP_LOCAL_ONLY: '1'
+        run: xvfb-run -a -s '-screen 0 1600x1100x24' bash scripts/review_functional_audit.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.case }}-logs
+          path: ${{ runner.temp }}/mothership-audit-startup
+          if-no-files-found: ignore
+
+  server-and-engine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: pip install -r requirements.txt
+      - name: Isolated server and engine cases
+        env:
+          MOTHERSHIP_NO_BROWSER: '1'
+          MOTHERSHIP_TEACHER_KEY: '5030'
+        run: |
+          export MOTHERSHIP_DATA_DIR="$(mktemp -d)"
+          failure=0
+          for test in test_dominoes_server.py test_four_in_line_server.py test_si_plus_persistence.py test_quick_poll.py test_million_multiplayer.py test_million_websocket_live.py; do
+            echo "::group::$test"
+            python -m unittest discover -s tests -p "$test" -v || failure=1
+            echo "::endgroup::"
+          done
+          for test in test_word_grid_engine.cjs test_dominoes_engine.cjs test_four_in_line_engine.cjs; do
+            echo "::group::$test"
+            node "tests/$test" || failure=1
+            echo "::endgroup::"
+          done
+          exit "$failure"
