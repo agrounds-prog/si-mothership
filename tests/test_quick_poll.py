@@ -103,8 +103,21 @@ class QuickPollSmoke(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(html.count(si_plus_loader), 1)
         self.assertEqual(html.rfind(dominoes_loader) + len(dominoes_loader), html.rfind(si_plus_loader),
                          "SI+ enhancement must follow Dominoes, outside inline scripts")
-        self.assertEqual(html.rfind(si_plus_loader) + len(si_plus_loader), html.rfind("</body>"),
-                         "Last external script must precede the final body tag")
+        # Newer teacher, library, and game art enhancements follow SI+.
+        # Still require a continuous external-script-only suffix immediately
+        # before the final body tag, and validate the dependencies' order.
+        tail = html[html.rfind(si_plus_loader) + len(si_plus_loader):html.rfind("</body>")]
+        loaders = re.findall(r'<script src="(/[A-Za-z0-9._-]+[.]js[?]v=[A-Za-z0-9._-]+)" defer></script>', tail)
+        self.assertEqual(
+            tail, "".join(f'<script src="{src}" defer></script>' for src in loaders),
+            "Only external defer scripts may follow SI+ before the final body tag")
+        filenames = [src.split("?")[0] for src in loaders]
+        self.assertEqual(len(filenames), len(set(filenames)), "No duplicate enhancement loaders")
+        self.assertEqual(filenames, [
+            "/si-plus-teacher-v1.js", "/si-plus-teacher-studio-v2.js",
+            "/match-pixel-teacher-art-v1.js", "/activity-library-concept-v2.js",
+            "/minefield-feedback.js",
+        ], "Current teacher and game enhancements must load after the SI+ base script")
         self.assertIn(f'<link rel="stylesheet" href="/quick-poll.css?v={app.QUICK_POLL_ASSET_VERSION}">', html)
         # Dashboard polish is deliberately cache-busted for projector artwork;
         # only the filename and a safe single versioned stylesheet are required.

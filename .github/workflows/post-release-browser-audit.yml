@@ -1,0 +1,35 @@
+name: Post-release legacy browser regression audit
+on:
+  push:
+    branches: [post-release-browser-qa-53]
+permissions: {contents: read}
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [test_dashboard_avatar_reskin.cjs, test_four_in_line_browser.cjs, test_signal_sequence_browser.cjs, test_four_in_line_mobile_browser.cjs, test_signal_sequence_mobile_browser.cjs, test_signal_sequence_modes_browser.cjs]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Install browser and application dependencies
+        run: |
+          pip install -r requirements.txt
+          npm install --no-save --ignore-scripts playwright@1.56.1
+          npx playwright install chromium
+      - name: Isolated classroom test
+        env:
+          AUDIT_CASES: ${{ matrix.case }}
+          AUDIT_GROUP: postrelease
+        run: xvfb-run -a -s '-screen 0 1600x1100x24' bash scripts/review_functional_audit.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.case }}-logs
+          path: ${{ runner.temp }}/mothership-audit-postrelease
+          if-no-files-found: ignore

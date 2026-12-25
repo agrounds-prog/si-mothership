@@ -15,8 +15,12 @@ const base=process.env.LOCAL_URL||"http://127.0.0.1:8877";
   assert.equal(await page.locator('link[href^="/signal-sequence.css"]').count(),1);
   await page.evaluate(()=>{state.activityRun=null;state.screen="classroom";state.ended=false;state.activeApp=null;render()});
   await page.locator('#teacherControlBar [data-control="activities"]').click();
-  const card=page.locator("#activitiesPanel .ss-library-card");
-  assert.equal(await card.count(),1);await card.locator(".ss-open").click();
+  // Search the redesigned catalog, then use the visible canonical launch button.
+  await page.locator('#activitiesPanel [data-activity-category="all"]').click();
+  await page.locator('#activityLibrarySearch').fill('Signal Sequence');
+  const launch=page.locator('#activitiesPanel [data-open-app="signal-sequence"]:visible');
+  assert.equal(await launch.count(),1,"Signal Sequence appears in the redesigned Activity Library");
+  await launch.click();
   await page.waitForSelector("#ssLaunch");
   // Old classroom snapshots did not include SIGNAL SEQUENCE. A fresh render
   // must re-register it without touching the selected setup screen.

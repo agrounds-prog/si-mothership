@@ -17,9 +17,12 @@ const base=process.env.LOCAL_URL||"http://127.0.0.1:8877";
   assert.equal(await page.locator('link[href^="/four-in-line.css"]').count(),1);
   await page.evaluate(()=>{state.activityRun=null;state.ended=false;state.screen="classroom";state.activeApp=null;render()});
   await page.locator('#teacherControlBar [data-control="activities"]').click();
-  const card=page.locator('#activitiesPanel .fil-library-card');
-  assert.equal(await card.count(),1,"FOUR IN LINE appears in existing Activity Library");
-  await card.locator('.fil-open').click();
+  // Search the redesigned catalog, then use the visible canonical launch button.
+  await page.locator('#activitiesPanel [data-activity-category="all"]').click();
+  await page.locator('#activityLibrarySearch').fill('Four In Line');
+  const launch=page.locator('#activitiesPanel [data-open-app="four-in-line"]:visible');
+  assert.equal(await launch.count(),1,"Four In Line appears in the redesigned Activity Library");
+  await launch.click();
   await page.waitForSelector("#filLaunch");
   assert.ok(await page.locator("#filSize").isVisible());
   await page.locator("#filMode").selectOption("teams");
