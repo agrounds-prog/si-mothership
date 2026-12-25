@@ -1,5 +1,5 @@
-/* Avatar reskin regression: keep live teacher DOM and exact Mission Control
- * geometry while confirming new cosmetic surfaces are active in Chromium.
+/* Command Deck regression: verify the approved consolidated controls, raster
+ * artwork, responsive geometry and real Activity Library launch controls.
  */
 const assert=require("node:assert/strict");
 const {chromium}=require("playwright");
@@ -15,7 +15,7 @@ const base=process.env.LOCAL_URL||"http://127.0.0.1:8877";
   assert.equal(response.status(),200);
   await page.waitForFunction(()=>document.body.classList.contains("si-v80-dashboard")&&
     !!document.querySelector("#homeAppGrid")&&
-    !!document.querySelector("#teacherControlBar .single-mission-controls"),{timeout:15000});
+    !!document.querySelector("#reviewStudentControlsPanel"),{timeout:15000});
   for(const width of [1920,1440,1280,768]){
    await page.setViewportSize({width,height:1080});await page.waitForTimeout(120);
    const v=await page.evaluate(()=>{
@@ -24,19 +24,16 @@ const base=process.env.LOCAL_URL||"http://127.0.0.1:8877";
      roster=rect(find("#lobbyPanel")),screen=rect(find(".screen-dock")),
      stack=rect(find("#siV85AlertStack")),shortcuts=rect(find("#appShortcutsPanel")),
      bar=find("#teacherControlBar .single-mission-controls"),
-     controls=[...bar.querySelectorAll(".control:not(.si-v80-secondary)")],
-     tiles=[...find("#homeAppGrid").querySelectorAll(".app-shortcut")],
-     icon=controls[0]?.querySelector(".ico.si-v80-icon");
-    const card=find("#teacherControlBar"),tile=tiles.find(t=>!t.classList.contains("empty")),
-     current=find("header.topbar .si-v80-end-session"),
+     controls=[...bar.querySelectorAll(".control")].filter(el=>el.getBoundingClientRect().width>0&&getComputedStyle(el).visibility!=="hidden"),
+     tiles=[...find("#homeAppGrid").querySelectorAll(".app-shortcut")];
+    const current=find("header.topbar .si-v80-end-session"),
      bg=x=>getComputedStyle(x).backgroundImage,
-     iconBg=icon?bg(icon):"",
-     background=bg(card),shortcutBg=tile?bg(tile):"";
+     background=bg(find("#teacher .mission-grid")),chassis=getComputedStyle(find("#lobbyPanel")).borderImageSource;
     return {top:top?.bottom,home:home?.bottom,roster:roster?.top,
      screen:screen?.top,stack:stack?.top,shortcuts:shortcuts?.top,
-     controls:controls.length,shortcutsCount:tiles.length,
-     background,iconBg,shortcutBg,
-     homeButtonMatches:controls.every(c=>c.querySelector(".ico.si-v80-icon")),
+     controls:controls.map(c=>c.id||c.dataset.control),shortcutsCount:tiles.length,
+     background,chassis,
+     homeButtonMatches:controls.every(c=>c.textContent.trim().length>0&&c.querySelector(".ico")),
      right:screen?.right,rosterRight:roster?.right,
      alertLeft:stack?.left,
      horizontalOverflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,
@@ -44,13 +41,12 @@ const base=process.env.LOCAL_URL||"http://127.0.0.1:8877";
     };
    });
    console.log(JSON.stringify({test:"Avatar polish Home geometry and art",width,...v}));
-   assert.equal(v.controls,9,"Nine Home controls remain in existing row");
+   assert.ok(v.controls.includes("lobby")&&v.controls.includes("activities")&&v.controls.includes("reviewStudentControls"),"Primary navigation and consolidated Student Controls remain visible");
    assert.equal(v.shortcutsCount,9,"Nine original favorite slots preserved");
-   assert.ok(v.homeButtonMatches,"Original Home icon nodes unchanged");
+   assert.ok(v.homeButtonMatches,"Visible Home buttons have labels and icons");
    assert.ok(v.endVisible,"End Session remains available");
-   assert.ok(v.background.includes("gradient"),"Sculpted dashboard panel loaded");
-   assert.ok(v.iconBg.includes("gradient"),"Avatar-inspired tile graphics loaded");
-   assert.ok(v.shortcutBg.includes("gradient")||v.shortcutsCount===9,"Bottom shortcuts retain artwork");
+   assert.ok(v.background.includes("mission-review-art/bridge.webp"),"Approved dashboard bridge art applied");
+   assert.ok(v.chassis.includes("mission-review-art/chassis.png"),"Approved raster panel artwork applied");
    assert.ok(v.horizontalOverflow<=4,"No horizontal dashboard stretching");
    assert.ok(v.shortcuts>=v.home-2,"Shortcuts remain below Home row");
    if(width>=1280){
@@ -63,6 +59,29 @@ const base=process.env.LOCAL_URL||"http://127.0.0.1:8877";
   }
   // Activity Library decorative changes must not interfere with button click path.
   await page.setViewportSize({width:1440,height:960});
+  const toggle=page.locator("#reviewStudentControls");
+  await toggle.click();
+  const menu=page.locator("#reviewStudentControlsPanel");
+  assert.equal(await toggle.getAttribute("aria-expanded"),"true");
+  for(const selector of ['[data-control="ready"]','[data-toggle="hand"]','[data-toggle="buzz"]','[data-toggle="help"]','[data-toggle="picture"]','[data-send="emotion"]','[data-send="understanding"]']){
+   assert.equal(await menu.locator(selector).count(),1,"Each original student control is retained in the menu");
+   assert.ok(await menu.locator(selector).isVisible(),selector+" is visible when menu opens");
+  }
+  await page.keyboard.press("Escape");
+  assert.equal(await toggle.getAttribute("aria-expanded"),"false");
+  assert.equal(await menu.isVisible(),false);
+  for(const name of ["attentionSummary","buzzPanel","photoInboxPanel","helpInboxPanel"]){
+   const trigger=page.locator('.review-alert-trigger[aria-controls="'+name+'"]');
+   assert.equal(await trigger.count(),1);
+   await trigger.click();
+   assert.equal(await trigger.getAttribute("aria-expanded"),"true");
+   assert.ok(await page.locator("#"+name).isVisible());
+   await page.keyboard.press("Escape");
+   assert.equal(await trigger.getAttribute("aria-expanded"),"false");
+  }
+  for(const src of ["/mission-review-art/bridge.webp","/mission-review-art/chassis.png"]){
+   assert.ok(await page.evaluate(src=>new Promise(resolve=>{const img=new Image();img.onload=()=>resolve(img.naturalWidth>0);img.onerror=()=>resolve(false);img.src=src}),src),"Approved artwork decodes: "+src);
+  }
   // Exercise the library's actual renderer. The cockpit button can bring
   // back another remembered panel when the session has no active activity.
   await page.evaluate(()=>{state.activeApp=null;state.screen="activities";render()});
@@ -72,11 +91,12 @@ const base=process.env.LOCAL_URL||"http://127.0.0.1:8877";
       icon=card?.querySelector(".act-icon"),cta=card?.querySelector(".real-app-actions button");
    return {classes:root.className,cards:root.querySelectorAll(".real-app-card").length,
      gradient:card?getComputedStyle(card).backgroundImage:"",
-     iconGradient:icon?getComputedStyle(icon).backgroundImage:"",
+     chassis:card?getComputedStyle(card).borderImageSource:"",
+     iconPresent:!!icon?.querySelector(".v562-art,img,svg"),
      ctaReady:!!cta&&!cta.disabled&&cta.tagName==="BUTTON"};
   });
   assert.ok(lib.cards>=16,"Activity Library still shows complete app set");
-  assert.ok(lib.gradient.includes("gradient")&&lib.iconGradient.includes("gradient"),"Card styling loaded");
+  assert.ok(lib.chassis.includes("mission-review-art/chassis.png")&&lib.iconPresent,"Redesigned catalog artwork and icon loaded");
   assert.ok(lib.ctaReady,"Original Activity Library launch control remains available");
   assert.deepEqual(errors,[],"No runtime errors");
   console.log(JSON.stringify({test:"Avatar reskin Activities card decoration",...lib}));
