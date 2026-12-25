@@ -86,17 +86,23 @@ const base=process.env.LOCAL_URL||"http://127.0.0.1:8877";
   // back another remembered panel when the session has no active activity.
   await page.evaluate(()=>{state.activeApp=null;state.screen="activities";render()});
   await page.locator('#activitiesPanel .activity-catalog-grid .real-app-card').first().waitFor({state:"attached",timeout:10000});
+  // The final art pass replaces the chassis border on image-ready cards.
+  // Verify the actual decoded raster asset instead of the superseded frame CSS.
+  await page.waitForFunction(()=>["si-plus","four-in-line","signal-sequence"].every(id=>{
+   const card=document.querySelector('#activitiesPanel .activity-catalog-grid .real-app-card:has([data-open-app="'+id+'"])');
+   const img=card?.querySelector(".act-icon img.si-r28-image");
+   return !!img&&img.complete&&img.naturalWidth>0&&img.getBoundingClientRect().width>0;
+  }),null,{timeout:15000});
   const lib=await page.evaluate(()=>{
-   const root=document.querySelector("#activitiesPanel"),card=root?.querySelector(".real-app-card"),
-      icon=card?.querySelector(".act-icon"),cta=card?.querySelector(".real-app-actions button");
+   const root=document.querySelector("#activitiesPanel"),card=root?.querySelector(".activity-catalog-grid .real-app-card:has([data-open-app='si-plus'])"),
+      icon=card?.querySelector(".act-icon"),cta=card?.querySelector(".real-app-actions [data-open-app='si-plus']");
    return {classes:root.className,cards:root.querySelectorAll(".real-app-card").length,
      gradient:card?getComputedStyle(card).backgroundImage:"",
-     chassis:card?getComputedStyle(card).borderImageSource:"",
-     iconPresent:!!icon?.querySelector(".v562-art,img,svg"),
+     decodedIcon:icon?.querySelector("img.si-r28-image")?.naturalWidth||0,
      ctaReady:!!cta&&!cta.disabled&&cta.tagName==="BUTTON"};
   });
   assert.ok(lib.cards>=16,"Activity Library still shows complete app set");
-  assert.ok(lib.chassis.includes("mission-review-art/chassis.png")&&lib.iconPresent,"Redesigned catalog artwork and icon loaded");
+  assert.ok(lib.gradient.includes("gradient")&&lib.decodedIcon>0,"Final catalog styling and decoded raster illustration loaded");
   assert.ok(lib.ctaReady,"Original Activity Library launch control remains available");
   assert.deepEqual(errors,[],"No runtime errors");
   console.log(JSON.stringify({test:"Avatar reskin Activities card decoration",...lib}));
