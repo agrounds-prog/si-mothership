@@ -636,8 +636,7 @@
    retry.type="button";retry.textContent="Retry";
    retry.setAttribute("aria-label","Retry connecting to the classroom");
    retry.addEventListener("click",()=>{
-     if(typeof networkReconnectAttempts!=="undefined")networkReconnectAttempts=0;
-     if(typeof connectNetworkSync==="function")connectNetworkSync();
+     if(typeof retryStudentNetworkSync==="function")retryStudentNetworkSync();
      refresh();
    });
    notice.append(message,retry);
