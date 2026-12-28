@@ -616,8 +616,8 @@
 /* Phase 4S — truthful student connection/recovery feedback.
    A student who has joined may lose WebSocket sync while the cached class
    board remains visible. Do not claim Connected until the socket is healthy.
-   This is a UI-only indicator: no mutations to student identity, game data,
-   scores, or the server-authoritative reconnection protocol. */
+   During reconnect, keep the cached board visible but block classroom
+   transmissions until a fresh server snapshot is available. */
 (function(){
  "use strict";
  if(new URLSearchParams(location.search).get("role")!=="student")return;
@@ -636,6 +636,7 @@
    retry.type="button";retry.textContent="Retry";
    retry.setAttribute("aria-label","Retry connecting to the classroom");
    retry.addEventListener("click",()=>{
+     if(typeof networkReconnectAttempts!=="undefined")networkReconnectAttempts=0;
      if(typeof connectNetworkSync==="function")connectNetworkSync();
      refresh();
    });
@@ -643,6 +644,34 @@
    head.insertAdjacentElement("afterend",notice);
    const hasJoined=()=>typeof studentNeedsJoin==="function"&&!studentNeedsJoin();
    let last="";let currentNetwork="";let painting=false;
+   // Preserve the application’s native disabled state and only apply an
+   // additional accessible connection lock. Never replay a blocked action.
+   const controls="#studentContent button, #studentControls button, #helpComposerSend, #studentPhotoSendBtn";
+   const savedAria=new WeakMap();
+   function shouldGuard(button){return button.id==="joinClassBtn"||hasJoined()}
+   function syncControls(blocked){
+     for(const button of document.querySelectorAll(controls)){
+       const locked=blocked&&shouldGuard(button)&&!button.disabled;
+       if(locked&&!savedAria.has(button)){
+         savedAria.set(button,button.getAttribute("aria-disabled"));
+         button.setAttribute("aria-disabled","true");
+         button.dataset.siConnectionLocked="1";
+       }else if(!locked&&savedAria.has(button)){
+         const old=savedAria.get(button);
+         if(button.getAttribute("aria-disabled")==="true"){
+           if(old===null)button.removeAttribute("aria-disabled");else button.setAttribute("aria-disabled",old);
+         }
+         delete button.dataset.siConnectionLocked;savedAria.delete(button);
+       }
+     }
+   }
+   document.addEventListener("click",event=>{
+     const button=event.target instanceof Element?event.target.closest(controls):null;
+     if(!button||!shouldGuard(button)||typeof studentNetworkReady!=="function"||studentNetworkReady())return;
+     event.preventDefault();event.stopImmediatePropagation();
+     if(typeof toast==="function")toast("Not sent — wait for the classroom connection.");
+     refresh();
+   },true);
    function refresh(){
      if(painting||!head.isConnected)return;
      painting=true;
@@ -650,8 +679,7 @@
        const joined=hasJoined();
        const remote=typeof NETWORK_SYNC!=="undefined"&&NETWORK_SYNC;
        const offline=typeof navigator!=="undefined"&&navigator.onLine===false;
-       const ready=!remote||(typeof networkHydrated!=="undefined"&&networkHydrated&&
-         typeof networkSocket!=="undefined"&&networkSocket?.readyState===WebSocket.OPEN);
+       const ready=!remote||(typeof studentNetworkReady==="function"&&studentNetworkReady());
        const mode=remote?(offline?"offline":ready?"connected":"reconnecting"):"connected";
        const caption=mode==="offline"?"Offline":mode==="reconnecting"?"Reconnecting…":
          joined?"Connected":"Join Class";
@@ -662,16 +690,17 @@
          caption==="Connected"?"Classroom connection active":caption==="Offline"?
            "Classroom connection offline":"Reconnecting to classroom");
        if(key!==last){
-         notice.hidden=!joined||mode==="connected";
+         notice.hidden=mode==="connected";
          if(!notice.hidden){
            const copy=mode==="offline"?
-             "Connection lost. Check your Wi-Fi; your class will update when you reconnect.":
-             "Reconnecting to class. Please wait before sending an answer.";
+             "Connection lost. Check your Wi-Fi. Wait before sending a classroom response.":
+             "Reconnecting to class. Please wait before sending an answer or classroom signal.";
            message.textContent=copy;
            retry.hidden=mode==="offline";
          }
          last=key;
        }
+       syncControls(mode!=="connected");
        currentNetwork=mode;
      }finally{painting=false}
    }
