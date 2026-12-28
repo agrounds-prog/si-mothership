@@ -13,13 +13,14 @@ const NAME="Connection QA Student";
  for(const p of [teacher,student])p.on("pageerror",e=>errors.push(String(e)));
  // Forward real WebSocket traffic, but deliberately delay new classroom
  // snapshots after a real reconnect. This reproduces a stale hydration race.
- let hold=false,queued=[];
+ let hold=false,queued=[],generation=0;
  await sc.routeWebSocket(/\/ws\?/,client=>{
+   const id=++generation;
    const server=client.connectToServer();
    server.onMessage(message=>{
      let kind="";
      try{kind=JSON.parse(message.toString()).type}catch(_){}
-     if(hold&&(kind==="state"||kind==="state_absent"))queued.push(()=>client.send(message));
+     if(hold&&(kind==="state"||kind==="state_absent"))queued.push({id,deliver:()=>client.send(message)});
      else client.send(message);
    });
    client.onMessage(message=>server.send(message));
@@ -71,11 +72,17 @@ const NAME="Connection QA Student";
    await control("buzz").evaluate(b=>b.click());
    assert.equal(await student.evaluate(n=>state.alerts.some(a=>a.type==="hand"&&a.name===n)||state.buzz.includes(n),NAME),false);
    assert.equal(await teacher.evaluate(n=>state.alerts.some(a=>a.type==="hand"&&a.name===n)||state.buzz.includes(n),NAME),false);
+   // Deliberate Retry must replace a technically open but stalled socket.
+   await student.evaluate(()=>{window.__qaStalledSocket=networkSocket});
+   await student.locator("#siStudentConnectionNotice button").click();
+   await student.waitForFunction(()=>networkSocket?.readyState===WebSocket.OPEN&&networkSocket!==window.__qaStalledSocket&&!networkHydrated,null,{timeout:15000});
+   assert.equal(await student.locator("#siStudentConnectionNotice").isVisible(),true);
+   console.log("COMPANION_MANUAL_STALLED_SOCKET_RETRY_PASS");
    // Teacher changes an availability setting while the student is waiting.
    await teacher.evaluate(()=>{state.handEnabled=false;render()});
    await new Promise(r=>setTimeout(r,400));
-   assert.ok(queued.length>0,"Real classroom snapshot must be queued");
-   hold=false;for(const deliver of queued.splice(0))deliver();
+   assert.ok(queued.some(x=>x.id===generation),"Real fresh classroom snapshot must be queued");
+   hold=false;for(const message of queued.splice(0))if(message.id===generation)message.deliver();
    await ready();
    await student.waitForFunction(()=>!state.handEnabled&&state.buzzEnabled);
    assert.equal(await control("hand").isDisabled(),true,"Teacher-disabled action must remain disabled");
