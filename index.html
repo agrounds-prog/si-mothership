@@ -17362,6 +17362,15 @@ function updateNetworkStatus(mode){const ns=document.getElementById('networkStat
 function studentNetworkReady(){
   return !NETWORK_SYNC||SESSION_ROLE!=='student'||(navigator.onLine!==false&&networkHydrated&&networkSocket?.readyState===WebSocket.OPEN&&!networkSessionReset);
 }
+function retryStudentNetworkSync(){
+  if(SESSION_ROLE!=='student'||!NETWORK_SYNC||networkSessionReset||navigator.onLine===false||studentNetworkReady())return;
+  // A socket may open yet never receive current state. A deliberate retry
+  // abandons that connection without allowing a late callback to take over.
+  clearTimeout(networkReconnectTimer);networkReconnectAttempts=0;networkHydrated=false;
+  const socket=networkSocket;networkSocket=null;
+  try{socket?.close()}catch(e){}
+  connectNetworkSync();
+}
 function scheduleNetworkReconnect(){
   if(!NETWORK_SYNC||networkSessionReset||(SESSION_ROLE==='student'&&navigator.onLine===false))return;
   clearTimeout(networkReconnectTimer);
