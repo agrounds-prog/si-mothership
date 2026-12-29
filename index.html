@@ -17359,45 +17359,66 @@ function currentStudentIdentity(){
   return saved?{student_token:saved.studentToken||'',student_name:saved.name||''}:null;
 }
 function updateNetworkStatus(mode){const ns=document.getElementById('networkStatus');if(!ns||!NETWORK_SYNC)return;ns.classList.remove('online','offline');if(mode==='online'){ns.textContent='● Connected';ns.classList.add('online')}else if(mode==='reconnecting'){ns.textContent='◌ Reconnecting';ns.classList.add('offline')}else{ns.textContent='○ Offline';ns.classList.add('offline')}}
+function studentNetworkReady(){
+  return !NETWORK_SYNC||SESSION_ROLE!=='student'||(navigator.onLine!==false&&networkHydrated&&networkSocket?.readyState===WebSocket.OPEN&&!networkSessionReset);
+}
+function retryStudentNetworkSync(){
+  if(SESSION_ROLE!=='student'||!NETWORK_SYNC||networkSessionReset||navigator.onLine===false||studentNetworkReady())return;
+  // A socket may open yet never receive current state. A deliberate retry
+  // abandons that connection without allowing a late callback to take over.
+  clearTimeout(networkReconnectTimer);networkReconnectAttempts=0;networkHydrated=false;
+  const socket=networkSocket;networkSocket=null;
+  try{socket?.close()}catch(e){}
+  connectNetworkSync();
+}
 function scheduleNetworkReconnect(){
-  if(!NETWORK_SYNC||networkSessionReset)return;
+  if(!NETWORK_SYNC||networkSessionReset||(SESSION_ROLE==='student'&&navigator.onLine===false))return;
   clearTimeout(networkReconnectTimer);
   const delay=Math.min(10000,Math.round(1200*Math.pow(1.55,Math.min(networkReconnectAttempts,6))));
   networkReconnectAttempts+=1;
   networkReconnectTimer=setTimeout(connectNetworkSync,delay);
 }
 function connectNetworkSync(){
-  if(!NETWORK_SYNC||networkSessionReset)return;
+  if(!NETWORK_SYNC||networkSessionReset||(SESSION_ROLE==='student'&&navigator.onLine===false))return;
   if(networkSocket&&(networkSocket.readyState===WebSocket.OPEN||networkSocket.readyState===WebSocket.CONNECTING))return;
   clearTimeout(networkReconnectTimer);
   try{
-    networkSocket=new WebSocket(networkWsUrl());
-    networkSocket.onopen=()=>{
+    if(SESSION_ROLE==='student')networkHydrated=false;
+    const socket=new WebSocket(networkWsUrl());
+    networkSocket=socket;
+    socket.onopen=()=>{
+      if(networkSocket!==socket)return;
       networkReconnectAttempts=0;
-      updateNetworkStatus('online');
+      updateNetworkStatus(SESSION_ROLE==='student'?'reconnecting':'online');
       refreshReviewAvatarRecords();
       const ident=currentStudentIdentity();
       try{networkSocket.send(JSON.stringify({type:'hello',role:SESSION_ROLE,code:STUDENT_JOIN_CODE,session_id:STUDENT_SESSION_ID,student_token:ident?.student_token||'',student_name:ident?.student_name||''}))}catch(e){}
     };
-    networkSocket.onmessage=e=>{
+    socket.onmessage=e=>{
+      if(networkSocket!==socket)return;
       try{
         const msg=JSON.parse(e.data);
         if(msg&&msg.type==='avatar_library_changed')refreshReviewAvatarRecords();
-        if(msg&&msg.type==='state'&&msg.state){networkHydrated=true;acceptSyncedState(msg.state)}
-        if(msg&&msg.type==='state_absent'){networkHydrated=true;if(SESSION_ROLE==='teacher'){try{networkSocket.send(JSON.stringify({type:'state',state:sharedStateSnapshot(),role:SESSION_ROLE}))}catch(e){}}}
+        if(msg&&msg.type==='state'&&msg.state){
+          if(SESSION_ROLE==='student'&&msg.state.__sessionId&&STUDENT_SESSION_ID&&msg.state.__sessionId!==STUDENT_SESSION_ID)return;
+          networkHydrated=true;acceptSyncedState(msg.state);if(SESSION_ROLE==='student')updateNetworkStatus('online');
+        }
+        if(msg&&msg.type==='state_absent'){networkHydrated=SESSION_ROLE!=='student'||!readStudentIdentity();if(SESSION_ROLE==='student'&&networkHydrated)updateNetworkStatus('online');if(SESSION_ROLE==='teacher'){try{networkSocket.send(JSON.stringify({type:'state',state:sharedStateSnapshot(),role:SESSION_ROLE}))}catch(e){}}}
         if(msg&&msg.type==='join_code'&&msg.code){applyJoinCode(msg.code,msg.student_url||null,msg.qr_data||null,msg.session_id||null,msg.shared_url||null);try{renderPublic()}catch(_){}}
         if(msg&&msg.type==='presence'&&SESSION_ROLE==='teacher'){const st=state.students.find(x=>(msg.student_token&&x.studentToken===msg.student_token)||x.n===msg.student_name);if(st){syncApplying=true;try{st.offline=!msg.online;render()}finally{syncApplying=false}}}
         if(msg&&msg.type==='session_reset'){networkHydrated=false;networkSessionReset=true;clearTimeout(networkReconnectTimer);if(SESSION_ROLE==='student'){clearStudentIdentity();location.replace('/?role=student')}else if(SESSION_ROLE==='shared'){location.replace('/?role=shared')}}
       }catch(err){}
     };
-    networkSocket.onclose=e=>{
+    socket.onclose=e=>{
+      if(networkSocket!==socket)return;
       networkSocket=null;
+      if(SESSION_ROLE==='student')networkHydrated=false;
       if(e&&e.code===4001){networkSessionReset=true;clearTimeout(networkReconnectTimer);if(SESSION_ROLE==='student'){clearStudentIdentity();location.replace('/?role=student');return}if(SESSION_ROLE==='shared'){location.replace('/?role=shared');return}}
       if(networkSessionReset)return;
       updateNetworkStatus(navigator.onLine?'reconnecting':'offline');
       scheduleNetworkReconnect();
     };
-    networkSocket.onerror=()=>{updateNetworkStatus('offline')};
+    socket.onerror=()=>{if(networkSocket===socket)updateNetworkStatus('offline')};
   }catch(e){networkSocket=null;updateNetworkStatus('offline');scheduleNetworkReconnect()}
 }
 
@@ -17441,7 +17462,7 @@ function mergeSyncedState(remote){
 function publishSyncedState(){
   // The projected second-screen is read-only. It must never rebroadcast its
   // potentially older presentation snapshot to the teacher's browser.
-  if(syncApplying||SESSION_ROLE==='shared')return;
+  if(syncApplying||SESSION_ROLE==='shared'||!studentNetworkReady())return;
   const snap=sharedStateSnapshot();
   try{localStorage.setItem(SESSION_SYNC_KEY,JSON.stringify(snap));localStorage.setItem(SESSION_SYNC_EVENT_KEY,String(Date.now()))}catch(e){}
   try{syncChannel&&syncChannel.postMessage({type:'state',state:snap,at:Date.now()})}catch(e){}
@@ -20831,7 +20852,18 @@ function setupSessionSync(){
   try{syncChannel=new BroadcastChannel('si-mothership-v42-session');syncChannel.onmessage=e=>{if(e.data&&e.data.type==='state')acceptSyncedState(e.data.state)}}catch(e){}
   if(NETWORK_SYNC){refreshSessionInfo().finally(()=>connectNetworkSync())}else connectNetworkSync();
   window.addEventListener('online',()=>{if(!NETWORK_SYNC||networkSessionReset)return;networkReconnectAttempts=0;updateNetworkStatus('reconnecting');connectNetworkSync()});
-  window.addEventListener('offline',()=>{if(NETWORK_SYNC)updateNetworkStatus('offline')});
+  window.addEventListener('offline',()=>{
+    if(!NETWORK_SYNC)return;
+    updateNetworkStatus('offline');
+    if(SESSION_ROLE==='student'){
+      networkHydrated=false;clearTimeout(networkReconnectTimer);
+      const socket=networkSocket;networkSocket=null;
+      try{socket?.close()}catch(e){}
+    }
+  });
+  document.addEventListener('visibilitychange',()=>{
+    if(SESSION_ROLE==='student'&&!document.hidden&&!studentNetworkReady())connectNetworkSync();
+  });
   window.addEventListener('storage',e=>{if(e.key===SESSION_SYNC_KEY&&e.newValue){try{acceptSyncedState(JSON.parse(e.newValue))}catch(err){}}if(e.key===CUSTOM_AVATAR_STORE){customAvatarAssets=loadCustomAvatars();render()}if(e.key===ROSTER_SET_STORE){rosterSets=loadRosterSets();render()}if(e.key===ACTIVE_ROSTER_SET_STORE&&e.newValue){state.activeRosterSetId=e.newValue;render()}});
   if(SESSION_ROLE!=='teacher'){const latest=readSyncedState();if(latest)mergeSyncedState(latest)}
 }

@@ -2741,3 +2741,8 @@ body.mission-review-console.role-student #student#student .student-actions.home-
 body.mission-review-console.role-student #student#student .student-actions.home-controls button[data-class-action]:disabled{opacity:.58!important;filter:grayscale(.65)!important;cursor:default!important}
 @media(max-width:350px){body.mission-review-console.role-student #student#student #studentContent .join-avatar-grid[data-review-unified-library]{gap:5px!important}body.mission-review-console.role-student #student#student #studentContent .join-avatar-grid[data-review-unified-library] .join-avatar-choice .avatar-art{inset:3px!important}}
 @media(forced-colors:active){body.mission-review-console.role-student #student#student .device-head .review-student-brand b{opacity:1!important}body.mission-review-console.role-student #student#student .student-actions.home-controls button[data-class-action] .student-command-icon{font-size:18px!important}}
+
+/* Temporary student network lock; teacher-disabled buttons keep their own state. */
+body.role-student [data-si-connection-locked="1"]{
+  opacity:.58!important;filter:saturate(.45)!important;cursor:not-allowed!important;
+}
